@@ -129,3 +129,90 @@ for(int i=0;i<78;i++){
  Check(json.RootElement.GetProperty("colors").GetArrayLength()==6);
 }
 Console.WriteLine(checks+" including JSON content checks.");
+
+int originalChecks = checks;
+var patchStyle = new Patch();
+var model = Library.Preset(0);
+var beforeStyle = new Loom(model).Sheet(0);
+Save("qa/look0",Loom.Preview(model,patchStyle,beforeStyle,out _));
+var stylesSeen = new HashSet<string>();
+for (int index=0; index<ArtDirection.Names.Length; index++)
+{
+    model.look = ArtDirection.Example(index);
+    var styled = new Loom(model).Sheet(0);
+    Check(stylesSeen.Add(Json(styled)) && !styled.SequenceEqual(beforeStyle),"Distinct looks");
+    Save("qa/look"+(index+1),Loom.Preview(model,patchStyle,styled,out _));
+    var saved = System.Text.Json.JsonSerializer.Deserialize<Blueprint>(Json(model),serial);
+    saved.Accept();
+    Check(new Loom(saved).Sheet(0).SequenceEqual(styled),"Style round trip");
+    model.look.enabled=false;
+    Check(new Loom(model).Sheet(0).SequenceEqual(beforeStyle),"Style bypass");
+}
+var plain = ArtDirection.Blank(16);
+plain.seamless=false;
+int fillColor = plain.Find(Surface).colors[3];
+Check(new Loom(plain).Tile(46,0).All(c=>c==fillColor));
+Check(new Loom(plain).Tile(56,0).All(c=>c<0));
+var painted = new PatternLayer();
+painted.pixels[0]=4;
+painted.inks[3]=0xff3388;
+plain.look.layers.Add(painted);
+var marks = new Loom(plain).Tile(46,0);
+Check(marks.Count(c=>c==0xff3388)==4 && marks[8]==0xff3388,"Painted motif");
+painted.inks[3]=0x44eeff;
+Check(new Loom(plain).Tile(46,0)[8]==0x44eeff,"Ink link");
+painted.driftX=8;
+plain.animate=true; plain.effect=3;
+Check(new Loom(plain).Tile(46,1)[2]==0x44eeff,"Pattern motion");
+plain.animate=false; painted.driftX=0; painted.mark=Mark.Solid;
+painted.zone=Zone.North;painted.band=1;
+marks=new Loom(plain).Tile(0,0);
+Check(marks[7]==0x44eeff && marks[7+15*16]==fillColor,"North mask");
+Check(new Loom(plain).Tile(46,0).All(c=>c==fillColor),"Interior");
+painted.zone=Zone.Surface;painted.blend=MixMode.Cutout;
+Check(new Loom(plain).Tile(46,0).All(c=>c<0),"Cutout");
+painted.visible=false;
+plain.look.contour=Contour.Drawn;plain.look.depth=4;plain.look.repeats=1;plain.look.profile[7]=8;
+marks=new Loom(plain).Tile(0,0);
+Check(marks[7+16*3]<0 && marks[6+16*3]==fillColor && marks[7+16*4]==fillColor,"Custom silhouette");
+Check(new Loom(plain).Tile(46,0).All(c=>c==fillColor),"Never cut internal seams");
+painted.visible=true;painted.blend=MixMode.Normal;painted.mark=Mark.Painted;
+painted.pixels[1]=7;
+bool refused=false;
+try { plain.Accept(); } catch(ArgumentException) { refused=true; }
+Check(refused,"Invalid ink");
+foreach (int size in Library.Sizes)
+foreach (var mark in Enum.GetValues<Mark>())
+{
+    var d=ArtDirection.Blank(size);
+    var p=new PatternLayer { mark=mark, across=2, down=2, width=52, stagger=true, warp=12 };
+    Array.Fill(p.pixels,5);
+    d.look.layers.Add(p); d.Accept();
+    var tile=new Loom(d).Tile(46,0);
+    Check(tile.Any(c=>c!=fillColor),mark+" "+size);
+    Check(Enumerable.Range(0,size).All(i=>tile[i]==tile[i+size*(size-1)] && tile[i*size]==tile[i*size+size-1]),"Pattern seams");
+}
+foreach(var blend in Enum.GetValues<MixMode>())
+foreach(var zone in Enum.GetValues<Zone>())
+{
+    var d=ArtDirection.Blank(16);d.look.layers.Add(new PatternLayer{mark=Mark.Solid,blend=blend,zone=zone});
+    d.Accept();var pixels=new Loom(d).Sheet(0);
+    Check(pixels.All(c=>c>=-1&&c<=0xffffff));
+}
+foreach(int gridSize in new[]{4,8,16,32})
+{
+    var source=PixelTools.Blank(gridSize);
+    source.pixels[0]=0xffaa00;
+    source.pixels[gridSize+1]=0xaabbcc;
+    var layer=new PatternLayer { across=1,down=1 };
+    layer.Resize(gridSize); layer.Trace(source); layer.Validate();
+    Check(layer.pixels[0]>0 && layer.pixels[1]==0 && layer.inks[layer.pixels[0]-1]==0xffaa00,"Trace palette");
+    var drawn=ArtDirection.Blank(Math.Max(8,gridSize));
+    drawn.look.layers.Add(layer);
+    var tile=new Loom(drawn).Tile(46,0);
+    Check(tile[0]==0xffaa00 && tile[drawn.size/2]==fillColor,"Trace render");
+    layer.zone=Zone.Background;
+    Check(drawn.HasBackground && new Loom(drawn).Tile(56,0)[0]==0xffaa00,"Background export");
+    layer.Resize(8);layer.Validate();Check(layer.pixels.Length==64);
+}
+Console.WriteLine((checks-originalChecks)+" style checks. "+checks+" total Studio checks.");

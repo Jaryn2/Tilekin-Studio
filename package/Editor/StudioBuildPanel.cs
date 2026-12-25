@@ -9,7 +9,7 @@ namespace Tilekin.Editor
 {
     public sealed partial class StudioWindow
     {
-        bool unityBatch;
+        bool unityBatch, styleBatch;
         int batchMode, variants = 6;
         void SaveDesign()
         {
@@ -95,6 +95,7 @@ namespace Tilekin.Editor
             batchMode = EditorGUILayout.Popup(batchMode, new[] { "Biome kit   /   37 sets", "Seed variations", "All 104 starting sets", "Selected Studio assets" });
             if (batchMode == 0) Note(Library.Biomes[D.biome] + " · 12 grass, 8 soil, 6 stone, water, path, cliffs, trees and plants. Uses biome defaults and your resolution.");
             if (batchMode == 1) variants = Slide("Count", variants, 2, 32);
+            if (batchMode == 0 || batchMode == 2) styleBatch = Toggle("Use style", styleBatch);
             unityBatch = Toggle("Unity assets", unityBatch);
             Note(unityBatch ? "One folder per set. A full biome adds a combined palette and four-layer map. Large batches can take several minutes." : "Exports PNGs and editable JSON to a new folder.");
             if (Btn("Build batch", Height(28))) Run(Batch);
@@ -126,6 +127,8 @@ namespace Tilekin.Editor
                     {
                         var bp = batchMode == 0 ? Library.Kit(D.biome, i) : batchMode == 1 ? JsonUtility.FromJson<Blueprint>(JsonUtility.ToJson(D)) : Library.Preset(i);
                         if (batchMode == 1) { bp.seed += i; bp.title += " " + i; }
+                        if (styleBatch && (batchMode == 2 || (batchMode == 0 && i < 29)))
+                            bp.look = JsonUtility.FromJson<ArtDirection>(JsonUtility.ToJson(D.look));
                         bp.size = D.size; asset.design = bp; asset.physicsMaterial = draft.physicsMaterial;
                         if (batchMode == 1) asset.map = draft.map; else { asset.map = new Patch(); asset.map.Reset(bp.road ? 1 : 0); }
                     }

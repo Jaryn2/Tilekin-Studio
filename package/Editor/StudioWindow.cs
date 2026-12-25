@@ -25,7 +25,7 @@ namespace Tilekin.Editor
     {
         const string SessionKey = "Tilekin.Studio4";
         [SerializeField] StudioDesign draft;
-        [SerializeField] int active, tab, view, frame, preset, scheme;
+        [SerializeField] int active = 1, tab = 5, view, frame, preset, scheme;
         [SerializeField] bool grid, paused;
         [SerializeField] Vector2 leftScroll, rightScroll, mainScroll, centerScroll;
         [SerializeField] Season season = Season.Summer;
@@ -39,7 +39,7 @@ namespace Tilekin.Editor
         int last = -1;
         int[] times;
         double epoch;
-        static readonly string[] Pages = { "Layers", "Color", "Motion", "Pixels", "Build" };
+        static readonly string[] Pages = { "Style", "Layers", "Color", "Motion", "Pixels", "Build" };
         static readonly string[] Modes = { "Map", "Sheet", "Tile" };
         static readonly string[] Sizes = Library.Sizes.Select(x => x + " px").ToArray();
         static readonly Color Ink = ColorOf(0x12191d), Mint = ColorOf(0x97e8bc), Gold = ColorOf(0xf1c583);
@@ -122,7 +122,10 @@ namespace Tilekin.Editor
         }
         void Set(Blueprint next)
         {
-            next.Accept(); draft.design = next; draft.map.Reset(next.road ? 1 : 0); ResetPanels();
+            if (keepStyle) next.look = D.look;
+            next.Accept(); draft.design = next;
+            if (!keepStyle) draft.map.Reset(next.road ? 1 : 0);
+            ResetPanels();
         }
         void Update()
         {
@@ -156,6 +159,8 @@ namespace Tilekin.Editor
         void OnGUI()
         {
             if (!draft) return;
+            if (D.look == null || D.look.layers == null || D.look.profile == null || D.look.profile.Length != 16) D.look = new ArtDirection();
+            if (Event.current.rawType == EventType.MouseUp) drawingMark = false;
             if (Event.current.type == EventType.MouseDown || Event.current.type == EventType.MouseDrag ||
                Event.current.type == EventType.MouseUp || Event.current.type == EventType.KeyDown || Event.current.type == EventType.ExecuteCommand)
             { Undo.RecordObject(draft, "Edit Tilekin design"); if (tab == 3) Undo.RecordObject(this, "Edit pixels"); }
@@ -185,9 +190,9 @@ namespace Tilekin.Editor
             if (tab == 3) PixelArea(); else PreviewPanel();
             EditorGUILayout.EndScrollView(); EditorGUILayout.EndVertical();
             EditorGUILayout.BeginVertical(EditorStyles.helpBox, Width(365), Height(h));
-            int next = GUILayout.Toolbar(tab, Pages, Height(25)); if (tab != next) { tab = next; rightScroll = Vector2.zero; Repaint(); }
+            int next = (GUILayout.Toolbar((tab + 1) % 6, Pages, Height(25)) + 5) % 6; if (tab != next) { tab = next; rightScroll = Vector2.zero; Repaint(); }
             rightScroll = EditorGUILayout.BeginScrollView(rightScroll, Width(357), Height(h - 42));
-            switch (tab) { case 0: Layers(); break; case 1: Colors(); break; case 2: Motion(); break; case 3: PixelControls(); break; case 4: Output(); break; }
+            switch (tab) { case 0: Layers(); break; case 1: Colors(); break; case 2: Motion(); break; case 3: PixelControls(); break; case 4: Output(); break; case 5: StylePanel(); break; }
             EditorGUILayout.EndScrollView(); EditorGUILayout.EndVertical();
             End();
             if (EditorGUI.EndChangeCheck()) Invalidate();
@@ -195,12 +200,13 @@ namespace Tilekin.Editor
         }
         void LibraryPanel()
         {
-            Title("Start a world");
+            StartPanel();
+            Title("Replace terrain");
             for (int j = 0; j < 4; j++)
             {
                 Row(); for (int i = 2 * j; i < 2 * j + 2; i++)
                     if (GUILayout.Button(new GUIContent(" " + (Style)i, Icon(i, false)), new GUIStyle(GUI.skin.button) { fontSize = 10, imagePosition = ImagePosition.ImageLeft, padding = new RectOffset(1, 1, 1, 1) }, Width(98), Height(33)))
-                    { Set(Library.StyleSet((Style)i)); tab = 0; }
+                    { Set(Library.StyleSet((Style)i)); tab = keepStyle ? 5 : 0; }
                 End();
             }
             Title("26 biomes   /   104 sets");
@@ -210,14 +216,14 @@ namespace Tilekin.Editor
                 {
                     var prev = GUI.backgroundColor; if (i == D.biome) GUI.backgroundColor = Mint;
                     if (GUILayout.Button(new GUIContent(Icon(i, true), Library.Biomes[i]), Width(36), Height(34)))
-                    { Set(Library.Preset(i * 4 + preset)); tab = 0; }
+                    { Set(Library.Preset(i * 4 + preset)); tab = keepStyle ? 5 : 0; }
                     GUI.backgroundColor = prev;
                 }
                 End();
             }
             GUILayout.Label(Library.Biomes[D.biome], EditorStyles.boldLabel);
             preset = EditorGUILayout.Popup(preset, new[] { "Heartland", "Crossing", "Cliffs", "Sanctum" }, Width(197));
-            if (Btn("Load preset", Width(197))) Set(Library.Preset(D.biome * 4 + preset));
+            if (Btn("Load preset", Width(197))) { Set(Library.Preset(D.biome * 4 + preset)); tab = keepStyle ? 5 : 0; }
             Title("Workspace");
             D.view = (View)EditorGUILayout.EnumPopup(D.view, Width(197));
             int chosen = EditorGUILayout.Popup(Array.IndexOf(Library.Sizes, D.size), Sizes, Width(197));

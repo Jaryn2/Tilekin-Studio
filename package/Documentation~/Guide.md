@@ -1,8 +1,35 @@
 # Tilekin Studio handbook
 
+## Draw a tileset from scratch
+
+1. Open **Tools → Tilekin → Studio** and choose **New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
+2. Choose **+ Draw pattern**. Pick an ink and drag in the grid. Right-drag erases. Edit the ink color to change every mark made with it. Switch between Map, Sheet and Tile to check the results.
+3. Try **Where → Border**, turn on **Follow edge**, and set Band width to 3. The first three rows of the pattern now run along the terrain edge. Use **North** for a grass fringe or **South** for a hanging border.
+4. Choose **Contour → Cut → Drawn**. Drag across the profile to carve into exposed edges. Add one pixel of ink and two pixels of bevel, then move the light angle. Set **Finish → Recolor** to 100 and choose a dither to unify the colors.
+5. **Save style** stores the reusable appearance. **Save design** keeps the entire map and layer setup. **Build Unity set** exports the result.
+
+## How styles work
+
+**New blank terrain** replaces the design with two flat material layers. Undo restores the previous draft. The six **Restyle this map** buttons change only the current style. They leave the underlying material stack, map, components, pixel overrides, timing and collision in place. Pick a sample and edit its pattern layers individually. Toggle **Apply style** off to see and export the underlying design. **Clear style** removes the style settings. Save custom work before switching samples.
+
+**Keep style on preset change** carries both the style and painted map to a new terrain preset. This setting does not carry material layers. The **Style → Save style** file contains pattern layers, the contour profile, line, lighting, pixel size, six finish inks and dither. Load it from **Style → Load style**. The top bar's **Share JSON** and **Open JSON** work with complete designs. Final color grading, terrain corners and the world seed belong to the design.
+
+### Patterns
+
+Stack up to 32 patterns from bottom to top. Copy a layer, change its ink, offset it and try Multiply for a shadow or Screen for a highlight. Overlay, Darken and Lighten respond to the colors below. Cutout removes covered pixels. The generator applies patterns after material and motion passes, then adds contour ink, bevel, decorations and artwork. Finish runs before projection and individual cell overrides. The final grade and palette limit in Color also apply to overrides.
+
+- **Painted** supports 4, 8, 16 and 32 pixel square grids with six independent inks and transparent cells. **Trace PNG** accepts a square PNG up to 256 px. You can also trace a saved component or the Pixels canvas. Tracing replaces the pattern using up to six frequent colors. Resizing resamples the drawing and adjusts repeats. Use Undo to recover lost detail.
+- **Across** and **Down** set repeat counts per tile. At 16 px, an 8 px motif fits twice on each axis. For pixel-perfect motifs, match grid size times repeats to the tile resolution and switch off Seamless if its opposite-border copy alters the last row or column.
+- **Procedural** layers include flecks, pebbles, waves, scales, weave, diamonds, stripes, patches, bricks and hatching. Use coverage, width, warp, stagger, mirror, seed and quarter turns to vary them. Higher coverage fills more repeat cells. Warp bends the coordinates. Some controls depend on the pattern.
+- **Where** separates the surface, interior, border, individual sides, background or entire tile. Border distance starts at the exposed edge. A background pattern can generate a separate base brush even on a transparent starting design. For a scrolling pattern, enable Motion and adjust Travel X or Y in pixels per loop.
+- **Contour** cuts into exposed edges. The 16-column profile repeats along each side. Corners and the underlying edge layers can also affect the result. Collision polygons are independent of the drawn silhouette.
+- **Finish** groups pixels into blocks and maps brightness to a six-color ramp. Recolor blends the original colors with those inks. Dither affects this remap, so raise Recolor above zero to see it. Set a small block size to retain thin lines. Per-cell overrides from Pixels still take priority.
+
+**Build → Use style** applies the current style to all starters or to the terrain sets of a biome kit. Isolated props retain transparency. Seed variations include the full current design. Selected assets keep their own styles.
+
 ## Build a landscape
 
-The left panel selects a starting point. The center paints a 12 × 9 scratch map using the same lookup as the runtime brush. The right panel edits the design. Opening a preset replaces the draft. Save a copy before closing Unity. Double-click a Studio Design to reopen it. The editor makes a working copy and creates a fresh folder on every build, so earlier exports keep their references.
+The left panel selects a starting point. The center paints a 12 × 9 scratch map using the same lookup as the runtime brush. The right panel edits the design. Opening a preset replaces the draft unless you preserve the style and map. Save a copy before closing Unity. Double-click a Studio Design to reopen it. The editor makes a working copy and creates a fresh folder on every build, so earlier exports keep their references.
 
 Each of 26 biomes has four starting sets. Heartland uses a connected foreground over a base. Crossing builds roads. Cliffs uses exposed platform sides. Sanctum projects a diamond onto a Unity isometric grid. Choose a family and press Load preset, or click a biome thumbnail. The eight style buttons offer separate starting recipes for countryside, platforms, dungeons, isometric terrain, farming, sci-fi, streets and interiors.
 

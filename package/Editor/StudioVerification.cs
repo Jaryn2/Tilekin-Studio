@@ -23,6 +23,10 @@ namespace Tilekin.Editor
             {
                 var d = studio.design;
                 d.title = "Tilekin Studio Check"; d.size = 24; d.ppu = 32; d.pingPong = true; d.holds[1] = 2;
+                d.look = ArtDirection.Example(2);
+                var restored = JsonUtility.FromJson<Blueprint>(JsonUtility.ToJson(d));
+                restored.Accept();
+                Require(new Loom(restored).Sheet(0).SequenceEqual(new Loom(d).Sheet(0)), "Style serialization.");
                 d.collision = Collision.Polygon; d.polygon = new float[] { 0, 0, 1, 0, 1, .7f, 0, 1 };
                 var dir = TilesetExport.StudioBuild(studio, "Assets");
                 string prefix = dir + "/" + Path.GetFileName(dir);

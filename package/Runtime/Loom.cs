@@ -20,6 +20,8 @@ namespace Tilekin
         public Loom(Blueprint design, Season season = Season.Summer, LightPhase phase = LightPhase.Day)
         {
             d = design; n = d.size;
+            art = d.look != null && d.look.enabled ? d.look : null;
+            contourDepth = PrepareStyle();
             texture = Enabled(Texture) ?? new Part { grain = 0, cracks = 0, wear = 0, visible = false };
             corner = Enabled(Corners); wall = Enabled(Wall); wet = Enabled(Surface)?.choice / 6 == 13;
             phaseHue = new[] { 12, 0, -28, 18 }[(int)season] + new[] { 0, -10, 19, 6 }[(int)phase];
@@ -86,6 +88,7 @@ namespace Tilekin
         {
             var r = ramps[p]; int family = p.choice / 6, variant = p.choice % 6;
             var t = texture;
+            if (p.flat) return r[3];
             if (p.art.Valid) return ArtworkPixel(p, x, y);
             if (d.animate && (family == 13 || family == 2 || family == 6))
             {
@@ -258,6 +261,7 @@ namespace Tilekin
                             case 5: int m = corner.art.Sample(x, y, n); if (m >= 0) distance -= (m & 255) * corner.width / 255f; break;
                         }
                     }
+                    if (art != null) distance -= contourDepth[side == N || side == S ? x : y];
                     bool land = !baseOnly && distance >= 0;
                     foreach (var p in d.parts)
                     {
@@ -339,6 +343,7 @@ namespace Tilekin
                     if (land && corner != null && corner.tint > 0 && distance < corner.width && dest[i] >= 0)
                         Blend(dest, i, ramps[corner][3], corner.tint);
                     dest[i] = Motion(x, y, frame, dest[i], mask, distance, land);
+                    if (art != null) PaintStyle(dest, i, x, y, land, side, (int)distance, frame);
                 }
             if (!baseOnly) foreach (var p in d.parts)
                 {
@@ -347,6 +352,7 @@ namespace Tilekin
                     if (p.type == Artwork && p.art.Valid)
                         for (int i = 0; i < dest.Length; i++) Blend(dest, i, ArtworkPixel(p, i % n, i / n), p.opacity);
                 }
+            if (art != null) PrintStyle(dest);
             // The interior and base libraries can be tiled with one another. Keep the border strip deterministic.
             if (d.seamless && mask == 255 && !d.road && d.parts.Any(p => p.visible && (p.type == Surface || p.type == Base)))
             {

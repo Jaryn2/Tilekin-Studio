@@ -22,7 +22,7 @@ namespace Tilekin.Editor
                 using (new EditorGUI.DisabledScope(p.locked)) p.visible = GUILayout.Toggle(p.visible, new GUIContent("", "Layer visibility"), Width(17));
                 var old = GUI.backgroundColor; if (i == active) GUI.backgroundColor = Mint;
                 var options = Library.Options(p.type);
-                string desc = options.Length == 0 ? p.type.ToString() : p.type + "   /   " + options[p.choice].Split('·')[0];
+                string desc = p.flat ? p.type + "   /   Flat" : options.Length == 0 ? p.type.ToString() : p.type + "   /   " + options[p.choice].Split('·')[0];
                 if (Btn(desc, Width(176))) active = i; GUI.backgroundColor = old;
                 p.locked = GUILayout.Toggle(p.locked, "Lock", "Button", Width(46));
                 using (new EditorGUI.DisabledScope(p.locked))
@@ -45,7 +45,9 @@ namespace Tilekin.Editor
                 if (Btn("Duplicate")) { D.parts.Insert(++active, JsonUtility.FromJson<Part>(JsonUtility.ToJson(part))); Invalidate(); }
                 End();
                 var list = Library.Options(part.type);
-                if (list.Length > 0)
+                if (part.type == PartType.Base || part.type == PartType.Surface)
+                    part.flat = Toggle("Flat color", part.flat);
+                if (list.Length > 0 && !part.flat)
                 {
                     int chosen = list.Length > 32 ? Browse(part, list) : Choose("Variant", part.choice, list);
                     if (chosen != part.choice)
@@ -63,8 +65,9 @@ namespace Tilekin.Editor
                 {
                     case PartType.Surface:
                     case PartType.Base:
-                        Note("Shape and grain use the first visible Texture layer. A PNG replaces the procedural material.");
-                        SourceArt(part); break;
+                        if (part.flat) { Row(); GUILayout.Label("Fill", Width(80)); part.colors[3] = Pick(part.colors[3]); End(); }
+                        else Note("Shape and grain use the first visible Texture layer. A PNG replaces the procedural material.");
+                        if (!part.flat) SourceArt(part); break;
                     case PartType.Texture:
                         part.density = Slide("Density", part.density, 0, 100); part.noise = Slide("Noise scale", part.noise, 1, 20);
                         part.grain = Slide("Grain", part.grain, 0, 100); part.smooth = Slide("Smoothness", part.smooth, 0, 100);

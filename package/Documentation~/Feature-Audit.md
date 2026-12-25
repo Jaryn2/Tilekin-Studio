@@ -1,8 +1,8 @@
-# Tilekin 4.1 compatibility checks for Unity 6000.3
+# Tilekin 4.2 compatibility checks for Unity 6000.3
 
-The editor and runtime C# sources were compiled externally against the Unity 6000.3.31f1 API assemblies and the 2D Sprite and Tilemap Extras 6.0.3 APIs used by Tilekin. A separate player compilation checks that the runtime works without UnityEditor references. The compiled Studio and Classic asset-opening callbacks match the signatures accepted by this Editor. The generator and serialized data model remain unchanged. The generator tests run outside Unity with .NET 8.
+The Editor and player assemblies compiled against the Unity 6000.3.31f1 API and Tilemap Extras 6.0.3. Both asset-open callbacks matched the Editor. The .NET generator suite includes 252 checks for style rendering, bypass, transfer, grid size, repeat, palette tracing, direction, custom borders, background output, blending and invalid inputs.
 
-**Live Unity verification is pending.** The build machine has no Unity Editor installed. These checks do not run Unity's package resolver, import pipeline, window events, scene rendering, physics or Play mode. Tools → Tilekin → Verify Studio export provides project-side checks. The browser tests below apply to the unchanged standalone preview.
+Live Unity 6.7 testing covered Package Manager installation, 256 sprites, 47 rules, polygons, PPU, brush updates, prefabs, a styled design and seasonal swaps in Play Mode. Unity 6.3 was compile-tested only. The interactive editor controls still need hands-on checks. The standalone browser playground covers the original presets only.
 
 [Unity 6000.3 Tilemap Extras](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.2d.tilemap.extras.html) · [Tarball installation](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-tarball.html)
 
@@ -12,6 +12,7 @@ The editor and runtime C# sources were compiled externally against the Unity 600
 
 | Requested capability | Where to find it | Evidence |
 | --- | --- | --- |
+| Blank terrain, hand-painted motifs, pattern masks, custom profiles, finish and style transfer | Style | 252 generator checks and custom export in Unity 6.7 |
 | Redesigned modular editor, switching presets, live tile, sheet and painted map | Studio, Library and Preview panels | Compiled. All presets rendered. Offline painting tested |
 | Visibility, locking, independent layer colors, rolling, duplication, removal and ordering | Layers, Color and Shuffle | Lock and color-lock tested. UI compiled |
 | Surface, texture, edges, corners, walls, highlights, shadows, outlines | Layers and Loom renderer | Native renderer tested for presets and edge variants. UI compiled |
@@ -34,13 +35,13 @@ The editor and runtime C# sources were compiled externally against the Unity 600
 | Water, lava, waterfalls, rivers, wind, glow, foam and other motions | Motion | 42 distinct sequences rendered with relevant materials |
 | Direction, amplitude, speed, frame count, per-frame holds, loop, ping-pong, frame painting | Motion and Pixels | Playback order and cel override tested. Runtime playback pending |
 | Biome creation with grass, soil, stone, water, shore, cliffs, plants, trees and paths | Build → Biome kit | 26 × 37 recipes and 26 four-layer maps generated |
-| Native Rule Tile, Animated Tile, automatic slicing, Tile Palette and Sample prefab | Build Unity set | Compiled with Unity dependencies. Live verification command supplied |
+| Native Rule Tile, Animated Tile, automatic slicing, Tile Palette and Sample prefab | Build Unity set | 6.7 live export passed |
 | Physics material, custom collision, movement factor and footstep category | Build and SeasonPlayer.At | Compiled. Game controller consumes the metadata |
-| Randomized painting, runtime generation, season and day/night changes | TerrainBrush, Loom and SeasonPlayer | 16 season/light combinations rendered. Play mode pending |
+| Randomized painting, runtime generation, season and day/night changes | TerrainBrush, Loom and SeasonPlayer | 16 season/light combinations rendered. Seasonal swap passed on 6.7 |
 | Batch export of kits, variations, all starters or selected assets | Build → Batch builder | Generator and example bundles tested. Native folder actions compiled |
-| 8, 16, 24, 32, 48, 64 px native output and PPU override | Workspace and Build | Every resolution tested. PPU import pending |
+| 8, 16, 24, 32, 48, 64 px native output and PPU override | Workspace and Build | Every resolution tested. PPU import passed on 6.7 |
 | Sharing designs and libraries | Save design, Share JSON, Open JSON, component list | 37 shared designs deserialized and reproduced their source frame exactly |
-| Additional tools | Searchable thumbnails, portable art pack, world prefab, independent playground, sample verifier | Browser and generated assets tested. Prefab verification pending |
+| Additional tools | Searchable thumbnails, portable art pack, world prefab, independent playground, sample verifier | Browser and generated assets tested. Sample prefab verified on 6.7 |
 
 ## Counts and interpretation
 
@@ -54,4 +55,4 @@ The editor and runtime C# sources were compiled externally against the Unity 600
 | Animation library | 14 effects × 3 intensities | 42 |
 | Perspectives | Top down, side view and isometric | 3 |
 
-These totals count procedural variants. The 3,389 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.
+These totals count procedural variants. The 3,641 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.

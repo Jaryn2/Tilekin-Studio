@@ -31,6 +31,7 @@ namespace Tilekin
         public PartType type;
         public bool visible = true, locked, lockColor, flip, internalLines;
         public int tint;
+        public bool flat;
         public int choice, seed, opacity = 100, hue, saturation, brightness, contrast, temperature;
         public int density = 35, width = 2, roughness = 30, radius = 4, sharpness = 50, erosion = 10;
         public int grain = 20, noise = 4, cluster = 2, grass = 3, stone = 7, shape = 50, brickW = 8, brickH = 5, gap = 1, cracks = 5, wear = 8, smooth = 20;
@@ -70,6 +71,7 @@ namespace Tilekin
         public Collision collision;
         public float[] polygon = { 0, 0, 1, 0, 1, 1, 0, 1 };
         public Style style;
+        public ArtDirection look = new ArtDirection();
         public View view;
         public int size = 16, ppu, seed = 104, biome, elevation = 1;
         public int hue, saturation, brightness, darkness, temperature, contrast, limit;
@@ -80,6 +82,9 @@ namespace Tilekin
         public List<Part> parts = new List<Part>();
         public List<Bitmap> edits = new List<Bitmap>(), library = new List<Bitmap>();
         public int Frames => animate ? Math.Max(1, Math.Min(16, frames)) : 1;
+        public bool HasBackground => parts.Any(p => p.visible && p.type == PartType.Base) ||
+            (look != null && look.enabled && look.layers != null && look.layers.Any(p => p.visible && p.opacity > 0 &&
+                (p.zone == Zone.Background || p.zone == Zone.Everywhere) && p.blend != MixMode.Cutout));
         public int Ppu => ppu > 0 ? ppu : size;
         public Part Find(PartType type) => parts.Find(p => p.type == type);
         public int[] Timeline()
@@ -92,6 +97,7 @@ namespace Tilekin
         public void Shuffle(int key) { var rng = new Random(key); foreach (var part in parts) part.Shuffle(rng); }
         public void Accept()
         {
+            if (look != null && look.enabled) look.Validate();
             if (!Library.Sizes.Contains(size) || parts == null || parts.Count == 0 || parts.Count > 2000 || holds == null || holds.Length != 16 ||
                 library == null || edits == null || polygon == null || polygon.Length < 6 || polygon.Length % 2 != 0 || customPalette == null ||
                 !Enum.IsDefined(typeof(Collision), collision) || !Enum.IsDefined(typeof(View), view) || !Enum.IsDefined(typeof(Style), style) || effect < 0 || effect >= Library.Effects.Length ||

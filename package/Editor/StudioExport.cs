@@ -67,7 +67,7 @@ namespace Tilekin.Editor
             var copy = Object.Instantiate(source); copy.hideFlags = HideFlags.None;
             AssetDatabase.CreateAsset(copy, prefix + " Design.asset");
             File.WriteAllBytes(prefix + ".png", StudioPng(d));
-            bool hasBase = d.parts.Any(p => p.visible && p.type == PartType.Base);
+            bool hasBase = d.HasBackground;
             var raw = Slice(prefix + ".png", d.size, d.Frames, hasBase, d.Ppu, d);
             var cells = SeasonPlayer.Order(d, raw.Select(c => c.frames).ToArray());
             var tile = SeasonPlayer.Create(d, false, cells, source.physicsMaterial);
