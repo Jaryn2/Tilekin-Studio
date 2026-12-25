@@ -9,6 +9,14 @@
 
 Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
 
+### Explore Workshop
+
+In **Advanced**, choose **Workshop** directly below the tabs. On narrow windows, open **Customize** first. In Classic, choose **Continue in Advanced** to keep the current set. For a quick trial, open **Transitions → Coastal starter → Build transition palette**, then paint grass, soil and water on one rectangular Tilemap.
+
+Use **Pixels** inside Workshop for linked edges and corners. **Variations** sets fill odds and spacing. **Library** compares earlier versions. **Export → Check match** checks whether you can refresh existing artwork without replacing tile references.
+
+[Workshop walkthrough and 80 additional features](Workshop.md)
+
 ### Paint animated tiles
 
 1. Try **Classic → Clover Cay**. Leave **Animation on** and **Random starts** enabled. Choose **Add to Tile Palette → Create new palette**.
@@ -67,7 +75,7 @@ Hollow uses a 20 × 8 grid per frame. At 16 px that gives a 320 × 128 PNG or 32
 
 Neighbour bits run clockwise from north with weights 1, 2, 4, 8, 16, 32, 64, 128. A diagonal counts only when both adjacent sides touch. The 256 possible inputs reduce to 47 distinct connections. The included Connections class exposes Mask and Index. Choice of interior and base variants is deterministic per map coordinate and seed.
 
-Only copies of the same foreground brush connect. One design expresses one surface-to-base transition. For multiple overlapping materials, use separate Tilemaps with transparent edges and adjust the Tilemap Renderer sorting order. A full-cell base painted next to a terrain cell matches its baked background. Animation speed belongs to the brush, independent of the PNG.
+Only copies of the same foreground brush connect. One design expresses one surface-to-base transition. For same-map junctions use Workshop → Transitions. For multiple overlapping materials, use separate Tilemaps with transparent edges and adjust the Tilemap Renderer sorting order. A full-cell base painted next to a terrain cell matches its baked background. Animation speed belongs to the brush, independent of the PNG.
 
 ## Runtime use
 

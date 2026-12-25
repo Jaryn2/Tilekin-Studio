@@ -27,6 +27,14 @@ In Package Manager, select Tilekin, open **Samples** and import **First terrain*
 
 Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
 
+### Explore Workshop
+
+In **Advanced**, choose **Workshop** directly below the tabs. On narrow windows, open **Customize** first. In Classic, choose **Continue in Advanced** to keep the current set. For a quick trial, open **Transitions → Coastal starter → Build transition palette**, then paint grass, soil and water on one rectangular Tilemap.
+
+Use **Pixels** inside Workshop for linked edges and corners. **Variations** sets fill odds and spacing. **Library** compares earlier versions. **Export → Check match** checks whether you can refresh existing artwork without replacing tile references.
+
+[Workshop walkthrough and 80 additional features](Workshop.md)
+
 ### Paint animated tiles
 
 1. Try **Classic → Clover Cay**. Leave **Animation on** and **Random starts** enabled. Choose **Add to Tile Palette → Create new palette**.
@@ -162,7 +170,7 @@ Hollow uses 20 columns and eight rows per frame. Compact uses eight columns and 
 
 The connected brush supports animation and position-based fill variation together. The Tilekin Rule Tile uses random interiors on static output and the first interior sequence for animated output. The Animation shortcut plays a visibly changing fill, base or edge without adjacency rules. Keep Tilekin and Tilemap Extras installed for these assets. Pick one type of brush per connected region.
 
-Collision can be None, Grid or a custom polygon. Enter a simple perimeter with 3–16 vertices in normalized coordinates, starting at the bottom left. Shape presets include a diamond, a platform and a box. The physics shape is shared across foreground cells, including corners. PhysicsMaterial2D belongs to the sample TilemapCollider2D. For differing physical materials use separate Tilemaps. Movement and footstep settings are metadata for your own player controller or sound library.
+Collision can be None, Grid or a custom polygon. Enter a simple perimeter with 3–16 vertices in normalized coordinates, starting at the bottom left. Shape presets include a diamond, a platform and a box. This default is shared across foreground cells. Workshop → Physics can override it per shape or trace individual silhouettes. PhysicsMaterial2D belongs to the sample TilemapCollider2D. For differing physical materials use separate Tilemaps. Movement and footstep settings are metadata for your own player controller or sound library.
 
 The generated single-set Sample includes SeasonPlayer. In Play mode change season and light phase or enable automatic cycling. Each change rebuilds temporary textures and swaps brush references without editing disk assets. The combined biome example uses fixed exported brushes. Game code can query the sample at the player's feet and update lighting.
 

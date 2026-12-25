@@ -58,6 +58,7 @@ namespace Tilekin.Editor
 
         void GoTab(int index)
         {
+            workshop=false;
             if (tab!=index) { rightScroll=Vector2.zero; centerScroll=Vector2.zero; }
             tab=index; Repaint();
         }
@@ -137,7 +138,7 @@ namespace Tilekin.Editor
                 EditorGUI.DrawRect(inspector,Panel);
                 AdvancedInspector(inspector);
             }
-            if(EditorGUI.EndChangeCheck()) Invalidate();
+            if(EditorGUI.EndChangeCheck()){QueueSave();Invalidate();}
             if(hoverMessage.Length>0 && Event.current.type==EventType.Repaint)
             {
                 var pos=Event.current.mousePosition;
@@ -357,10 +358,16 @@ namespace Tilekin.Editor
             for(int i=0;i<SectionOrder.Length;i++)
             {
                 int index=SectionOrder[i];
-                if(KeyButton(new Rect(x+i*segment,top,segment-3,28),Sections[index],tab==index,"",null,w<390?10:w<500?11:12)) GoTab(index);
+                if(KeyButton(new Rect(x+i*segment,top,segment-3,28),Sections[index],!workshop && tab==index,"",null,w<390?10:w<500?11:12)) GoTab(index);
             }
             top+=36;
-            if(CurrentLayout==2)
+            if(KeyButton(new Rect(x,top,w,25),workshop?"Workshop    /    "+Pages[workPage]+"      •      Close":"Workshop    +    Shapes, variations, transitions and more",workshop,"Open the extended tools",workshop?Card:Jade,11))
+            {
+                if(workshop) BackTo(tab); else Jump(workPage);
+                rightScroll=Vector2.zero;
+            }
+            top+=32;
+            if(!workshop && CurrentLayout==2)
             {
                 float inset=w<405?0:79;
                 if(inset>0) Label(new Rect(x,top,78,25),"PLATFORM",11,Honey,true);
@@ -379,7 +386,7 @@ namespace Tilekin.Editor
             GUILayout.BeginArea(area);
             rightScroll=EditorGUILayout.BeginScrollView(rightScroll,Height(area.height));
             EditorGUILayout.BeginVertical(GUILayout.MaxWidth(w-19));
-            switch(tab)
+            if(workshop) WorkshopPanel(); else switch(tab)
             {
                 case 0: Layers(); break;
                 case 1: Colors(); break;

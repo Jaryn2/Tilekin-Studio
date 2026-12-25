@@ -112,12 +112,7 @@ namespace Tilekin.Editor
                 }
             provider.SetSpriteRects(rects.ToArray());
             provider.GetDataProvider<ISpriteNameFileIdDataProvider>().SetNameFileIdPairs(pairs);
-            if (studio != null && studio.collision == Collision.Polygon)
-            {
-                var shapes = provider.GetDataProvider<ISpritePhysicsOutlineDataProvider>();
-                foreach (var sr in rects) if (!sr.name.StartsWith("Base_", StringComparison.Ordinal))
-                        shapes.SetOutlines(sr.spriteID, new List<Vector2[]> { SeasonPlayer.Shape(studio, size) });
-            }
+            if (studio != null) PhysicsPaths(studio,provider,rects,count);
             provider.Apply();
             importer.SaveAndReimport();
             var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToDictionary(s => s.name);
@@ -178,7 +173,7 @@ namespace Tilekin.Editor
                         map.SetTile(new Vector3Int(i % Patch.Width, Patch.Height - 1 - i / Patch.Width, 0),
                             patch.paint[i] ? terrain : ground);
                     if (terrain.colliderType != Tile.ColliderType.None) layer.AddComponent<TilemapCollider2D>().sharedMaterial = terrain.physicsMaterial;
-                    if (studio) { var runtime = layer.AddComponent<SeasonPlayer>(); runtime.source = studio; runtime.terrain = terrain; runtime.ground = ground; }
+                    if (studio) { ConfigureMap(layer,map,studio,terrain,ground); var runtime = layer.AddComponent<SeasonPlayer>(); runtime.source = studio; runtime.terrain = terrain; runtime.ground = ground; }
                 }
                 map.RefreshAllTiles();
                 map.CompressBounds();

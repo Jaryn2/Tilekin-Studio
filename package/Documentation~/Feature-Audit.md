@@ -1,4 +1,8 @@
-# Tilekin 4.11 compatibility checks for Unity 6000.3
+# Tilekin 5.0 compatibility checks for Unity 6000.3
+
+[Workshop guide and feature inventory](Workshop.md)
+
+2,450 Workshop assertions cover directional links, ink locks, layer masks, material blending, placement, seam repair, three-material joins, slopes, timing and motion masks. In Unity 6000.7 we exercised the twelve Workshop pages, the narrow inspector, saved brush and sprite IDs during an update, invalid update rejection, sheet extraction, a three-material junction, animated foam, one-way collision, contact animation, effects and breakable tiles. These checks do not exhaust every control combination.
 
 Speed variation adds 1,031 checks for bounds, distribution, repeatability, transfer and preserving the selected speed at 0%. A live Unity 6000.7 test measured frame advances on 53 painted cells, including a shared-speed control row. Rates stayed stable across save, reload and Play Mode. Classic, Guided, Advanced and isometric previews each reused a single map texture during varied playback.
 
@@ -73,4 +77,4 @@ The Unity 6.7 test selected Classic from Home, painted, switched directly to Adv
 | Animation library | 14 effects × 3 intensities | 42 |
 | Perspectives | Top down, side view and isometric | 3 |
 
-These totals count procedural variants. The 15,220 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.
+These totals count procedural variants. The 17,670 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.

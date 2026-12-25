@@ -417,3 +417,73 @@ Console.WriteLine((checks-beforeMotion)+" motion checks including offsets and pr
     Check(advanced411.speedVariation==8 && advanced411.syncStart,"Independent timing settings");
     Console.WriteLine((checks-beforeRates)+" speed checks. "+checks+" total.");
 }
+
+{
+    int first=checks;
+    var d=ArtDirection.Blank(16);
+    var tool=d.tools;
+    var b=PixelTools.Blank(16);
+    b.pixels[9]=0xd01337;
+    for(int slot=0;slot<12;slot++)
+    {
+        b.cell=slot;tool.links.Clear();tool.links.Add(b.Copy());
+        var renderer=new Loom(d);
+        for(int id=0;id<64;id++)
+        {
+            int k=slot%4*2,m=Connections.Mask(id);
+            bool a=(m&(1<<k))!=0,c=(m&(1<<((k+2)%8)))!=0,diag=(m&(1<<(k+1)))!=0;
+            bool applies=slot<4?!a:slot<8?!a&&!c:a&&c&&!diag;
+            Check((renderer.Tile(id,0)[9]==0xd01337)==applies,"Linked patch coverage");
+        }
+    }
+    tool.links.Clear();b.cell=46;tool.locks.Add(b.Copy());tool.adjustments.Add(new Adjustment{light=-20});
+    Check(new Loom(d).Tile(46,0)[9]==0xd01337,"Preserve ink above grading");
+    tool.locks.Clear();tool.adjustments.Clear();
+    int old=new Loom(d).Tile(46,0)[6];tool.from=old;tool.to=0xaabbcc;tool.replace=true;
+    Check(new Loom(d).Tile(46,0)[6]==0xaabbcc,"Replace exact ink");
+    tool.replace=false;tool.mix=95;tool.second=7*6;
+    Check(new Loom(d).Tile(46,0)[6]!=old,"Mix two materials");
+    tool.mix=0;d.seamless=false;d.parts[1].mask=b;
+    var masked=new Loom(d).Tile(46,0);
+    Check(masked.Count(x=>x>=0)==1,"Layer stencil alpha");
+    var fill=new Distribution {weighted=true,separate=true};
+    for(int x=-20;x<20;x++)for(int y=-20;y<20;y++)
+    {
+        int id=fill.Fill(x,y,104);
+        Check(id>=46&&id<56&&id!=fill.Fill(x+1,y,104)&&id!=fill.Fill(x,y+1,104),"Separated fill");
+    }
+    fill.weights=new int[10];fill.weights[3]=1;
+    Check(Enumerable.Range(0,128).All(x=>fill.Fill(x,-1,7)==49),"Single weighted slot");
+    fill.weights[3]=0;Check(fill.Fill(1,0,23)==46,"Empty fill fallback");
+    fill.patch=3;fill.separate=false;fill.weights=Enumerable.Repeat(10,10).ToArray();
+    Check(fill.Fill(-1,-1,7)==fill.Fill(-3,-3,7),"Negative patch coordinates");
+    int[] seam=Enumerable.Range(0,256).ToArray();
+    Check(Workshop.Seams(seam,16,true)>0 && Workshop.Seams(seam,16,false)==0,"Seam fix");
+    var surfaces=new[]{0x267231,0xe6bf56,0x1155aa}.Select(c=>new Bitmap(16,Enumerable.Repeat(c,256).ToArray())).ToArray();
+    var rules=new[]{new PairRule{a=0,b=1,edge=BorderJoin.Fade},new PairRule{a=0,b=2,edge=BorderJoin.Foam}};
+    var near=new[]{1,0,2,0,0,0,0,0};
+    var join=Workshop.Join(surfaces,rules,0,near,16,0);
+    Check(join[7]!=join[136] && join[127]!=join[136] && join[136]==0x267231,"Mixed junction");
+    Check(!join.SequenceEqual(Workshop.Join(surfaces,rules,0,near,16,1)),"Animated foam");
+    d=ArtDirection.Blank(16);d.view=View.Platformer;d.tools.platform.enabled=true;d.tools.platform.slope=100;
+    int[] face=new Loom(d).Tile(0,0);
+    Check(face[0]<0 && face[15]>=0 && face[240]>=0,"Slope orientation");
+    d.tools.platform.slope=-100;
+    Check(new Loom(d).Tile(0,0)[15]<0,"Reverse slope");
+    d=SingleTile.Create(surfaces[0],16,0,BorderStyle.Soft);d.animate=true;d.frames=3;d.tools.sequence.AddRange(surfaces);
+    d.tools.motionMask=b;int[] at0=new Loom(d).Tile(46,0),at1=new Loom(d).Tile(46,1);
+    Check(at0[9]!=at1[9] && at0.Where((value,i)=>value!=at1[i]).Count()==1,"Motion stencil");
+    d.tools.reverse=true;d.tools.rest=2;Check(d.Timeline().SequenceEqual(new[]{2,1,0,0,0}),"Reverse and rest");
+    Console.WriteLine((checks-first)+" Workshop checks. "+checks+" total.");
+}
+{
+    var d=ArtDirection.Blank(16);
+    var mask500=PixelTools.Blank(16);mask500.pixels[9]=0xFFFFFF;
+    d.parts[1].mask=mask500;
+    Check(new Loom(d).Tile(46,0).Count(p=>p>=0)==2,"Seamless mirrors top stencil border");
+    var s=d.tools;s.flowX=-1;s.flowY=2;s.continuous=true;
+    for(int x=-33;x<33;x++)Check((s.Start(x,2,0,9,4,true)+3)%4==s.Start(x+1,2,0,9,4,true),"Flow wave");
+    s.playChance=50;s.delay=11;
+    Check(Enumerable.Range(-50,100).Select(x=>s.Pause(x,5,88,4)).Distinct().Count()>5,"Rest spread");
+    Console.WriteLine("Workshop including flow • "+(checks-15220)+" assertions. "+checks+" total.");
+}

@@ -102,6 +102,7 @@ namespace Tilekin.Editor
         }
         void OnEnable()
         {
+            SceneView.duringSceneGui+=SceneCard;
             minSize = MinimumSize;
             classic.Attach(this);
             if (!draft)
@@ -119,9 +120,13 @@ namespace Tilekin.Editor
         void RefreshUndo() { QueueSave(); classic.Changed(); FreeCards(); sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
         void OnDisable()
         {
+            SceneView.duringSceneGui-=SceneCard; SceneView.RepaintAll();
             Undo.undoRedoPerformed -= RefreshUndo;
             SaveWorkspace(); classic.Release(); FreeCards();
             FreeGuide(); Release(); foreach (var t in tiles.Values) if (t) DestroyImmediate(t); tiles.Clear();
+            ClearMiniatures();
+            if(onionTex)DestroyImmediate(onionTex);
+            if(junctionPreview)DestroyImmediate(junctionPreview);
             if (pixelTex) DestroyImmediate(pixelTex); paintDirty = true;
         }
         void OnDestroy() { if (draft) DestroyImmediate(draft); if (classic.Draft) DestroyImmediate(classic.Draft); }
@@ -132,9 +137,10 @@ namespace Tilekin.Editor
             if (sheets != null) foreach (var t in sheets) if (t) DestroyImmediate(t);
             maps = sheets = null; loom = null; rawFrames = null; mapTicks = null;
         }
-        void Invalidate() { dirty = true; Repaint(); }
+        void Invalidate() { onionKey=null; dirty = true; Repaint(); }
         void ResetPanels()
         {
+            workshop=false;options.Clear();ClearMiniatures();junctionKey=null;
             browserLayer = -1; canvas = null; selected = false;
             active = 1; frame = 0; epoch = EditorApplication.timeSinceStartup; rightScroll = Vector2.zero;
             selectedArt = 0; season = Season.Summer; light = LightPhase.Day; Invalidate();
@@ -148,6 +154,7 @@ namespace Tilekin.Editor
         }
         void Update()
         {
+            if(showLive && !home && !classicMode && EditorApplication.timeSinceStartup>=sceneAt){sceneAt=EditorApplication.timeSinceStartup+.08;SceneView.RepaintAll();}
             if (saveAt > 0 && EditorApplication.timeSinceStartup >= saveAt) SaveWorkspace();
             if (classicMode) { classic.Tick(); return; }
             if (!draft || home || paused || dirty || times == null || times.Length < 2 || (advanced && tab == 3)) return;
@@ -164,7 +171,7 @@ namespace Tilekin.Editor
                 rawFrames = new int[D.Frames][];
                 mapTicks = Enumerable.Repeat(-1,D.Frames).ToArray();
                 times = D.Timeline(); dirty = false;
-                if (D.Frames > 1 && D.speedVariation > 0)
+                if (D.Frames > 1 && (D.speedVariation > 0 || W.delay>0 || W.gust || W.continuous || W.phase!=0 || W.playChance<100 || W.chance<100))
                     varied = new VariableSpeedPreview(draft.map, FrameAt, times, D.seed, D.fps, D.speedVariation, D.syncStart, D);
             }
             frame = Mathf.Clamp(frame, 0, D.Frames - 1);

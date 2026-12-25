@@ -40,6 +40,8 @@ namespace Tilekin
         public Placement placement;
         public int[] colors = { 0x142036, 0x214655, 0x387c5c, 0x65b852, 0x9ada56, 0xe0f89a };
         public Bitmap art = new Bitmap();
+        public Bitmap mask = new Bitmap();
+        public int cycles=1, travelX, travelY;
         public Part() { }
         public Part(PartType kind, int option, int color)
         {
@@ -78,6 +80,7 @@ namespace Tilekin
         public int size = 16, ppu, seed = 104, biome, elevation = 1;
         public int hue, saturation, brightness, darkness, temperature, contrast, limit;
         public bool seamless = true, road, randomFill = true, animate = true, pingPong;
+        public Workshop tools = new Workshop();
         public bool originalMotion;
         public string classicOrigin = "";
         public int effect = 0, frames = 4, fps = 5, direction, amplitude = 2, roadWidth = 55;
@@ -98,11 +101,14 @@ namespace Tilekin
             var order = new List<int>();
             for (int i = 0; i < Frames; i++) for (int j = 0; j < Math.Max(1, Math.Min(8, holds[i])); j++) order.Add(i);
             if (pingPong) for (int i = Frames - 2; i > 0; i--) for (int j = 0; j < Math.Max(1, Math.Min(8, holds[i])); j++) order.Add(i);
+            if(tools?.reverse==true)order.Reverse();
+            if(Frames>1 && tools!=null) for(int i=0;i<Math.Min(64,tools.rest);i++) order.Add(0);
             return order.ToArray();
         }
         public void Shuffle(int key) { var rng = new Random(key); foreach (var part in parts) part.Shuffle(rng); }
         public void Accept()
         {
+            (tools ??= new Workshop()).Check();
             if (single != null && single.enabled) single.Validate();
             if (look != null && look.enabled) look.Validate();
             if (!Library.Sizes.Contains(size) || parts == null || parts.Count == 0 || parts.Count > 2000 || holds == null || holds.Length != 16 ||

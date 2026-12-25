@@ -83,7 +83,8 @@ namespace Tilekin.Editor
             if(!tile) return 0;
             if(rates.TryGetValue(tile,out float cached)) return cached;
             float fps=0;
-            if(tile is TerrainBrush terrain)
+            if(tile is JunctionTile join && join.source) fps=join.source.design.tools.foamSpeed;
+            else if(tile is TerrainBrush terrain)
                 fps=terrain.framesPerSecond;
             else if(tile is TilekinAnimatedTile piece) fps=piece.m_MinSpeed;
             else if(tile is TilekinRuleTile ruleTile && ruleTile.source) fps=ruleTile.source.framesPerSecond;

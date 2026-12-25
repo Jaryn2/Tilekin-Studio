@@ -37,7 +37,7 @@ namespace Tilekin.Editor
                 var rule = new RuleTile.TilingRule
                 {
                     m_Id = k,
-                    m_ColliderType = tile.colliderType,
+                    m_ColliderType = tile.ColliderAt(k),
                     m_Sprites = tile.cells[k].frames,
                     m_MinAnimationSpeed = d.fps,
                     m_MaxAnimationSpeed = d.fps
@@ -73,14 +73,27 @@ namespace Tilekin.Editor
             bool hasBase = d.HasBackground;
             var raw = Slice(prefix + ".png", d.size, d.Frames, hasBase, d.Ppu, d, layout);
             var cells = SeasonPlayer.Order(d, raw.Select(c => c.frames).ToArray());
-            var tile = SeasonPlayer.Create(d, false, cells, source.physicsMaterial);
+            if(d.tools.customFriction)
+            {
+                copy.physicsMaterial=new PhysicsMaterial2D(d.title+" Surface"){friction=d.tools.friction};
+                AssetDatabase.CreateAsset(copy.physicsMaterial,prefix+" Surface.physicsMaterial2D");
+            }
+            var tile = SeasonPlayer.Create(d, false, cells, copy.physicsMaterial);
+            if(d.tools.platform.autoCollider || d.tools.platform.oneWay)tile.colliderType=d.tools.platform.autoCollider?Tile.ColliderType.Sprite:Tile.ColliderType.Grid;
+            tile.profile=copy;
             AssetDatabase.CreateAsset(tile, prefix + " Brush.asset");
             var bg = hasBase ? SeasonPlayer.Create(d, true, cells) : null;
-            if (bg) AssetDatabase.CreateAsset(bg, prefix + " Base.asset");
+            if (bg) {bg.profile=copy; AssetDatabase.CreateAsset(bg, prefix + " Base.asset");}
             var rule = Rules(d, tile); AssetDatabase.CreateAsset(rule, prefix + " Rules.asset");
             var motion=PaintAnimation(prefix,tile,changes);
             MakePrefab(prefix + " Sample.prefab", source.map, tile, bg, false, copy);
             WritePalette(prefix,palettePath,layout,tile,bg,copy,rule,motion);
+            if(d.tools.lighting)Maps(d,layout,prefix);
+            if(d.tools.manifest)
+            {
+                File.WriteAllText(prefix+" Settings.json",JsonUtility.ToJson(d,true));
+                AssetDatabase.ImportAsset(prefix+" Settings.json");
+            }
             AssetDatabase.SaveAssets(); return dir;
         }
     }

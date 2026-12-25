@@ -10,6 +10,7 @@ namespace Tilekin.Editor
         readonly float[] speeds = new float[Patch.Width * Patch.Height];
         readonly int[] starts = new int[Patch.Width * Patch.Height];
         readonly int[][] cells = new int[Patch.Width * Patch.Height][];
+        readonly int[] lengths=new int[Patch.Width * Patch.Height];
         readonly int[] sequence;
         readonly Func<int,int[]> sheet;
         readonly Patch patch;
@@ -33,7 +34,12 @@ namespace Tilekin.Editor
             {
                 int x = i % Patch.Width, y = i / Patch.Width;
                 speeds[i] = MotionCells.Rate(fps, variation, x, y, 0, seed);
-                starts[i] = syncStart ? 0 : MotionCells.Offset(x, y, 0, seed, sequence.Length);
+                var timing=design?.tools;
+                lengths[i]=sequence.Length+(timing?.Pause(x,y,seed,sequence.Length)??0);
+                starts[i] = timing!=null ? timing.Start(x,y,0,seed,lengths[i],syncStart) :
+                    syncStart ? 0 : MotionCells.Offset(x, y, 0, seed, sequence.Length);
+                if(timing!=null && Connections.Hash(x,y,seed^411)%100>=timing.chance)
+                {starts[i]=0;speeds[i]=0;}
             }
             Advance(0);
         }
@@ -44,8 +50,8 @@ namespace Tilekin.Editor
             next = seconds + 1.0 / 30;
             for (int i = 0; i < cells.Length; i++)
             {
-                int tick = ((int)(seconds * speeds[i] % sequence.Length) + starts[i]) % sequence.Length;
-                var source = sheet(sequence[tick]);
+                int tick = ((int)(seconds * speeds[i] % lengths[i]) + starts[i]) % lengths[i];
+                var source = sheet(sequence[tick<sequence.Length?tick:0]);
                 if (cells[i] == source) continue;
                 cells[i] = source;
                 changed = true;

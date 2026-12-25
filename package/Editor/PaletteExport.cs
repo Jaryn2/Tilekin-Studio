@@ -21,7 +21,7 @@ namespace Tilekin.Editor
             tile.source=brush;
             tile.m_AnimatedSprites=brush.cells[id].frames;
             tile.m_MinSpeed=tile.m_MaxSpeed=brush.framesPerSecond;
-            tile.m_TileColliderType=id>=Connections.Background ? Tile.ColliderType.None : brush.colliderType;
+            tile.m_TileColliderType=brush.ColliderAt(id);
             AssetDatabase.CreateAsset(tile,prefix+" Animation.asset");
             return tile;
         }
@@ -80,7 +80,7 @@ namespace Tilekin.Editor
             {
                 var frames=brush.cells[k].frames;
                 if(frames.Length==0) continue;
-                var collider=k>=Connections.Background ? Tile.ColliderType.None : brush.colliderType;
+                var collider=brush.ColliderAt(k);
                 if(frames.Length>1 && Array.IndexOf(brush.movingCells,k)>=0)
                 {
                     var animated=ScriptableObject.CreateInstance<TilekinAnimatedTile>();

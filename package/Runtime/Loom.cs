@@ -22,6 +22,13 @@ namespace Tilekin
         public Loom(Blueprint design, Season season = Season.Summer, LightPhase phase = LightPhase.Day)
         {
             d = design; n = d.size;
+            settings=d.tools??new Workshop();
+            foreach(var b in settings.links) if((uint)b.cell<12) links[b.cell]=b;
+            if(settings.mix>0)
+            {
+                secondary=Library.New(Surface,settings.second);
+                ramps[secondary]=secondary.colors;
+            }
             master = Enabled(Surface);
             if (d.single != null && d.single.enabled && master != null && master.art.Valid && !master.flat)
             {
@@ -268,6 +275,7 @@ namespace Tilekin
             int[] background = classicForge != null && !baseOnly && (hideClassicSurface || d.road || art != null || corner != null)
                 ? classicForge.BackgroundTile(cell,frame % 4) : null;
             int key = Hash(cell, 77, d.seed);
+            var animatedSource=settings.sequence.Count>0 ? settings.sequence[frame%settings.sequence.Count] : null;
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
@@ -294,9 +302,12 @@ namespace Tilekin
                         var pixels = baseOnly || (land && !hideClassicSurface) ? original : background;
                         if (pixels != null) dest[i] = pixels[x * 16 / n + y * 16 / n * 16];
                     }
+                    if(original!=null && secondary!=null && land && dest[i]>=0)
+                        dest[i]=Palette.Mix(dest[i],Material(secondary,x,y,d.seed,frame),settings.mix*.01f);
                     foreach (var p in d.parts)
                     {
                         if (p.classic || !p.visible || p.type == Decoration || p.type == Artwork || p.type == Corners) continue;
+                        if (!Allowed(p,x,y,n)) continue;
                         if (p.type != Base && !land) continue;
                         if (p.type == Base && land) continue;
                         if (p.type == Wall && distance < 1) continue;
@@ -304,6 +315,7 @@ namespace Tilekin
                         int seed = p.seed + ((d.seamless && (x == 0 || y == 0 || x == n - 1 || y == n - 1)) ? d.seed : key);
                         int h = Hash(x, y, seed), grain = Hash(x / p.cluster, y / p.cluster, seed);
                         int c = -1, tone = -1, alpha = p.opacity;
+                        int localFrame=WrapFrame(p,frame);
                         int band = (int)distance;
                         switch (p.type)
                         {
@@ -313,10 +325,14 @@ namespace Tilekin
                                     int sx = d.seamless && x == n-1 ? 0 : x, sy = d.seamless && y == n-1 ? 0 : y;
                                     if (cell > Filled && cell < Background && auto.variation > 0 && !p.flip && p.tint == 0)
                                         c = Local(p,Variant(cell-Filled)[sx+sy*n]);
-                                    else c = Material(p,sx,sy,seed,frame);
-                                    c = ShadeEdge(c,sx,sy,distance,side,frame);
+                                    else c = Material(p,sx,sy,seed,localFrame);
+                                    c = ShadeEdge(c,sx,sy,distance,side,localFrame);
                                 }
-                                else c = Material(p,x,y,seed,frame);
+                                else c = Material(p,x,y,seed,localFrame);
+                                if(animatedSource!=null && p==master && auto!=null)
+                                    c=ShadeEdge(animatedSource.Sample(x,y,n),x,y,distance,side,localFrame);
+                                if(secondary!=null && p.type==Surface && c>=0)
+                                    c=Palette.Mix(c,Material(secondary,x,y,seed,localFrame),settings.mix*.01f);
                                 break;
                             case Texture:
                                 if (p.choice == 7) c = ArtworkPixel(p, x, y);
@@ -336,7 +352,7 @@ namespace Tilekin
                                 {
                                     case 0: tone = band == 0 ? 1 : 3; break;
                                     case 1: tone = band == 0 ? 1 : grain % 3 + 2; break;
-                                    case 2: tone = (grain + frame) % 3 == 0 ? 5 : 4; break;
+                                    case 2: tone = (grain + localFrame) % 3 == 0 ? 5 : 4; break;
                                     case 3: tone = along % 5 == 0 ? 0 : band == 0 ? 2 : 4; break;
                                     case 4: tone = band == 0 ? 5 : h % 3; break;
                                     case 5: tone = band == 0 ? 2 : 5; break;
@@ -379,6 +395,7 @@ namespace Tilekin
                                 tone = p.choice == 2 && y % 4 == 0 ? 5 : 2 + h % 3; break;
                         }
                         if (tone >= 0) c = r[tone];
+                        if(p.type==Texture || p.type==Overlay) alpha=alpha*settings.detail/100;
                         Blend(dest, i, c, alpha);
                     }
                     if (land && corner != null && corner.tint > 0 && distance < corner.width && dest[i] >= 0)
@@ -389,9 +406,26 @@ namespace Tilekin
             if (!baseOnly) foreach (var p in d.parts)
                 {
                     if (!p.visible || p.classic) continue;
-                    if (p.type == Decoration) Scatter(dest, p, ramps[p], key, mask, frame);
+                    int f=WrapFrame(p,frame);
+                    if(p.type==Decoration)
+                    {
+                        var before=p.mask?.Valid==true || settings.detail!=100 || p.travelX!=0 || p.travelY!=0 || settings.gust ? dest : null;
+                        if(before!=null)dest=Enumerable.Repeat(-1,n*n).ToArray();
+                        Scatter(dest,p,ramps[p],key,mask,f);
+                        if(before!=null)
+                        {
+                            var painted=dest; dest=before;
+                            int wave=settings.gust?(int)Math.Round(2*Math.Sin(Phase(f))):0;
+                            for(int i=0;i<dest.Length;i++) if(painted[i]>=0 && Hash(i,cell,p.seed)%100<settings.detail)
+                            {
+                                int x=Wrap(i%n+wave+p.travelX*f/d.Frames), y=Wrap(i/n+p.travelY*f/d.Frames);
+                                if(Allowed(p,x,y,n))dest[y*n+x]=painted[i];
+                            }
+                        }
+                    }
                     if (p.type == Artwork && p.art.Valid)
-                        for (int i = 0; i < dest.Length; i++) Blend(dest, i, ArtworkPixel(p, i % n, i / n), p.opacity);
+                        for (int i = 0; i < dest.Length; i++) if(Allowed(p,i%n,i/n,n))
+                            Blend(dest,i,ArtworkPixel(p,Wrap(i%n-p.travelX*f/d.Frames),Wrap(i/n-p.travelY*f/d.Frames)),p.opacity);
                 }
             if (art != null) PrintStyle(dest);
             // The interior and base libraries can be tiled with one another. Keep the border strip deterministic.
@@ -400,13 +434,27 @@ namespace Tilekin
                 for (int i = 0; i < n; i++) dest[n * i + n - 1] = dest[n * i];
                 for (int i = 0; i < n; i++) dest[n * (n - 1) + i] = dest[i];
             }
+            if(!baseOnly)
+            {
+                if(master!=null) Platform(dest,mask);
+                for(int slot=0;slot<links.Length;slot++) if(links[slot]!=null && Workshop.Matches(slot,mask))
+                    for(int i=0;i<dest.Length;i++)
+                    {
+                        int c=links[slot].Sample(i%n,i/n,n);
+                        if(c!=-1) dest[i]=c==-2?-1:c;
+                    }
+            }
             if (d.view == View.Isometric) dest = Project(dest, baseOnly ? 0 : Math.Min(n / 4, d.elevation));
             foreach (var edit in d.edits)
                 if ((edit.cell < 0 || edit.cell == cell) && (edit.frame < 0 || edit.frame == frame))
                     for (int i = 0; i < dest.Length; i++) dest[i] = edit.Sample(i % n, i / n, n);
             for (int i = 0; i < dest.Length; i++) dest[i] = Finish(dest[i]);
+            if(settings.replace || settings.repair || settings.block>1 || settings.levels>=2 || settings.outline>0 ||
+                settings.adjustments.Count>0 || settings.motionMask?.Valid==true || settings.locks.Count>0) FinishWorkshop(dest,cell,frame);
             return dest;
         }
+
+        int WrapFrame(Part p,int frame) => frame*Math.Max(0,Math.Min(8,p.cycles))%d.Frames;
 
         int[] Project(int[] pixels, int height)
         {
@@ -447,11 +495,13 @@ namespace Tilekin
             {
                 int x = 11 - row % 12, y = row / 12, k = map.Index(x, y, d.seed);
                 if (!d.randomFill && k >= 46) k = k < 56 ? 46 : 56;
+                var distribution=d.tools?.variants;
+                if(k>=46 && k<56 && distribution?.weighted==true) k=distribution.Fill(x,8-y,d.seed);
                 var source = frameAt == null ? sheet : frameAt(x, Patch.Height - 1 - y);
                 int ox = iso ? (x + y) * n / 2 : x * n, oy = iso ? (11 - x + y) * n / 4 : y * n;
                 for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
                     {
-                        int c = source[(k / 8 * n + j) * 8 * n + k % 8 * n + i]; if (c >= 0) data[(oy + j) * width + ox + i] = c;
+                        int c = source[(k / 8 * n + j) * 8 * n + k % 8 * n + i]; if (c >= 0) data[(oy + j) * width + ox + i] = distribution==null?c:distribution.Tint(c,x,8-y,d.seed);
                     }
             }
             return data;

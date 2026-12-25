@@ -41,7 +41,7 @@ namespace Tilekin.Editor
             float w = Mathf.Max(180, Mathf.Min(pixelWidth,pixelHeight));
             Row(); GUILayout.FlexibleSpace();
             Rect r = GUILayoutUtility.GetRect(w, w, Width(w), Height(w)); GUILayout.FlexibleSpace(); End();
-            Checker(r); GUI.DrawTexture(r, pixelTex);
+            Checker(r); GUI.DrawTexture(r, pixelTex); Onions(r);
             if (grid) Lines(r, canvas.size, canvas.size);
             PixelEvent(r);
             Row(); grid = GUILayout.Toggle(grid, "Grid", "Button"); wrap = GUILayout.Toggle(wrap, "Wrap", "Button");
@@ -107,6 +107,7 @@ namespace Tilekin.Editor
         void PixelControls()
         {
             if (canvas == null || !canvas.Valid) LoadTile();
+            OnionPanel();
             Title("Scratch bitmap");
             Row(); if (Btn("Blank")) Canvas(PixelTools.Blank(D.size));
             if (Btn("Load PNG")) Run(() => { var b = ReadPng(false); if (b != null) Canvas(b); });
@@ -125,6 +126,16 @@ namespace Tilekin.Editor
             }
             End();
             if (Btn("Generate connected set from canvas", Height(27))) { MakeSource(canvas); return; }
+            if(Btn("Use as center and keep links"))
+            {
+                var surface=D.Find(PartType.Surface);
+                if(surface==null || surface.classic)ShowNotification(new GUIContent("Select a Studio surface first"));
+                else if(Array.Exists(canvas.pixels,c=>c>=0))
+                {
+                    surface.art=Scratch();surface.flat=false;surface.visible=true;D.single.enabled=true;
+                    D.single.Suggest(surface.art);surface.colors=SingleTile.PaletteOf(surface.art);D.tools.sequence.Clear();Jump(8);
+                }
+            }
             Note("Uses this artwork as a new fill, keeping the preview map. Undo restores the previous design.");
             Title("Frame overrides");
             cell = Slide("Cell", cell, 0, 63); frame = Slide("Frame", frame, 0, D.Frames - 1);

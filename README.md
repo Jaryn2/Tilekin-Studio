@@ -4,7 +4,7 @@ Draw or import one tile to create a connected tileset with automatic sides, oute
 
 ![Home with Classic and Advanced workspace previews](Home.png)
 
-[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.11.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.0.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
 
 ## Choose a workspace
 
@@ -34,6 +34,18 @@ In Package Manager, select Tilekin, open **Samples** and import **First terrain*
 Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
 
 ![Hollow sprite sheet with paths, junctions and fill tiles](Hollow.png)
+
+### Explore Workshop
+
+In **Advanced**, choose **Workshop** directly below the tabs. On narrow windows, open **Customize** first. In Classic, choose **Continue in Advanced** to keep the current set. For a quick trial, open **Transitions → Coastal starter → Build transition palette**, then paint grass, soil and water on one rectangular Tilemap.
+
+Use **Pixels** inside Workshop for linked edges and corners. **Variations** sets fill odds and spacing. **Library** compares earlier versions. **Export → Check match** checks whether you can refresh existing artwork without replacing tile references.
+
+[Workshop walkthrough and 80 additional features](package/Documentation~/Workshop.md)
+
+![Tilekin Workshop transition editor](Workshop.png)
+
+[Ten implementation milestones](ROADMAP.md)
 
 ### Paint animated tiles
 
@@ -91,11 +103,11 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |
-| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.11.0/com.tilekin.pixel-tileset-maker-4.11.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.11.0/Tilekin-4.11.0-6000.7.unitypackage) | 10.0.2 | 4.11.0 |
-| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.11.0/com.tilekin.pixel-tileset-maker-4.11.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.11.0/Tilekin-4.11.0-6000.3.unitypackage) | 6.0.3 | 4.11.0 |
+| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.0.0/com.tilekin.pixel-tileset-maker-5.0.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.0.0/Tilekin-5.0.0-6000.7.unitypackage) | 10.0.2 | 5.0.0 |
+| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.0.0/com.tilekin.pixel-tileset-maker-5.0.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.0.0/Tilekin-5.0.0-6000.3.unitypackage) | 6.0.3 | 5.0.0 |
 | **2022.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/com.tilekin.pixel-tileset-maker-4.0.0.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/Tilekin-4.0.0.unitypackage) | 3.1.3 | 4.0.0 |
 
-[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.11.0/Tilekin-Studio-4.11-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.0.0/Tilekin-Studio-5.0-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
 
 ## Create a set from one tile
 
@@ -149,7 +161,7 @@ For an offline installer, choose one format below. Unity still needs access to a
 2. Open **Window → Package Management → Package Manager**. Choose **+ → Install package from tarball** and select the file. The manifest requests the matching 2D dependencies.
 3. Open **Tools → Tilekin → Studio**. Select One tile or Browse presets. Choose **Export → Build Unity set** to create a Tile Palette and sample prefab.
 
-For editable files in `Assets/Tilekin`, install **2D Sprite**, **2D Tilemap Editor** and the matching **2D Tilemap Extras** first. Then import the **.unitypackage** with **Assets → Import Package → Custom Package**. Installing both formats causes duplicate assemblies.
+For editable files in `Assets/Tilekin`, enable the built-in **Audio** module and install **2D Sprite**, **2D Tilemap Editor** and the matching **2D Tilemap Extras** first. Then import the **.unitypackage** with **Assets → Import Package → Custom Package**. Installing both formats causes duplicate assemblies.
 
 When updating a project, keep the same installation format. Back up local edits to Tilekin source before replacing it. The Unity 6 builds preserve the previous script GUIDs and serialized design fields.
 
@@ -159,7 +171,7 @@ For Unity 2022.3 use the [original installation guide](https://github.com/Jaryn2
 
 ## Verification
 
-15,220 Studio checks and 384 Classic configurations passed. Unity 6000.7 painting tests verified randomized and synchronized starts across save, reload and Play Mode. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
+17,670 Studio checks and 384 Classic configurations passed. Unity 6000.7 painting tests verified randomized and synchronized starts across save, reload and Play Mode. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
 
 ## Build from source
 
