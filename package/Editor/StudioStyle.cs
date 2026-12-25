@@ -300,27 +300,5 @@ namespace Tilekin.Editor
             }
             return icon;
         }
-        void StartPanel()
-        {
-            var old = GUI.backgroundColor; GUI.backgroundColor = Mint;
-            if (Btn("New blank terrain",Width(197),Height(28)))
-            {
-                var blank = ArtDirection.Blank(D.size);
-                draft.design = blank; draft.physicsMaterial = null; ResetPanels();
-                tab = 5; stylePage = 0; patternIndex = 0; view = 0;
-            }
-            GUI.backgroundColor = old;
-            Title("Restyle this map");
-            var button = new GUIStyle(GUI.skin.button) { fontSize = 10, imagePosition = ImagePosition.ImageLeft, padding = new RectOffset(2,2,2,2) };
-            for (int j = 0; j < ArtDirection.Names.Length; j += 2)
-            {
-                Row();
-                for (int k = j; k < j+2; k++)
-                    if (GUILayout.Button(new GUIContent(" " + ArtDirection.Names[k],LookIcon(k)),button,Width(98),Height(32))) UseLook(ArtDirection.Example(k));
-                End();
-            }
-            Note("Replaces the style only. Undo restores your edits.");
-            keepStyle = GUILayout.Toggle(keepStyle, "Keep style on preset change");
-        }
     }
 }

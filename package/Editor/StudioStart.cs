@@ -150,7 +150,7 @@ namespace Tilekin.Editor
             Label(new Rect(x+133,y,102,32),"Open design",12,Muted);
             var asset=(StudioDesign)EditorGUI.ObjectField(new Rect(x+228,y+6,width-370,22),null,typeof(StudioDesign),false);
             if (asset) Open(asset);
-            if (ActionButton(new Rect(x+width-130,y,130,32),"Advanced")) { home=false; advanced=true; hasDraft=true; }
+            if (ActionButton(new Rect(x+width-130,y,130,32),"Advanced")) OpenAdvanced();
             GUI.EndScrollView();
         }
         static void DrawLayoutIcon(Rect r,int type,Color ink)

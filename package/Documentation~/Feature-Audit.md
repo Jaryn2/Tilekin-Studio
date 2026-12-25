@@ -1,8 +1,8 @@
-# Tilekin 4.3 compatibility checks for Unity 6000.3
+# Tilekin 4.4 compatibility checks for Unity 6000.3
 
 The Editor and player assemblies compiled against the Unity 6000.3.31f1 API and Tilemap Extras 6.0.3. Both asset-open callbacks matched the Editor. The .NET generator suite includes 252 checks for style rendering, bypass, transfer, grid size, repeat, palette tracing, direction, custom borders, background output, blending and invalid inputs.
 
-Live Unity 6.7 testing covered Package Manager installation, 256 sprites, 47 rules, polygons, PPU, brush updates, prefabs, a styled design and seasonal swaps in Play Mode. Unity 6.3 was compile-tested only. Unity 6.7 automated window checks exercised drawing and guided navigation. The standalone browser playground covers the original presets only.
+Live Unity 6.7 testing covered Package Manager installation, 256 sprites, 47 rules, polygons, PPU, brush updates, prefabs, a styled design and seasonal swaps in Play Mode. Unity 6.3 was compile-tested only. Unity 6.7 automated window checks exercised all seven Advanced tabs, Platform and Wall selection, a Bricks material change, wall recoloring, compact navigation and returning to Guided. The standalone browser playground covers the original presets only.
 
 [Unity 6000.3 Tilemap Extras](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.2d.tilemap.extras.html) · [Tarball installation](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-tarball.html)
 
@@ -15,7 +15,7 @@ Live Unity 6.7 testing covered Package Manager installation, 256 sprites, 47 rul
 | Requested capability | Where to find it | Evidence |
 | --- | --- | --- |
 | Blank terrain, hand-painted motifs, pattern masks, custom profiles, finish and style transfer | Style | 252 generator checks and custom export in Unity 6.7 |
-| Redesigned modular editor, switching presets, live tile, sheet and painted map | Studio, Library and Preview panels | Compiled. All presets rendered. Offline painting tested |
+| Redesigned modular editor, switching presets, live tile, sheet and painted map | Advanced left preview and right inspector | All presets rendered. Editor navigation tested at 1150 × 795 and 810 × 556 |
 | Visibility, locking, independent layer colors, rolling, duplication, removal and ordering | Layers, Color and Shuffle | Lock and color-lock tested. UI compiled |
 | Surface, texture, edges, corners, walls, highlights, shadows, outlines | Layers and Loom renderer | Native renderer tested for presets and edge variants. UI compiled |
 | Light direction, thickness, intensity, shadow softness, opacity, internal outlines | Highlight, Shadow and Outline | Compiled and present in the rendering passes |

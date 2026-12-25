@@ -20,19 +20,30 @@ Square source tiles can be up to 256 px. A larger PNG sheet can supply a sliced 
 
 **Home → Resume draft** returns to the draft in this Editor session. **Open design** loads a project asset and **Open JSON** reads an entire portable design. Share the design from **Export → Share editable JSON**. The next sections describe the Advanced workspace.
 
+## Advanced workspace
+
+Open **Tools → Tilekin → Studio** and click **Advanced** at the bottom right of the start screen or in Guided. The left side shows the starting sets and live preview. On the right, select a layer by name. Click one of its six swatches to edit a single shade, or choose a color below the library to recolor the layer. Adjust **Hue**, **Saturation** and **Darkness** while you paint.
+
+### Make a platform
+
+1. Click **Platform** at the top left to change the current layout. To start fresh, pick a **Starting sets** thumbnail. Save your draft first because a thumbnail replaces the layers.
+2. Select **Paint → Ledges** for a sample map of floating platforms and cliffs. This replaces the preview map.
+3. Click **Wall** on the right and try **Bricks**. A **+** on a shortcut adds the missing layer. Try **Top** for the walking surface, **Edge** for the rim, **Corners** for its shape and **Details** for decorations.
+4. Under **Setup**, adjust **Elevation** to change the depth of the face. Use **Sheet** to inspect the resulting tiles. Choose **Save** to keep an editable design, **Save PNG** for the sheet or **Build Unity set** for a playable set.
+
 ## Advanced pattern drawing
 
-1. Open **Tools → Tilekin → Studio** and choose **Advanced → New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
-2. Choose **+ Draw pattern**. Pick an ink and drag in the grid. Right-drag erases. Edit the ink color to change every mark made with it. Switch between Map, Sheet and Tile to check the results.
+1. Open **Tools → Tilekin → Studio** and choose **Advanced → Setup → New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
+2. Choose **+ Draw pattern**. Pick an ink and drag in the grid. Right-drag erases. Edit the ink color to change every mark made with it. Switch between Paint, Sheet and Tile to check the results.
 3. Try **Where → Border**, turn on **Follow edge**, and set Band width to 3. The first three rows of the pattern now run along the terrain edge. Use **North** for a grass fringe or **South** for a hanging border.
 4. Choose **Contour → Cut → Drawn**. Drag across the profile to carve into exposed edges. Add one pixel of ink and two pixels of bevel, then move the light angle. Set **Finish → Recolor** to 100 and choose a dither to unify the colors.
-5. **Save style** stores the reusable appearance. **Save design** keeps the entire map and layer setup. **Build Unity set** exports the result.
+5. **Save style** stores the reusable appearance. **Save** keeps the entire map and layer setup. **Build Unity set** exports the result.
 
 ## How styles work
 
 **New blank terrain** replaces the design with two flat material layers. Undo restores the previous draft. The six **Restyle this map** buttons change only the current style. They leave the underlying material stack, map, components, pixel overrides, timing and collision in place. Pick a sample and edit its pattern layers individually. Toggle **Apply style** off to see and export the underlying design. **Clear style** removes the style settings. Save custom work before switching samples.
 
-**Keep style on preset change** carries both the style and painted map to a new terrain preset. This setting does not carry material layers. The **Style → Save style** file contains pattern layers, the contour profile, line, lighting, pixel size, six finish inks and dither. Load it from **Style → Load style**. The top bar's **Share JSON** and **Open JSON** work with complete designs. Final color grading, terrain corners and the world seed belong to the design.
+**Setup → Keep style** carries both the style and painted map to a new terrain preset. This setting does not carry material layers. The **Style → Save style** file contains pattern layers, the contour profile, line, lighting, pixel size, six finish inks and dither. Load it from **Style → Load style**. The top bar's **Share JSON** and **Open JSON** work with complete designs. Final color grading, terrain corners and the world seed belong to the design.
 
 ### Patterns
 
@@ -49,9 +60,9 @@ Stack up to 32 patterns from bottom to top. Copy a layer, change its ink, offset
 
 ## Build a landscape
 
-The left panel selects a starting point. The center paints a 12 × 9 scratch map using the same lookup as the runtime brush. The right panel edits the design. Opening a preset replaces the draft unless you preserve the style and map. Save a copy before closing Unity. Double-click a Studio Design to reopen it. The editor makes a working copy and creates a fresh folder on every build, so earlier exports keep their references.
+Use **Paint** on the left to edit a 12 × 9 scratch map using the same lookup as the runtime brush. The right panel edits the design. Opening a preset replaces the draft unless you preserve the style and map. Save a copy before closing Unity. Double-click a Studio Design to reopen it. The editor makes a working copy and creates a fresh folder on every build, so earlier exports keep their references.
 
-Each of 26 biomes has four starting sets. Heartland uses a connected foreground over a base. Crossing builds roads. Cliffs uses exposed platform sides. Sanctum projects a diamond onto a Unity isometric grid. Choose a family and press Load preset, or click a biome thumbnail. The eight style buttons offer separate starting recipes for countryside, platforms, dungeons, isometric terrain, farming, sci-fi, streets and interiors.
+Each of 26 biomes has four starting sets. Heartland uses a connected foreground over a base. Crossing builds roads. Cliffs uses exposed platform sides. Sanctum projects a diamond onto a Unity isometric grid. Choose **Ground**, **Path**, **Platform** or **Isometric**, then click a **Starting sets** thumbnail. Use **Looks** to apply a style to the current terrain. The eight **Templates** offer separate starting recipes for countryside, platforms, dungeons, isometric terrain, farming, sci-fi, streets and interiors.
 
 A design has one foreground-to-base pairing. To make a snowy bank, select Snow for Surface and Grass for Base. For a sandy shore, use Water over Sand and select Foam for Edge. Turn Base off to reveal another Tilemap. For more than two materials, stack transparent brushes on separate Tilemaps and set sorting orders. Two different brush assets do not automatically learn a transition between them. Paint each connected region with the same brush.
 
@@ -61,7 +72,7 @@ For a multi-level environment, choose Build → Biome kit → Unity assets → B
 
 Read the stack from top to bottom as draw order. Base is outside the terrain mask. Surface and texture fill the inside. The first visible Corners layer controls the silhouette and the first visible Texture layer also controls material geometry. Lighting, outline, wall, edge and overlay passes run in stack order. Decorations and artwork composite last in their relative order. Artwork overrides in Pixels come after projection.
 
-- Lock protects a layer from rolling. Lock on roll in Color keeps its ramp when randomizing other properties. Visibility, duplication and reordering are in Layers. Reroll changes the world seed and placement pattern. A locked layer can still look different when another layer or global lighting changes.
+- Lock protects a layer from rolling. Lock on roll in Color keeps its ramp when randomizing other properties. Visibility, duplication and reordering are in Layers. **Setup → New seed** changes the world seed and placement pattern. A locked layer can still look different when another layer or global lighting changes.
 - Materials and decorations have a searchable browser. The name field below it gives direct access to every variant. Change a material to clear its imported pixel source. A square PNG up to 256 × 256 can replace a surface or base. Alpha below 128 becomes transparent. Other pixels are opaque. Opacity over empty space uses deterministic dithering.
 - Texture controls include density, grain, noise scale, cluster size, blades, stone rounding, brick and mortar geometry, cracks, weathering and smoothing. Controls affect relevant materials. Seamless mode chooses compatible periods and matches opposite borders of generated square fill tiles. Painted overrides can break a seam. Use Wrap in Pixels to draw across it.
 - Corners adjusts radius, sharpness, erosion and blend width. Choose Solid, Dither, Waves, Dissolve, Stairs or Custom. The blue channel of a custom square PNG controls local inset. Edge controls the visible rim. Wall creates the face below the top. Elevation changes its depth, which also changes the top height in isometric projection.

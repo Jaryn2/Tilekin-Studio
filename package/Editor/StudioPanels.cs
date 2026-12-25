@@ -15,28 +15,51 @@ namespace Tilekin.Editor
         string[] LayerNames() => D.parts.Select((p, i) => (i + 1) + "   " + p.type).ToArray();
         void Layers()
         {
-            Title("Stack   /   bottom to top");
-            for (int i = 0; i < D.parts.Count; i++)
+            LayerTable();
+            var part=P;
+            var options=Library.Options(part.type);
+            if(options.Length>32 && !part.flat)
             {
-                Part p = D.parts[i]; Row();
-                using (new EditorGUI.DisabledScope(p.locked)) p.visible = GUILayout.Toggle(p.visible, new GUIContent("", "Layer visibility"), Width(17));
-                var old = GUI.backgroundColor; if (i == active) GUI.backgroundColor = Mint;
-                var options = Library.Options(p.type);
-                string desc = p.flat ? p.type + "   /   Flat" : options.Length == 0 ? p.type.ToString() : p.type + "   /   " + options[p.choice].Split('·')[0];
-                if (Btn(desc, Width(176))) active = i; GUI.backgroundColor = old;
-                p.locked = GUILayout.Toggle(p.locked, "Lock", "Button", Width(46));
-                using (new EditorGUI.DisabledScope(p.locked))
+                using(new EditorGUI.DisabledScope(part.locked))
                 {
-                    if (Btn("Roll", Width(42))) { p.Shuffle(new System.Random(Environment.TickCount)); Invalidate(); }
+                    if(part.art.Valid)
+                    {
+                        Note("Your own pixels are active. Choosing a different material replaces those pixels.");
+                        if(FromTile && part.type==PartType.Surface && Btn("Edit source tile in Guided")) EnterGuide();
+                    }
+                    ApplyVariant(part,Browse(part,options));
                 }
-                End();
             }
-            Row(); newType = (PartType)EditorGUILayout.EnumPopup(newType);
-            if (Btn("Add")) { D.parts.Add(Library.New(newType)); active = D.parts.Count - 1; Invalidate(); }
-            using (new EditorGUI.DisabledScope(P.locked || D.parts.Count <= 1))
-                if (Btn("Remove")) { D.parts.RemoveAt(active); active = Math.Max(0, active - 1); Invalidate(); }
-            End();
-            var part = P; Title("Edit   /   " + part.type);
+            if (part.type==PartType.Wall)
+            {
+                Title("Wall library");
+                using(new EditorGUI.DisabledScope(part.locked))
+                {
+                    var bar=GUILayoutUtility.GetRect(1,55,GUILayout.ExpandWidth(true));
+                    float width=(bar.width+4)/Library.Walls.Length;
+                    for(int i=0;i<Library.Walls.Length;i++)
+                    {
+                        var item=new Rect(bar.x+i*width,bar.y,width-4,37);
+                        if(Thumbnail(item,Sample(PartType.Wall,i),Library.Walls[i],i==part.choice)) ApplyVariant(part,i);
+                        Label(new Rect(item.x,item.yMax,item.width,17),Library.Walls[i],10,EditorGUIUtility.isProSkin?Chalk:Ink,false,TextAnchor.MiddleCenter);
+                    }
+                }
+            }
+            Row();
+            Title((CurrentLayout==2 && part.type==PartType.Surface?"Platform top":part.type.ToString())+" color");
+            GUILayout.FlexibleSpace();
+            using(new EditorGUI.DisabledScope(part.locked))
+            {
+                if(Btn("Reset sliders",Width(104))) { part.hue=part.saturation=part.brightness=0; Invalidate(); }
+                End();
+                DyeStrip(part);
+                part.hue=Slide("Hue",part.hue,-180,180);
+                part.saturation=Slide("Saturation",part.saturation,-100,100);
+                part.brightness=-Slide("Darkness",-part.brightness,-100,100);
+            }
+            if(!part.visible) Note("This layer is hidden. Enable its checkbox to see your edits.");
+            if(part.locked) Note("Unlock this layer to edit it.");
+            Title("Edit   /   " + part.type);
             using (new EditorGUI.DisabledScope(part.locked))
             {
                 Row();
@@ -47,17 +70,8 @@ namespace Tilekin.Editor
                 var list = Library.Options(part.type);
                 if (part.type == PartType.Base || part.type == PartType.Surface)
                     part.flat = Toggle("Flat color", part.flat);
-                if (list.Length > 0 && !part.flat)
-                {
-                    int chosen = list.Length > 32 ? Browse(part, list) : Choose("Variant", part.choice, list);
-                    if (chosen != part.choice)
-                    {
-                        part.choice = chosen; var replacement = Library.New(part.type, chosen);
-                        if (!part.lockColor) part.colors = replacement.colors;
-                        if (part.type == PartType.Base || part.type == PartType.Surface) part.art = new Bitmap();
-                        part.visible = true;
-                    }
-                }
+                if (list.Length > 0 && list.Length <= 32 && !part.flat)
+                    ApplyVariant(part, Choose("Variant", part.choice, list));
                 part.seed = EditorGUILayout.IntField("Layer seed", part.seed);
                 if (part.type == PartType.Corners || part.type == PartType.Artwork || part.art.Valid) part.tint = Slide("Ramp tint", part.tint, 0, 100);
                 if (part.type != PartType.Corners) part.opacity = Slide("Opacity", part.opacity, 0, 100);
@@ -102,7 +116,7 @@ namespace Tilekin.Editor
                     case PartType.Artwork: SourceArt(part); break;
                 }
             }
-            if (Btn("Edit layer colors")) { tab = 1; gradeAll = false; }
+            if (Btn("Edit layer colors")) { GoTab(1); gradeAll = false; }
         }
         void SourceArt(Part p)
         {
@@ -135,6 +149,7 @@ namespace Tilekin.Editor
                 {
                     Grade(ref p.hue, ref p.saturation, ref p.brightness, ref p.contrast, ref p.temperature);
                     p.lockColor = Toggle("Lock on roll", p.lockColor);
+                    DyeStrip(p);
                     Row(); for (int i = 0; i < 6; i++) p.colors[i] = Pick(p.colors[i]); End();
                     Row();
                     if (Btn("Shade from midtone")) { p.colors = Pigment.Ramp(p.colors[3]); Invalidate(); }
@@ -196,7 +211,7 @@ namespace Tilekin.Editor
                 D.holds[i] = EditorGUILayout.IntSlider(D.holds[i], 1, 8); End();
             }
             GUILayout.Label((D.Timeline().Length / (float)D.fps).ToString("0.00") + " seconds per cycle");
-            if (Btn("Edit selected frame")) { paused = true; tab = 3; LoadTile(); }
+            if (Btn("Edit selected frame")) { paused = true; GoTab(3); LoadTile(); }
             Note("Holds repeat each frame for the selected number of ticks. Exported PNGs store unique frame slots. Unity brushes apply the timing.");
         }
 

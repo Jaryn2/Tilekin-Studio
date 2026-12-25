@@ -25,9 +25,9 @@ namespace Tilekin.Editor
     {
         const string SessionKey = "Tilekin.Studio4";
         [SerializeField] StudioDesign draft;
-        [SerializeField] int active = 1, tab = 5, view, frame, preset, scheme;
+        [SerializeField] int active = 1, tab = 5, view, frame, scheme;
         [SerializeField] bool grid, paused;
-        [SerializeField] Vector2 leftScroll, rightScroll, mainScroll, centerScroll;
+        [SerializeField] Vector2 rightScroll, mainScroll, centerScroll;
         [SerializeField] Season season = Season.Summer;
         [SerializeField] LightPhase light;
         Blueprint D => draft.design;
@@ -39,18 +39,24 @@ namespace Tilekin.Editor
         int last = -1;
         int[] times;
         double epoch;
-        static readonly string[] Pages = { "Style", "Layers", "Color", "Motion", "Pixels", "Build" };
-        static readonly string[] Modes = { "Map", "Sheet", "Tile" };
         static readonly string[] Sizes = Library.Sizes.Select(x => x + " px").ToArray();
         static readonly Color Ink = ColorOf(0x12191d), Mint = ColorOf(0x97e8bc), Gold = ColorOf(0xf1c583);
         static GUILayoutOption Width(float w) => GUILayout.Width(w);
         static GUILayoutOption Height(float h) => GUILayout.Height(h);
-        static bool Btn(string text, params GUILayoutOption[] options) => GUILayout.Button(text, options);
-        static void Title(string title)
+        GUIStyle toolSize;
+        bool Btn(string text, params GUILayoutOption[] options)
+        {
+            if (!advanced) return GUILayout.Button(text, options);
+            if (toolSize==null) toolSize=new GUIStyle(GUI.skin.button) { fontSize=11, stretchWidth=true, fixedHeight=0 };
+            var r=GUILayoutUtility.GetRect(new GUIContent(text),toolSize,options);
+            if(!KeyButton(r,text,false,"",null,11)) return false;
+            GUI.changed=true; return true;
+        }
+        void Title(string title)
         {
             GUILayout.Space(5);
             var style = new GUIStyle(EditorStyles.boldLabel) { fontSize = 11 };
-            style.normal.textColor = EditorGUIUtility.isProSkin ? Mint : ColorOf(0x156148);
+            style.normal.textColor = EditorGUIUtility.isProSkin ? (advanced ? Honey : Mint) : (Color)ColorOf(0x156148);
             GUILayout.Label(title.ToUpperInvariant(), style); GUILayout.Space(2);
         }
         static void Note(string text) => GUILayout.Label(text, EditorStyles.wordWrappedMiniLabel);
@@ -172,114 +178,10 @@ namespace Tilekin.Editor
                 try { Guide(); } finally { EditorGUIUtility.labelWidth = old; }
                 return;
             }
-            mainScroll = EditorGUILayout.BeginScrollView(mainScroll);
-            EditorGUILayout.BeginVertical(GUILayout.MinWidth(1040), GUILayout.MinHeight(650));
-            EditorGUI.BeginChangeCheck();
-            Row(); GUILayout.Space(6);
-            if (Btn("‹ Guided",Width(73),Height(26))) EnterGuide();
-            GUILayout.Label("TILEKIN  /  STUDIO", new GUIStyle(EditorStyles.boldLabel) { fontSize = 15 }, Width(158), Height(32));
-            draft.design.title = EditorGUILayout.TextField(D.title, GUILayout.MinWidth(125), Height(24));
-            if (Btn("Undo", Width(54), Height(24))) Undo.PerformUndo();
-            if (Btn("Redo", Width(54), Height(24))) Undo.PerformRedo();
-            if (Btn("Save design", Width(100), Height(24))) Run(SaveDesign);
-            if (Btn("Open JSON", Width(90), Height(24))) Run(ImportDesign);
-            if (Btn("Share JSON", Width(92), Height(24))) Run(Share);
-            if (Btn("Classic", Width(70), Height(24))) TilekinWindow.ShowMaker();
-            End();
-            float h = Mathf.Max(605, position.height - 61);
-            Row();
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox, Width(231), Height(h));
-            leftScroll = EditorGUILayout.BeginScrollView(leftScroll, Width(225), Height(h - 10)); LibraryPanel(); EditorGUILayout.EndScrollView();
-            EditorGUILayout.EndVertical();
-            EditorGUILayout.BeginVertical(GUILayout.ExpandWidth(true), Height(h), GUILayout.MinWidth(410));
-            centerScroll = EditorGUILayout.BeginScrollView(centerScroll, Height(h - 6));
-            if (tab == 3) PixelArea(); else PreviewPanel();
-            EditorGUILayout.EndScrollView(); EditorGUILayout.EndVertical();
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox, Width(365), Height(h));
-            int next = (GUILayout.Toolbar((tab + 1) % 6, Pages, Height(25)) + 5) % 6; if (tab != next) { tab = next; rightScroll = Vector2.zero; Repaint(); }
-            rightScroll = EditorGUILayout.BeginScrollView(rightScroll, Width(357), Height(h - 42));
-            switch (tab) { case 0: Layers(); break; case 1: Colors(); break; case 2: Motion(); break; case 3: PixelControls(); break; case 4: Output(); break; case 5: StylePanel(); break; }
-            EditorGUILayout.EndScrollView(); EditorGUILayout.EndVertical();
-            End();
-            if (EditorGUI.EndChangeCheck()) Invalidate();
-            EditorGUILayout.EndVertical(); EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = old;
+            try { AdvancedWorkspace(); } finally { EditorGUIUtility.labelWidth = old; }
         }
-        void LibraryPanel()
-        {
-            StartPanel();
-            Title("Replace terrain");
-            for (int j = 0; j < 4; j++)
-            {
-                Row(); for (int i = 2 * j; i < 2 * j + 2; i++)
-                    if (GUILayout.Button(new GUIContent(" " + (Style)i, Icon(i, false)), new GUIStyle(GUI.skin.button) { fontSize = 10, imagePosition = ImagePosition.ImageLeft, padding = new RectOffset(1, 1, 1, 1) }, Width(98), Height(33)))
-                    { Set(Library.StyleSet((Style)i)); tab = keepStyle ? 5 : 0; }
-                End();
-            }
-            Title("26 biomes   /   104 sets");
-            for (int j = 0; j < 26; j += 5)
-            {
-                Row(); for (int i = j; i < Math.Min(j + 5, 26); i++)
-                {
-                    var prev = GUI.backgroundColor; if (i == D.biome) GUI.backgroundColor = Mint;
-                    if (GUILayout.Button(new GUIContent(Icon(i, true), Library.Biomes[i]), Width(36), Height(34)))
-                    { Set(Library.Preset(i * 4 + preset)); tab = keepStyle ? 5 : 0; }
-                    GUI.backgroundColor = prev;
-                }
-                End();
-            }
-            GUILayout.Label(Library.Biomes[D.biome], EditorStyles.boldLabel);
-            preset = EditorGUILayout.Popup(preset, new[] { "Heartland", "Crossing", "Cliffs", "Sanctum" }, Width(197));
-            if (Btn("Load preset", Width(197))) { Set(Library.Preset(D.biome * 4 + preset)); tab = keepStyle ? 5 : 0; }
-            Title("Workspace");
-            D.view = (View)EditorGUILayout.EnumPopup(D.view, Width(197));
-            int chosen = EditorGUILayout.Popup(Array.IndexOf(Library.Sizes, D.size), Sizes, Width(197));
-            if (chosen >= 0) D.size = Library.Sizes[chosen];
-            if (Btn("Shuffle unlocked layers", Width(197))) { D.Shuffle(Environment.TickCount); Invalidate(); }
-            var asset = (StudioDesign)EditorGUILayout.ObjectField(null, typeof(StudioDesign), false, Width(197));
-            if (asset) Open(asset);
-            Note("Open a saved design above. Presets replace the draft. Undo restores it.");
-        }
+
         int cell = 46;
-        void PreviewPanel()
-        {
-            Cache();
-            view = GUILayout.Toolbar(view, Modes, Height(25)); GUILayout.Space(5);
-            Row();
-            if (Btn(paused ? "Play" : "Pause", Width(66))) paused = !paused;
-            grid = GUILayout.Toggle(grid, "Grid", "Button", Width(55));
-            GUILayout.FlexibleSpace(); GUILayout.Label(D.size + " px    /    Frame " + (frame + 1) + " of " + D.Frames, EditorStyles.miniBoldLabel);
-            End();
-            var tex = view == 0 ? maps[frame] : sheets[frame];
-            float aspect = view == 0 ? (float)tex.width / tex.height : 1;
-            float panelWidth = Mathf.Min(760, Mathf.Max(374, position.width - 658));
-            float width = Mathf.Min(panelWidth, Mathf.Max(272, position.height - 342) * aspect);
-            Row(); GUILayout.FlexibleSpace();
-            Rect rect = GUILayoutUtility.GetRect(width, width / aspect, Width(width), Height(width / aspect));
-            GUILayout.FlexibleSpace(); End();
-            Checker(rect);
-            if (view == 2) GUI.DrawTextureWithTexCoords(rect, tex, new Rect(cell % 8 / 8f, (7 - cell / 8) / 8f, .125f, .125f));
-            else GUI.DrawTexture(rect, tex);
-            if (grid && (view != 0 || D.view != View.Isometric)) Lines(rect, view == 2 ? D.size : view == 1 ? 8 : 12, view == 2 ? D.size : view == 1 ? 8 : 9);
-            MapInput(rect);
-            if (view == 0)
-            {
-                Note("Drag to paint. Shift-drag or right-drag to erase.");
-                Row(); for (int i = 0; i < 5; i++) if (Btn(Patch.Names[i])) { draft.map.Reset(i); Invalidate(); }
-                End();
-            }
-            else { Note("Click the sheet to select a tile for the pixel editor."); cell = Slide("Tile index", cell, 0, 63); }
-            Row(); season = (Season)EditorGUILayout.EnumPopup(season); light = (LightPhase)EditorGUILayout.EnumPopup(light); End();
-            Note("Season and light preview the runtime component. Exports use Summer / Day.");
-            Title("Terrain");
-            D.road = Toggle("Road network", D.road); if (D.road) D.roadWidth = Slide("Road width %", D.roadWidth, 15, 100);
-            D.elevation = Slide("Elevation", D.elevation, 0, Math.Max(1, D.size / 4));
-            D.seamless = Toggle("Seamless", D.seamless);
-            D.randomFill = Toggle("Vary interiors", D.randomFill);
-            Row(); D.seed = EditorGUILayout.IntField("World seed", D.seed); if (Btn("Reroll", Width(64))) D.seed = Environment.TickCount; End();
-            Row(); if (Btn("Sheet PNG", Height(32))) Run(SavePng);
-            var col = GUI.backgroundColor; GUI.backgroundColor = Mint;
-            if (Btn("Build Unity set", Height(32))) Run(Build); GUI.backgroundColor = col; End();
-        }
         static void Checker(Rect r)
         {
             if (Event.current.type != EventType.Repaint) return;

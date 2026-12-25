@@ -1,5 +1,7 @@
 # Tilekin maker guide
 
+For side-view platforms, open **Tools → Tilekin → Studio → Advanced → Platform**. Select **Wall** to change the cliff face. Classic Maker and Studio keep separate drafts.
+
 ## Building terrain
 
 Each design combines a connected foreground with an optional inset edge, scattered accents and a base. Try **Saltwater Pier** with the base disabled, then paint the pier on a higher Tilemap above a water layer. For a path through a lawn, load **Dune Trail** and change Base to Meadow. For ice over lava, load **Frostfall** and change Base to Lava. The preview always uses the same cells as the painted sample.

@@ -32,7 +32,7 @@ namespace Tilekin.Editor
             Label(new Rect(w-471,9,79,31),D.size+" px",12,Muted,true);
             if(ActionButton(new Rect(w-409,9,56,32),"Undo")) Undo.PerformUndo();
             if(ActionButton(new Rect(w-348,9,56,32),"Redo")) Undo.PerformRedo();
-            if(ActionButton(new Rect(w-284,9,98,32),"Advanced")) { advanced=true; tab=5; }
+            if(ActionButton(new Rect(w-284,9,98,32),"Advanced")) OpenAdvanced();
             if(ActionButton(new Rect(w-179,9,84,32),"Save")) Run(SaveDesign);
             if(ActionButton(new Rect(w-88,9,80,32),"Export",true)) ChangeStep(3);
             float cut=w-354;
@@ -326,7 +326,7 @@ namespace Tilekin.Editor
         void AdvancedLink(int index,string text)
         {
             if(!Btn(text+"  ›",Height(24))) return;
-            tab=index;advanced=true;rightScroll=Vector2.zero;
+            OpenAdvanced(); GoTab(index);
             if(index==5) stylePage=guidedPage==1?1:0;
         }
     }

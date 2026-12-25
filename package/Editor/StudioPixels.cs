@@ -38,7 +38,7 @@ namespace Tilekin.Editor
             }
             Title("Pixel canvas   /   " + canvas.size + " px");
             tool = (Tool)GUILayout.SelectionGrid((int)tool, Enum.GetNames(typeof(Tool)), 4, Height(48));
-            float w = Mathf.Min(690, Mathf.Max(352, position.width - 676), Mathf.Max(350, position.height - 310));
+            float w = Mathf.Max(180, Mathf.Min(pixelWidth,pixelHeight));
             Row(); GUILayout.FlexibleSpace();
             Rect r = GUILayoutUtility.GetRect(w, w, Width(w), Height(w)); GUILayout.FlexibleSpace(); End();
             Checker(r); GUI.DrawTexture(r, pixelTex);

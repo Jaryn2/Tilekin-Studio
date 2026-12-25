@@ -1,0 +1,361 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using static Tilekin.Editor.TilesetExport;
+
+namespace Tilekin.Editor
+{
+    public sealed partial class StudioWindow
+    {
+        // Match the Classic Maker palette. The two editors retain independent drafts.
+        static readonly Color Back = ColorOf(0x14181e), Panel = ColorOf(0x22282f), Card = ColorOf(0x323a42),
+            Rule = ColorOf(0x414952), Honey = ColorOf(0xffcf80), Aqua = ColorOf(0x74e3c1),
+            Jade = ColorOf(0x117267), Clay = ColorOf(0x805736), Chalk = ColorOf(0xf7f2e4),
+            Faint = ColorOf(0xa6b3b8), Selected = ColorOf(0x1c4743);
+        static readonly string[] Shelves = { "Starting sets", "Templates", "Looks" };
+        static readonly string[] Sections = { "Layers", "Color", "Motion", "Pixels", "Build", "Style", "Setup" };
+        static readonly int[] SectionOrder = { 0, 1, 5, 2, 3, 4, 6 };
+        static readonly string[] PreviewModes = { "Paint", "Sheet", "Tile" };
+        static readonly PartType[] PlatformParts = { PartType.Surface, PartType.Wall, PartType.Edge, PartType.Corners, PartType.Decoration };
+        static readonly string[] PlatformNames = { "Top", "Wall", "Edge", "Corners", "Details" };
+        [SerializeField] int shelf, shelfPage;
+        [SerializeField] Vector2 stackScroll;
+        float pixelWidth, pixelHeight;
+        string hoverMessage;
+        int CurrentLayout => D.road ? 1 : D.view==View.Platformer ? 2 : D.view==View.Isometric ? 3 : 0;
+
+        static void PaintBox(Rect r, Color fill, Color border)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            EditorGUI.DrawRect(r,border);
+            EditorGUI.DrawRect(new Rect(r.x+1,r.y+1,r.width-2,r.height-2),fill);
+        }
+
+        bool KeyButton(Rect r, string text, bool chosen=false, string hint="", Color? background=null, int font=12)
+        {
+            bool hover = GUI.enabled && r.Contains(Event.current.mousePosition);
+            var color = chosen ? Selected : background ?? Card;
+            if (hover)
+            {
+                if (hint.Length>0) hoverMessage=hint;
+                EditorGUIUtility.AddCursorRect(r,MouseCursor.Link);
+                color=Color.Lerp(color,Color.white,.1f);
+            }
+            bool click=GUI.Button(r,new GUIContent("",hint),GUIStyle.none);
+            PaintBox(r,color,chosen?Aqua:hover?Faint:Rule);
+            if (!chosen) EditorGUI.DrawRect(new Rect(r.x+1,r.yMax-3,r.width-2,2),new Color(0,0,0,.22f));
+            if (text.Length>0) Label(r,text,font,!GUI.enabled ? Faint : chosen ? Aqua : Chalk,true,TextAnchor.MiddleCenter);
+            return click;
+        }
+
+        bool Thumbnail(Rect r, Texture2D image, string hint, bool chosen)
+        {
+            bool hit=KeyButton(r,"",chosen,hint,Back);
+            GUI.DrawTexture(new Rect(r.x+3,r.y+3,r.width-6,r.height-6),image,ScaleMode.ScaleToFit);
+            return hit;
+        }
+
+        void GoTab(int index)
+        {
+            if (tab!=index) { rightScroll=Vector2.zero; centerScroll=Vector2.zero; }
+            tab=index; Repaint();
+        }
+        void OpenAdvanced()
+        {
+            home=false; advanced=true; hasDraft=true; rightScroll=Vector2.zero;
+            shelfPage=Mathf.Clamp(D.biome/12,0,2);
+            active=Math.Max(0,D.parts.FindIndex(p=>p.type==PartType.Surface));
+            FocusLayer(active);
+        }
+        void FocusLayer(int index)
+        {
+            active=Mathf.Clamp(index,0,D.parts.Count-1);
+            browserLayer=-1; gradeAll=false;
+            stackScroll.y=Math.Max(0,active-1)*30;
+            GoTab(0); rightScroll=Vector2.zero;
+        }
+        void FocusPlatform(PartType type)
+        {
+            int index=D.parts.FindIndex(p=>p.type==type);
+            if(index<0)
+            {
+                var p=Library.New(type);
+                if(type==PartType.Wall) p.width=Math.Max(2,D.size*3/8);
+                // Keep lighting, detail and outline passes above the new face.
+                index=D.parts.FindIndex(l=>l.type==PartType.Highlight || l.type==PartType.Shadow ||
+                    l.type==PartType.Outline || l.type==PartType.Decoration || l.type==PartType.Artwork);
+                if(index<0 || type==PartType.Decoration) index=D.parts.Count;
+                D.parts.Insert(index,p); Invalidate();
+            }
+            FocusLayer(index);
+        }
+
+        void AdvancedWorkspace()
+        {
+            hoverMessage="";
+            float width=Mathf.Max(790,position.width-12), height=Mathf.Max(530,position.height-12);
+            EditorGUI.DrawRect(new Rect(0,0,position.width,position.height),Back);
+            mainScroll=GUI.BeginScrollView(new Rect(0,0,position.width,position.height),mainScroll,new Rect(0,0,width,height));
+            float w=Mathf.Min(1510,width-8), h=height-59;
+            GUI.BeginGroup(new Rect((width-w)*.5f,0,w,height));
+            EditorGUI.BeginChangeCheck();
+            AdvancedHeader(w);
+            float left=Mathf.Clamp(Mathf.Floor(w*.425f),327,636);
+            var preview=new Rect(0,55,left,h);
+            var inspector=new Rect(left+10,55,w-left-10,h);
+            EditorGUI.DrawRect(preview,Panel); EditorGUI.DrawRect(inspector,Panel);
+            GUI.BeginGroup(preview);
+            if(tab==3) PixelPane(left,h);
+            else AdvancedPreview(left,h);
+            GUI.EndGroup();
+            AdvancedInspector(inspector);
+            if(EditorGUI.EndChangeCheck()) Invalidate();
+            if(hoverMessage.Length>0 && Event.current.type==EventType.Repaint)
+            {
+                var pos=Event.current.mousePosition;
+                var hintStyle=Font(11,Chalk,true);
+                var size=Math.Min(w-8,hintStyle.CalcSize(new GUIContent(hoverMessage)).x+18);
+                var tip=new Rect(Mathf.Clamp(pos.x+10,3,w-size-3),Mathf.Min(pos.y+17,height-28),size,24);
+                PaintBox(tip,Back,Rule); Label(tip,hoverMessage,11,Honey,true,TextAnchor.MiddleCenter);
+            }
+            GUI.EndGroup(); GUI.EndScrollView();
+        }
+
+        void AdvancedHeader(float w)
+        {
+            GUI.DrawTexture(new Rect(3,6,40,40),Icon(0,true));
+            Label(new Rect(52,5,115,24),"TILEKIN",18,Chalk,true);
+            Label(new Rect(53,28,107,15),"ADVANCED",10,Aqua,true);
+            if(KeyButton(new Rect(155,12,69,29),"‹ Guided",false,"Keep this design and use the guided editor")) EnterGuide();
+            float buttons=w-414;
+            D.title=EditorGUI.TextField(new Rect(235,16,buttons-245,22),D.title);
+            if(KeyButton(new Rect(buttons,12,52,29),"Undo")) Undo.PerformUndo();
+            if(KeyButton(new Rect(buttons+56,12,52,29),"Redo")) Undo.PerformRedo();
+            if(KeyButton(new Rect(buttons+115,12,78,29),"Open JSON",false,"Open a full design in Guided",null,11)) Run(ImportDesign);
+            if(KeyButton(new Rect(buttons+197,12,80,29),"Share JSON",false,"Save the editable design and map",null,11)) Run(Share);
+            if(KeyButton(new Rect(buttons+281,12,59,29),"Classic",false,"Open the separate Classic Maker",null,11)) TilekinWindow.ShowMaker();
+            if(KeyButton(new Rect(buttons+344,12,70,29),"Save",false,"Save a new Studio design in Assets",Jade)) Run(SaveDesign);
+        }
+
+        Texture2D SetIcon(int id,int family)
+        {
+            int key=40000+id*4+family;
+            if(tiles.TryGetValue(key,out var t)) return t;
+            var bp=Library.Preset(id*4+family);
+            bp.size=24; bp.animate=false;
+            return tiles[key]=Texture(new Loom(bp).Tile(0,0),24);
+        }
+
+        void LedgeMap()
+        {
+            string[] rows={
+                "............", ".......####.", ".####..####.", ".####.......",
+                ".........###", "....###.....", "##..###..###", "############", "############"
+            };
+            for(int y=0;y<Patch.Height;y++)
+                for(int x=0;x<Patch.Width;x++) draft.map.paint[y*Patch.Width+x]=rows[y][x]=='#';
+            Invalidate();
+        }
+
+        void ChangeLayout(int kind)
+        {
+            D.road=kind==1;
+            D.view=kind==2?View.Platformer:kind==3?View.Isometric:View.TopDown;
+            Invalidate();
+        }
+
+        void StartingSets(float x,float w,float top,float rows)
+        {
+            float bar=w-104;
+            for(int i=0;i<3;i++)
+            {
+                float a=i==0?0:i==1?.43f:.78f, b=i==0?.43f:i==1?.78f:1;
+                if(KeyButton(new Rect(x+a*bar,top,(b-a)*bar-3,23),Shelves[i],shelf==i,
+                    i==2?"Restyle the current terrain":"Replace terrain and layers",null,11)) shelf=i;
+            }
+            if(shelf==0)
+            {
+                if(KeyButton(new Rect(x+w-100,top,27,23),"‹")) shelfPage=(shelfPage+2)%3;
+                Label(new Rect(x+w-72,top,44,23),(shelfPage+1)+" / 3",11,Honey,true,TextAnchor.MiddleCenter);
+                if(KeyButton(new Rect(x+w-27,top,27,23),"›")) shelfPage=(shelfPage+1)%3;
+            }
+            else if(KeyButton(new Rect(x+w-99,top,99,23),"Blank terrain",false,"Start a flat design and retain your map",null,11))
+            {
+                var blank=ArtDirection.Blank(D.size); draft.design=blank; draft.physicsMaterial=null; ResetPanels();
+                view=0; FocusLayer(1); return;
+            }
+            int columns=shelf==0?6:shelf==1?4:3;
+            int count=shelf==0?26:shelf==1?8:6;
+            int first=shelf==0?shelfPage*12:0;
+            int kind=CurrentLayout;
+            float cw=(w+4)/columns;
+            for(int j=0;j<columns*2 && first+j<count;j++)
+            {
+                int id=first+j;
+                var r=new Rect(x+j%columns*cw,top+28+j/columns*rows,cw-4,rows-4);
+                if(shelf==0)
+                {
+                    if(Thumbnail(r,SetIcon(id,kind),Library.Biomes[id]+"   /   "+Layouts[kind],D.biome==id && !FromTile))
+                    {
+                        var next=Library.Preset(id*4+kind); next.size=D.size;
+                        Set(next);
+                        if(kind==2 && !keepStyle) LedgeMap();
+                        FocusLayer(1); view=0;
+                    }
+                }
+                else
+                {
+                    bool look=shelf==2;
+                    string name=look?ArtDirection.Names[id]:((Style)id).ToString();
+                    if(KeyButton(r,"",false,name+(look?"   /   Apply look":"   /   Load terrain"),Back))
+                    {
+                        if(look) UseLook(ArtDirection.Example(id));
+                        else { var next=Library.StyleSet((Style)id); next.size=D.size; Set(next); FocusLayer(1); view=0; }
+                    }
+                    float icon=Mathf.Min(rows-10,cw*.31f);
+                    GUI.DrawTexture(new Rect(r.x+4,r.center.y-icon/2,icon,icon),look?LookIcon(id):Icon(id,false));
+                    Label(new Rect(r.x+icon+6,r.y,r.width-icon-7,r.height),name,cw<102?9:11,Chalk);
+                }
+            }
+        }
+
+        void AdvancedPreview(float width,float height)
+        {
+            bool shortView=height<565;
+            float x=12,w=width-24, col=(w+4)/4;
+            for(int i=0;i<4;i++)
+                if(KeyButton(new Rect(x+col*i,10,col-4,26),Layouts[i],CurrentLayout==i,Hints[i])) ChangeLayout(i);
+            float rows=shortView?32:Mathf.Min(50,39+(height-565)/14);
+            StartingSets(x,w,44,rows);
+            float y=76+2*rows;
+            float cellW=(w-112)/3;
+            for(int i=0;i<3;i++)
+                if(KeyButton(new Rect(x+i*cellW,y,cellW-4,24),PreviewModes[i],view==i)) view=i;
+            if(KeyButton(new Rect(x+w-110,y,48,24),"Grid",grid)) grid=!grid;
+            if(KeyButton(new Rect(x+w-58,y,58,24),paused?"Play":"Pause",paused)) paused=!paused;
+            y+=31;
+            Cache();
+            var tex=view==0?maps[frame]:sheets[frame];
+            var frameBox=new Rect(x,y,w,height-y-(shortView?135:156));
+            float aspect=view==0?(float)tex.width/tex.height:1;
+            float imageWidth=Mathf.Min(frameBox.width,frameBox.height*aspect);
+            Rect canvasBox=new Rect(frameBox.center.x-imageWidth/2,frameBox.center.y-imageWidth/aspect/2,imageWidth,imageWidth/aspect);
+            EditorGUI.DrawRect(frameBox,Back); Checker(canvasBox);
+            if(view==2) GUI.DrawTextureWithTexCoords(canvasBox,tex,new Rect(cell%8/8f,(7-cell/8)/8f,.125f,.125f));
+            else GUI.DrawTexture(canvasBox,tex);
+            if(grid && (view!=0 || D.view!=View.Isometric)) Lines(canvasBox,view==2?D.size:view==1?8:12,view==2?D.size:view==1?8:9);
+            MapInput(canvasBox);
+            y=frameBox.yMax+5;
+            if(view==0)
+            {
+                int count=CurrentLayout==2?6:5;
+                float bw=(w+4)/count;
+                for(int i=0;i<count;i++)
+                {
+                    int id=count==6?i-1:i;
+                    if(KeyButton(new Rect(x+bw*i,y,bw-4,22),id<0?"Ledges":Patch.Names[id],false,"Replace the preview map",null,bw<60?10:11))
+                    {
+                        if(id<0) LedgeMap(); else draft.map.Reset(id);
+                        Invalidate();
+                    }
+                }
+            }
+            else
+            {
+                Label(new Rect(x,y,50,22),"Cell",11,Honey,true);
+                cell=EditorGUI.IntSlider(new Rect(x+47,y+2,w-47,19),cell,0,63);
+            }
+            if(!shortView) Label(new Rect(x,y+23,w,20),view==0?"Drag to paint    /    Right-drag or Shift-drag to erase":
+                view==1?"Select any tile to inspect it up close.":CellName(cell),11,Faint);
+            y=height-97;
+            float sw=(w-10)*.31f;
+            int choice=EditorGUI.Popup(new Rect(x,y,sw,21),Array.IndexOf(Library.Sizes,D.size),Sizes);
+            if(choice>=0 && D.size!=Library.Sizes[choice]) { D.size=Library.Sizes[choice]; Invalidate(); }
+            season=(Season)EditorGUI.EnumPopup(new Rect(x+sw+5,y,sw,21),season);
+            light=(LightPhase)EditorGUI.EnumPopup(new Rect(x+sw*2+10,y,w-2*sw-10,21),light);
+            Label(new Rect(x,height-74,w,20),(D.size*8)+" × "+(D.size*8*D.Frames)+" PNG    /    Frame "+(frame+1)+" of "+D.Frames+
+                (season!=Season.Summer || light!=LightPhase.Day?"    /    Preview only":""),11,Chalk,true);
+            if(KeyButton(new Rect(x,height-48,w*.38f-3,36),"Save PNG",false,"Save the full sprite sheet",Clay)) Run(SavePng);
+            if(KeyButton(new Rect(x+w*.38f+3,height-48,w*.62f-3,36),"Build Unity set",false,"Create a new palette, brushes and prefab",Jade)) Run(Build);
+        }
+
+        void PixelPane(float width,float height)
+        {
+            pixelWidth=width-44; pixelHeight=height-226;
+            GUILayout.BeginArea(new Rect(10,8,width-20,height-16));
+            centerScroll=EditorGUILayout.BeginScrollView(centerScroll);
+            PixelArea();
+            EditorGUILayout.EndScrollView(); GUILayout.EndArea();
+        }
+
+        void AdvancedInspector(Rect box)
+        {
+            float x=box.x+10,w=box.width-20,top=box.y+10;
+            float segment=(w+3)/SectionOrder.Length;
+            for(int i=0;i<SectionOrder.Length;i++)
+            {
+                int index=SectionOrder[i];
+                if(KeyButton(new Rect(x+i*segment,top,segment-3,28),Sections[index],tab==index,"",null,w<500?11:12)) GoTab(index);
+            }
+            top+=36;
+            if(CurrentLayout==2)
+            {
+                Label(new Rect(x,top,78,25),"PLATFORM",11,Honey,true);
+                float span=(w-76)/5;
+                for(int i=0;i<5;i++)
+                {
+                    var type=PlatformParts[i];
+                    bool add=D.Find(type)==null;
+                    if(KeyButton(new Rect(x+79+i*span,top,span-3,25),(add?"+ ":"")+PlatformNames[i],tab==0&&P.type==type,
+                        (add?"Add ":"Edit ")+type+" layer",null,11)) FocusPlatform(type);
+                }
+                top+=33;
+            }
+            var area=new Rect(x,top,w,box.yMax-top-8);
+            if(!EditorGUIUtility.isProSkin) EditorGUI.DrawRect(area,ColorOf(0xd6dadd));
+            GUILayout.BeginArea(area);
+            rightScroll=EditorGUILayout.BeginScrollView(rightScroll,Height(area.height));
+            EditorGUILayout.BeginVertical(GUILayout.MaxWidth(w-19));
+            switch(tab)
+            {
+                case 0: Layers(); break;
+                case 1: Colors(); break;
+                case 2: Motion(); break;
+                case 3: PixelControls(); break;
+                case 4: Output(); break;
+                case 5: StylePanel(); break;
+                case 6: WorkspaceOptions(); break;
+            }
+            EditorGUILayout.EndVertical();
+            EditorGUILayout.EndScrollView(); GUILayout.EndArea();
+        }
+
+        void WorkspaceOptions()
+        {
+            Title("Terrain and map");
+            keepStyle=Toggle("Keep style",keepStyle);
+            Note("Keep style carries your patterns and painted map into a new starting set or template.");
+            Row();
+            if(Btn("New blank terrain"))
+            {
+                draft.design=ArtDirection.Blank(D.size); draft.physicsMaterial=null;
+                ResetPanels(); view=0; FocusLayer(1);
+            }
+            if(Btn("Shuffle unlocked layers")) { D.Shuffle(Environment.TickCount); Invalidate(); }
+            End();
+            var asset=(StudioDesign)EditorGUILayout.ObjectField("Open design",null,typeof(StudioDesign),false);
+            if(asset) Open(asset);
+            D.view=(View)EditorGUILayout.EnumPopup("Projection",D.view);
+            D.road=Toggle("Road network",D.road);
+            if(D.road) D.roadWidth=Slide("Road width %",D.roadWidth,15,100);
+            D.elevation=Slide("Elevation",D.elevation,0,Math.Max(1,D.size/4));
+            D.seamless=Toggle("Seamless",D.seamless);
+            D.randomFill=Toggle("Vary interiors",D.randomFill);
+            Row(); D.seed=EditorGUILayout.IntField("World seed",D.seed);
+            if(Btn("New seed",Width(86))) { D.seed=Environment.TickCount; Invalidate(); } End();
+            if(FromTile) { Title("Source tile"); if(Btn("Draw or replace source")) EnterGuide(); DrawEdges(); }
+            Note("Season and light affect the preview. Exports use Summer and Day.");
+        }
+    }
+}
