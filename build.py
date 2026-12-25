@@ -1,5 +1,5 @@
 """Build UPM and Custom Package archives for both Unity 6 targets."""
-import io, json, os, pathlib, re, shutil, tarfile, tempfile, uuid
+import io, json, os, pathlib, re, shutil, tarfile, tempfile, time, uuid
 
 P = pathlib.Path
 base = P(__file__).resolve().parent
@@ -48,8 +48,12 @@ def build(target):
     for f in sorted(root.rglob('*')):
         if '~' not in str(f) and f.suffix!='.meta':
             P(str(f)+'.meta').write_bytes(meta(f.relative_to(root).as_posix(),f.is_dir()))
+    # Unity preserves tar timestamps when importing a custom package.
+    # Reusing epoch zero can leave Bee compiling against the previous DLL.
+    stamp = int(time.time())
     def put(ar,name,data=None):
         ti=tarfile.TarInfo(name)
+        ti.mtime=stamp
         ti.mode=0o644 if data!=None else 0o755
         if data==None:ti.type=tarfile.DIRTYPE
         ti.size=len(data or b'')
@@ -69,6 +73,7 @@ def build(target):
             if f.suffix=='.meta' or name=='package.json':continue
             add_asset(standard,name.replace('Documentation~','Documentation').replace('Samples~','Samples'),data.replace(b'Documentation~/',b'Documentation/') if name=='README.md' else data)
     with tarfile.open(tarball) as u, tarfile.open(unity) as t:
+        assert all(item.mtime > 0 for ar in (u,t) for item in ar if item.isfile())
         files=u.getnames()
         assert json.load(u.extractfile('package/package.json'))==manifest
         assert all(f.startswith('package/') and '..' not in f and u.extractfile(f).read()==P(f).read_bytes() for f in files)

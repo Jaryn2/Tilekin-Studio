@@ -15,6 +15,8 @@ namespace Tilekin
         [HideInInspector] public bool background;
         [Tooltip("Use the same animation start for every cell instead of staggering them by position.")]
         public bool syncStart;
+        [Tooltip("Maximum speed change per cell, in percent. Zero keeps all cells at the same speed.")]
+        [Range(0, MotionCells.MaxVariation)] public int speedVariation;
         public bool randomFill = true;
         public string footstep = "Ground";
         public float movement = 1;
@@ -50,6 +52,9 @@ namespace Tilekin
             if (frames != null && frames.Length > 0) data.sprite = frames[0];
         }
 
+        public float SpeedAt(Vector3Int position, float fps) =>
+            MotionCells.Rate(fps, speedVariation, position.x, position.y, position.z, seed);
+
         public int StartFrame(Vector3Int position, int count) => syncStart ? 0 :
             MotionCells.Offset(position.x, position.y, position.z, seed, count);
 
@@ -69,7 +74,7 @@ namespace Tilekin
             var frames = cells[Resolve(position, tilemap)]?.frames;
             if (frames == null || frames.Length < 2) return false;
             data.animatedSprites = frames;
-            data.animationSpeed = framesPerSecond;
+            data.animationSpeed = SpeedAt(position, framesPerSecond);
             data.animationStartTime = StartTime(position, tilemap, frames.Length);
             return true;
         }

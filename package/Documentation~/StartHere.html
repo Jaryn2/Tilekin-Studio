@@ -8,7 +8,7 @@
 @media print{body{font-size:11pt}.wrap{display:block;width:100%}nav,.actions,footer{display:none}*{color:#111!important;background:white!important}main{padding:0}section{break-before:page;border:0;padding-top:0;margin:0}figure,aside,tr,h3{break-inside:avoid}img{width:auto;max-width:100%;max-height:44vh;margin:auto}li,td{padding:3px}details:not([open])>*{display:block}h2,h3{break-after:avoid}}
 </style></head>
 <body id="top"><div class="wrap">
-<nav aria-label="Chapters"><p>Tilekin Studio &nbsp; 4.10</p>
+<nav aria-label="Chapters"><p>Tilekin Studio &nbsp; 4.11</p>
 <a href="#top"><b>00</b>Start here</a><a href="#install"><b>01</b>Install in Unity</a><a href="#classic"><b>02</b>Paint your first island</a><a href="#switch"><b>03</b>Switch &amp; save</a><a href="#tile"><b>04</b>Draw or import one tile</a><a href="#platform"><b>05</b>Build a platform</a><a href="#advanced"><b>06</b>Advanced controls</a><a href="#export"><b>07</b>Paint in a scene</a><a href="#fix"><b>08</b>Troubleshooting</a>
 </nav><main>
 <header><div class="eyebrow">Unity 6 &nbsp; / &nbsp; Offline user guide</div><h1>Your first tileset</h1>
@@ -97,7 +97,10 @@
 <h3>Paint moving water</h3>
 <p>Try <strong>Classic → Clover Cay</strong> with <strong>Animation on</strong>. Add it to a new Tile Palette. Select a scene Tilemap, pick the second cell in the top row (Base) and paint a pool. Water moves as you paint and in Play Mode. No Animator or separate animation clip is needed.</p>
 <p>The fourth slot holds a moving piece if Tilekin detects changing pixels. You can also pick moving edges or corners below the gap. A plain grass fill can be still while the shoreline moves.</p>
-<p><strong>Random starts</strong> staggers the loop by cell position and design seed. Speed, frame holds and ping-pong order stay the same. Repainting the same spot keeps its offset. To synchronize the whole set, switch to <strong>Start together</strong> in Classic or uncheck <strong>Random starts</strong> in Advanced → Motion or Guided → Export before building.</p>
+<h3>Give each tile its own pace</h3>
+<p>Choose animated water. In Classic, scroll below <strong>Random starts</strong>. You can also open <strong>Advanced → Motion</strong> or <strong>Guided → Export</strong>.</p>
+<p>Set <strong>Speed variation ±%</strong> to 8. At 5 FPS, each tile will keep a steady speed between 4.6 and 5.4 FPS at the default Tilemap rate. Try up to 20% for a stronger effect. Watch the Map preview and use <strong>Add to Tile Palette</strong> to export the change. Older palettes keep their original settings.</p>
+<p>Speed depends on cell position and design seed, so it stays stable when you repaint or reopen the scene. <strong>Random starts</strong> independently chooses the first frame. Enable both for ripples. To keep a wave together, set variation to 0% and turn off Random starts. Holds and ping-pong order are preserved.</p>
 <p>Upgrading from 4.9? Connected brushes get the new timing automatically. Make a fresh palette for the new shortcut and staggered individual pieces and Rule Tiles. Repaint older fixed pieces or Rule Tiles with their updated versions to use the new timing.</p>
 <h3>Build a set in a folder of your choice</h3>
 <ol><li>Click <strong>Build Unity set</strong> and select a folder inside Assets. Each build creates a new folder. Existing scenes continue to reference their original exports.</li>
@@ -120,5 +123,5 @@
 <details open><summary>Autosave failed</summary><p>Save both designs under Assets before closing. Check available disk space and write access to the project’s UserSettings folder. Tilekin keeps one previous checkpoint as <code>Workspace.json.bak</code> and checks it if the main draft cannot be read.</p></details>
 <h3>Getting help</h3><p>Send the publisher your Unity version, Tilekin version and Tilemap Extras version from Version Manager. Include the steps, what you expected, a screenshot and the first relevant Console error. Remove personal paths and private artwork first.</p>
 <p>For complete settings, runtime examples and sheet indexing, see <strong>Guide.md</strong> and <strong>Classic.md</strong> in the package documentation folder.</p></section>
-<footer>Tilekin Studio 4.10.0 &nbsp; · &nbsp; Offline edition &nbsp; · &nbsp; <a href="#top">Back to top ↑</a></footer>
+<footer>Tilekin Studio 4.11.0 &nbsp; · &nbsp; Offline edition &nbsp; · &nbsp; <a href="#top">Back to top ↑</a></footer>
 </main></div></body></html>

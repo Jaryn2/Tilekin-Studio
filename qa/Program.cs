@@ -392,3 +392,28 @@ for(int preset=0;preset<12;preset++)
     }
 }
 Console.WriteLine((checks-beforeMotion)+" motion checks including offsets and previews. "+checks+" total.");
+
+{
+    int beforeRates=checks;
+    var sample=new List<float>();
+    for(int x=-128;x<128;x++)
+    {
+        float rate=MotionCells.Rate(5,10,x,-37,1,72);
+        sample.Add(rate);
+        Check(rate>=4.5f && rate<=5.5f,"Speed range");
+        Check(rate==MotionCells.Rate(5,10,x,-37,1,72),"Stable speed");
+        Check(MotionCells.Rate(5,0,x,-37,1,72)==5,"Opt out");
+        Check(MotionCells.Rate(5,999,x,-37,1,72)==MotionCells.Rate(5,20,x,-37,1,72),"Clamp imported variation");
+    }
+    Check(sample.Distinct().Count()>240 && sample.Min()<4.55f && sample.Max()>5.45f,"Spread");
+    Check(Math.Abs(sample.Average()-5)<.06f,"Centered around selected speed");
+    Check(MotionCells.Rate(5,10,-1,2,0,72)!=MotionCells.Rate(5,10,-1,2,0,73),"Seed");
+    Check(MotionCells.Rate(5,10,-1,2,0,72)!=MotionCells.Rate(5,10,-1,2,1,72),"Z layers");
+    Check(MotionCells.Rate(0,20,int.MinValue,int.MaxValue,-1,72)==0,"Stopped playback");
+    var source411=Recipe.Preset(0);
+    Check(source411.speedVariation==0 && Library.Preset(0).speedVariation==0,"Existing timing preserved");
+    source411.speedVariation=8;source411.syncStart=true;
+    var advanced411=ClassicTransfer.Create(source411,"Speed");
+    Check(advanced411.speedVariation==8 && advanced411.syncStart,"Independent timing settings");
+    Console.WriteLine((checks-beforeRates)+" speed checks. "+checks+" total.");
+}

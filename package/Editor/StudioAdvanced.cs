@@ -293,7 +293,7 @@ namespace Tilekin.Editor
             if(KeyButton(new Rect(x+w-58,y,58,24),paused?"Play":"Pause",paused)) paused=!paused;
             y+=31;
             Cache();
-            var tex=view==0?maps[frame]:sheets[frame];
+            var tex=view==0?MapTexture:sheets[frame];
             var frameBox=new Rect(x,y,w,height-y-(shortTab?105:shortView?135:156));
             float aspect=view==2?1:(float)tex.width/tex.height;
             float imageWidth=Mathf.Min(frameBox.width,frameBox.height*aspect);

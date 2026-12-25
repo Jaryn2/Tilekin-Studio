@@ -11,7 +11,10 @@ namespace Tilekin
         {
             if (!base.GetTileAnimationData(position, tilemap, ref data)) return false;
             if (source && data.animatedSprites != null)
+            {
+                data.animationSpeed = source.SpeedAt(position, data.animationSpeed);
                 data.animationStartTime = source.StartTime(position, tilemap, data.animatedSprites.Length);
+            }
             return true;
         }
     }

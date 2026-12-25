@@ -67,6 +67,7 @@ namespace Tilekin.Editor
         Texture2D[] presets, swatches, atlas, maps;
         Texture2D checker;
         GUIStyle normal, bold, small, center, large;
+        VariableSpeedPreview varied;
         int lastFrame, previousCell;
         bool dirty = true, painting;
         Recipe R => draft.recipe;
@@ -93,13 +94,19 @@ namespace Tilekin.Editor
         }
         internal void Release()
         {
+            varied?.Release(); varied=null;
             DestroyTextures(presets); DestroyTextures(swatches); DestroyTextures(atlas); DestroyTextures(maps);
             presets = swatches = atlas = maps = null;
             if (checker) UnityEngine.Object.DestroyImmediate(checker);
             normal = null; dirty = true;
         }
         internal void Changed() { dirty = true; host.Repaint(); }
-        internal void Tick() { if (draft && !paused && Frame != lastFrame) host.Repaint(); }
+        internal void Tick()
+        {
+            if (!draft || paused || dirty) return;
+            if (view==0 && varied!=null ? varied.Advance(EditorApplication.timeSinceStartup) : Frame!=lastFrame)
+                host.Repaint();
+        }
         internal void WriteState(WorkspaceState state)
         {
             state.classic = JsonUtility.ToJson(draft);
@@ -136,15 +143,23 @@ namespace Tilekin.Editor
                 checker = Texture(squares, 192);
             }
             if (!dirty) return;
+            varied?.Release(); varied=null;
             DestroyTextures(atlas); DestroyTextures(maps);
             var pixels = new PixelForge(R);
             atlas = new Texture2D[R.Frames]; maps = new Texture2D[R.Frames];
             var frames = new int[R.Frames][];
             for (int f = 0; f < frames.Length; f++) frames[f] = pixels.Sheet(f);
+            if (frames.Length>1 && R.speedVariation>0)
+            {
+                var order = new int[frames.Length];
+                for (int i=0; i<order.Length; i++) order[i]=i;
+                varied = new VariableSpeedPreview(draft.patch, i=>frames[i], order, R.seed, R.speed, R.speedVariation, R.syncStart);
+            }
             for (int f = 0; f < frames.Length; f++)
             {
                 var sheet = frames[f];
                 atlas[f] = Texture(host.Layout.Arrange(sheet,16),host.Layout.Columns*16);
+                if (varied!=null) continue;
                 maps[f] = Texture(draft.patch.Render(sheet, R.seed, (x,y) => R.syncStart ? sheet :
                     frames[(f + MotionCells.Offset(x,y,0,R.seed,frames.Length)) % frames.Length]), 192);
             }
@@ -235,9 +250,10 @@ namespace Tilekin.Editor
             {
                 float start = narrow ? 8 : left+18;
                 var panel = Box(start,top,w-start-8,available);
-                float width = panel.width-(available<646 ? 17 : 0);
-                float content = width<432 ? 704 : 646;
-                if(available>=646 && available<content) width-=17;
+                float minimum = R.Frames>1 ? 675 : 646;
+                float width = panel.width-(available<minimum ? 17 : 0);
+                float content = width<432 ? minimum+58 : minimum;
+                if(available>=minimum && available<content) width-=17;
                 Fill(panel,Panel);
                 scroll=GUI.BeginScrollView(panel,scroll,Box(0,0,width,content));
                 // Appearance uses the original coordinate system, starting at y=64.
@@ -328,7 +344,7 @@ namespace Tilekin.Editor
             float unit=Mathf.Floor(Mathf.Min(w/columns,area.height/rows));
             var picture=Box(Mathf.Round(area.center.x-unit*columns/2),Mathf.Round(area.center.y-unit*rows/2),unit*columns,unit*rows);
             GUI.DrawTexture(picture,checker,ScaleMode.StretchToFill);
-            GUI.DrawTexture(picture,view==0?maps[lastFrame]:atlas[lastFrame],ScaleMode.StretchToFill);
+            GUI.DrawTexture(picture,view==0?(varied?.Draw() ?? maps[lastFrame]):atlas[lastFrame],ScaleMode.StretchToFill);
             if(grid)
             {
                 var line=new Color(0,0,0,.27f);
@@ -500,7 +516,11 @@ namespace Tilekin.Editor
             { R.solid=!R.solid; Changed(); }
             if(R.Frames>1)
             {
-                Text(Box(x,output+63,w-135,21),"Auto-play in Scene",Muted,small);
+                Text(Box(x,output+91,128,20),"Speed variation ±%",White);
+                R.speedVariation = EditorGUI.IntSlider(Box(x+128,output+91,w-128,20),R.speedVariation,0,MotionCells.MaxVariation);
+                float delta=R.speed*R.speedVariation/100f;
+                Text(Box(x,output+63,w-135,21),delta>0 ? $"Speed {R.speed-delta:0.##}–{R.speed+delta:0.##} FPS" :
+                    "Speed variation off",Muted,small);
                 if(Button(Box(x+w-132,output+61,132,23),R.syncStart?"Start together":"Random starts",Card,
                     "Switch between a different start per grid cell and a shared start for the whole map.",!R.syncStart))
                 { R.syncStart=!R.syncStart; Changed(); }

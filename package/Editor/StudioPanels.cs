@@ -203,6 +203,18 @@ namespace Tilekin.Editor
             lightness = Slide("Brightness", lightness, -100, 100); contrast = Slide("Contrast", contrast, -100, 100);
             temp = Slide("Temperature", temp, -100, 100);
         }
+        void AnimationTiming()
+        {
+            D.syncStart = !Toggle("Random starts", !D.syncStart);
+            float labelWidth = EditorGUIUtility.labelWidth;
+            EditorGUIUtility.labelWidth = 130;
+            try { D.speedVariation = Slide("Speed variation ±%", D.speedVariation, 0, MotionCells.MaxVariation); }
+            finally { EditorGUIUtility.labelWidth = labelWidth; }
+            float delta = D.fps * D.speedVariation / 100f;
+            Note(delta > 0 ? $"Each tile keeps a speed between {D.fps-delta:0.##} and {D.fps+delta:0.##} FPS." :
+                "Try 5–10% for gentle variation. Set 0 for a shared speed.");
+        }
+
         void Motion()
         {
             Title("Animation");
@@ -217,7 +229,7 @@ namespace Tilekin.Editor
             }
             else Note("Classic motion uses four frames for water, foam and glimmer. Turn off Classic only to add an effect.");
             D.pingPong = Toggle("Ping-pong", D.pingPong);
-            D.syncStart = !Toggle("Random starts", !D.syncStart);
+            AnimationTiming();
             Note(D.Frames>1 ? "Use Add to Tile Palette. Moving tiles play as you paint in the Scene view and in Play Mode." :
                 "Enable Animate and choose at least two frames to export motion.");
             Title("Frame timing");

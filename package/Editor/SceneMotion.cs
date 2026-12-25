@@ -118,6 +118,7 @@ namespace Tilekin.Editor
                 TerrainBrush owner=tile as TerrainBrush;
                 if(tile is TilekinAnimatedTile piece) owner=piece.source;
                 else if(tile is TilekinRuleTile rule) owner=rule.source;
+                if(owner) fps=owner.SpeedAt(position,fps);
                 cells[position]=new Cell{tile=tile,frames=frames,fps=fps,offset=owner?owner.StartFrame(position,frames):0};
             }
             else cells.Remove(position);

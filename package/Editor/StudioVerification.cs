@@ -25,9 +25,10 @@ namespace Tilekin.Editor
                     VersionManager.TestedExtras("6000.7.1f1") == "10.0.2" &&
                     VersionManager.TestedExtras("6000.30.0f1") == null, "Editor version detection.");
                 var classic = Recipe.Preset(3);
-                classic.scale = 2; classic.ink[0].custom[3] = 0xe68a94; classic.solid = true;
+                classic.speedVariation = 8; classic.scale = 2; classic.ink[0].custom[3] = 0xe68a94; classic.solid = true;
                 var transferred = ClassicTransfer.Create(classic,"Rosewater");
                 var roundTrip = JsonUtility.FromJson<Blueprint>(JsonUtility.ToJson(transferred));
+                Require(roundTrip.speedVariation == 8, "Classic speed variation transfer.");
                 Require(TilesetExport.Png(classic).SequenceEqual(TilesetExport.StudioPng(roundTrip)),
                     "Classic transfer changed the exported PNG.");
                 var source = new Bitmap(16, new Loom(Library.Preset(0)).Tile(46, 0));
@@ -38,7 +39,7 @@ namespace Tilekin.Editor
                 Require(shapes == 47, "Single tile connections.");
                 var d = studio.design;
                 d.title = "Tilekin Studio Check"; d.size = 24; d.ppu = 32; d.pingPong = true; d.holds[1] = 2;
-                d.look = ArtDirection.Example(2);
+                d.speedVariation = 10; d.look = ArtDirection.Example(2);
                 var restored = JsonUtility.FromJson<Blueprint>(JsonUtility.ToJson(d));
                 restored.Accept();
                 Require(new Loom(restored).Sheet(0).SequenceEqual(new Loom(d).Sheet(0)), "Style serialization.");
@@ -58,6 +59,8 @@ namespace Tilekin.Editor
                 var rule = AssetDatabase.LoadAssetAtPath<RuleTile>(prefix + " Rules.asset");
                 var animated = AssetDatabase.LoadAssetAtPath<AnimatedTile>(prefix + " Animation.asset");
                 Require(brush && brush.colliderType == Tile.ColliderType.Sprite && brush.cells.Length == 64, "Brush settings.");
+                Require(brush.speedVariation==10 && restored.speedVariation==10 &&
+                    brush.SpeedAt(Vector3Int.left,5)!=brush.SpeedAt(Vector3Int.right,5), "Speed variation export.");
                 Require(rule is TilekinRuleTile rt && rt.source==brush && animated is TilekinAnimatedTile at && at.source==brush,
                     "Palette animation settings.");
                 Require(brush.movingCells.Length>0 && animated && animated.m_AnimatedSprites.Length==8 &&

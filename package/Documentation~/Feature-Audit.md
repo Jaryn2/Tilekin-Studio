@@ -1,4 +1,6 @@
-# Tilekin 4.10 compatibility checks for Unity 6000.3
+# Tilekin 4.11 compatibility checks for Unity 6000.3
+
+Speed variation adds 1,031 checks for bounds, distribution, repeatability, transfer and preserving the selected speed at 0%. A live Unity 6000.7 test measured frame advances on 53 painted cells, including a shared-speed control row. Rates stayed stable across save, reload and Play Mode. Classic, Guided, Advanced and isometric previews each reused a single map texture during varied playback.
 
 Motion tests include 889 generator checks and a Unity 6000.7 painting test. The test used 11 palette picks across Classic and Advanced, including a held and reversed sequence. It compared 21 identical water tiles with randomized starts against 21 synchronized tiles at double the normal Tilemap rate. Offsets matched in Scene view, after saving and reopening the scene, in Play Mode and after returning to edit mode. Preview frames left the saved scene clean.
 
@@ -71,4 +73,4 @@ The Unity 6.7 test selected Classic from Home, painted, switched directly to Adv
 | Animation library | 14 effects × 3 intensities | 42 |
 | Perspectives | Top down, side view and isometric | 3 |
 
-These totals count procedural variants. The 14,189 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.
+These totals count procedural variants. The 15,220 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.

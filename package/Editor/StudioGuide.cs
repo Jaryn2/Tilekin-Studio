@@ -89,7 +89,7 @@ namespace Tilekin.Editor
             float x=16,w=width-32;
             view=Chips(x,17,w-66,view,new[]{"Map","Sheet","Tile"},3);
             if(ActionButton(new Rect(width-77,17,61,30),"Grid",grid)) grid=!grid;
-            var texture=view==0?maps[frame]:sheets[frame];
+            var texture=view==0?MapTexture:sheets[frame];
             float aspect=view==2?1:(float)texture.width/texture.height;
             var box=new Rect(x,62,w,height-212);
             EditorGUI.DrawRect(box,Ink);
@@ -327,7 +327,7 @@ namespace Tilekin.Editor
             D.ppu=Mathf.Clamp(EditorGUILayout.IntField("Pixels per unit",D.ppu),0,4096);
             Note("Leave at zero for one tile per grid unit.");
             D.collision=(Collision)EditorGUILayout.EnumPopup("Collision",D.collision);
-            if(D.Frames>1) D.syncStart=!Toggle("Random starts",!D.syncStart);
+            if(D.Frames>1) AnimationTiming();
             bool empty=FromTile && InputPart.art.pixels.All(c=>c<0);
             if(empty) EditorGUILayout.HelpBox("Draw or import a tile on the Source tab first.",MessageType.Warning);
             using(new EditorGUI.DisabledScope(empty))

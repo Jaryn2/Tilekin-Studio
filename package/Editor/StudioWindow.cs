@@ -36,6 +36,8 @@ namespace Tilekin.Editor
         int tick;
         int[][] rawFrames;
         int[] mapTicks;
+        VariableSpeedPreview varied;
+        Texture2D MapTexture => varied?.Draw() ?? maps[frame];
         readonly Dictionary<int, Texture2D> tiles = new Dictionary<int, Texture2D>();
         Loom loom;
         bool dirty = true, painting;
@@ -125,6 +127,7 @@ namespace Tilekin.Editor
         void OnDestroy() { if (draft) DestroyImmediate(draft); if (classic.Draft) DestroyImmediate(classic.Draft); }
         void Release()
         {
+            varied?.Release(); varied = null;
             if (maps != null) foreach (var t in maps) if (t) DestroyImmediate(t);
             if (sheets != null) foreach (var t in sheets) if (t) DestroyImmediate(t);
             maps = sheets = null; loom = null; rawFrames = null; mapTicks = null;
@@ -148,7 +151,9 @@ namespace Tilekin.Editor
             if (saveAt > 0 && EditorApplication.timeSinceStartup >= saveAt) SaveWorkspace();
             if (classicMode) { classic.Tick(); return; }
             if (!draft || home || paused || dirty || times == null || times.Length < 2 || (advanced && tab == 3)) return;
-            int k = (int)((EditorApplication.timeSinceStartup - epoch) * D.fps) % times.Length;
+            double elapsed = EditorApplication.timeSinceStartup - epoch;
+            if (view == 0 && varied != null && varied.Advance(elapsed)) Repaint();
+            int k = (int)(elapsed * D.fps) % times.Length;
             if (k >= 0 && (tick != k || frame != times[k])) { tick = k; frame = times[k]; Repaint(); }
         }
         void Cache()
@@ -159,6 +164,8 @@ namespace Tilekin.Editor
                 rawFrames = new int[D.Frames][];
                 mapTicks = Enumerable.Repeat(-1,D.Frames).ToArray();
                 times = D.Timeline(); dirty = false;
+                if (D.Frames > 1 && D.speedVariation > 0)
+                    varied = new VariableSpeedPreview(draft.map, FrameAt, times, D.seed, D.fps, D.speedVariation, D.syncStart, D);
             }
             frame = Mathf.Clamp(frame, 0, D.Frames - 1);
             // A held or reversed frame can have different neighbours on each tick.
@@ -166,10 +173,12 @@ namespace Tilekin.Editor
             int phase = D.syncStart ? frame : tick;
             if (maps[frame] && mapTicks[frame] == phase) return;
             int[] FrameAt(int f) => rawFrames[f] ?? (rawFrames[f] = loom.Sheet(f));
+            if (varied != null && sheets[frame]) return;
             int[] sheet = FrameAt(frame);
+            if (!sheets[frame]) sheets[frame] = Texture(Layout.Arrange(sheet,D.size),D.size*Layout.Columns);
+            if (varied != null) return;
             int[] map = Loom.Preview(D, draft.map, sheet, out int w, (x,y) => D.syncStart ? sheet :
                 FrameAt(times[(tick + MotionCells.Offset(x,y,0,D.seed,times.Length)) % times.Length]));
-            if (!sheets[frame]) sheets[frame] = Texture(Layout.Arrange(sheet,D.size),D.size*Layout.Columns);
             if (maps[frame]) DestroyImmediate(maps[frame]);
             maps[frame] = Texture(map, w);
             mapTicks[frame] = phase;

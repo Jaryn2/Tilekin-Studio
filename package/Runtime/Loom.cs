@@ -436,11 +436,13 @@ namespace Tilekin
             }
             return data;
         }
-        public static int[] Preview(Blueprint d, Patch map, int[] sheet, out int width, Func<int,int,int[]> frameAt = null)
+        public static int[] Preview(Blueprint d, Patch map, int[] sheet, out int width, Func<int,int,int[]> frameAt = null, int[] buffer = null)
         {
             int n = d.size; bool iso = d.view == View.Isometric;
             width = iso ? 11 * n : 12 * n;
-            int[] data = Enumerable.Repeat(-1, width * (iso ? 6 : 9) * n).ToArray();
+            int length = width * (iso ? 6 : 9) * n;
+            int[] data = buffer != null && buffer.Length == length ? buffer : new int[length];
+            Array.Fill(data, -1);
             for (int row = 0; row < 108; row++)
             {
                 int x = 11 - row % 12, y = row / 12, k = map.Index(x, y, d.seed);

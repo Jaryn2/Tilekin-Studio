@@ -141,6 +141,7 @@ namespace Tilekin.Editor
             tile.cells = cells;
             tile.seed = r.seed;
             tile.syncStart = r.syncStart;
+            tile.speedVariation = r.speedVariation;
             tile.background = background;
             tile.sprite = cells[background ? 56 : 0].frames[0];
             tile.framesPerSecond = r.speed;
