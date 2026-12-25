@@ -1,4 +1,4 @@
-# Tilekin 4.5 compatibility checks for Unity 6000.3
+# Tilekin 4.6 compatibility checks for Unity 6000.3
 
 The Editor and player assemblies compiled against the Unity 6000.3.31f1 API and Tilemap Extras 6.0.3. Both asset-open callbacks matched the Editor. The .NET generator suite includes 252 checks for style rendering, bypass, transfer, grid size, repeat, palette tracing, direction, custom borders, background output, blending and invalid inputs.
 
@@ -7,6 +7,10 @@ Live Unity 6.7 testing covered a clean Git install, automatic resolution of Tile
 [Unity 6000.3 Tilemap Extras](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.2d.tilemap.extras.html) · [Tarball installation](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-tarball.html)
 
 6,910 single-tile checks cover automatic edges, distinct corners, matching fills, palette constraints, variants, seams and connectivity. A PNG went through decoding, export and saved asset reload in Unity 6.7.
+
+## Workspace recovery
+
+The Unity 6.7 test selected Classic from Home, painted, switched directly to Advanced, chose Bricks, edited a second map, switched back and checked the selected layer. Both maps, a scratch bitmap and a PhysicsMaterial2D reference survived closing the window and restarting the Editor. Home was checked at 1150 × 795 and 810 × 555.
 
 ## Checklist
 

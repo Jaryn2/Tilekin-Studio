@@ -22,8 +22,35 @@ namespace Tilekin.Editor
 
     public sealed class TilekinWindow : EditorWindow
     {
-        const string Menu = "Tools/Tilekin/Classic Maker";
-        const string Session = "Tilekin.draft.v1";
+        // Keep the original window type so an existing Unity layout can transfer its draft.
+        [SerializeField] TilesetDesign draft = null;
+        void OnEnable() => EditorApplication.delayCall += Migrate;
+        void Migrate()
+        {
+            if (!this) return;
+            if (draft) Open(draft); else ShowMaker();
+            Close();
+        }
+
+        [MenuItem("Tools/Tilekin/Classic Maker")]
+        public static void ShowMaker() => StudioWindow.ShowClassic(null);
+        public static void Open(TilesetDesign source) => StudioWindow.ShowClassic(source);
+
+        [OnOpenAsset]
+        public static bool OnOpen(EntityId id, int line)
+        {
+            var obj = EditorUtility.EntityIdToObject(id) as TilesetDesign;
+            if (!obj) return false;
+            Open(obj); return true;
+        }
+
+    }
+
+    [Serializable]
+    internal sealed class ClassicPane
+    {
+        [NonSerialized] StudioWindow host;
+        internal TilesetDesign Draft => draft;
         const int Height = 724;
         static readonly Color Bg = Hex(0x14181e), Panel = Hex(0x22282f), Card = Hex(0x323a42),
             Muted = Hex(0xa6b3b8), White = Hex(0xf7f2e4), Gold = Hex(0xffcf80), Mint = Hex(0x74e3c1),
@@ -32,7 +59,7 @@ namespace Tilekin.Editor
             0xb5d74e,0x62b552,0x299969,0x37cebb,0x43a9dd,0x4155ad,0x8153b6,0xc364c0,0xf08097,0xd74756};
         static readonly string[] Layers = { "Surface", "Edge", "Accent", "Base", "All layers" };
         static readonly string[] Sizes = { "16 px", "32 px", "48 px", "64 px" };
-        [SerializeField] TilesetDesign draft;
+        [SerializeField] TilesetDesign draft = null;
         [SerializeField] int active, view;
         [SerializeField] bool grid, paused;
         [SerializeField] Vector2 scroll;
@@ -44,61 +71,52 @@ namespace Tilekin.Editor
         Recipe R => draft.recipe;
         int Frame => paused ? lastFrame % R.Frames : (int)(EditorApplication.timeSinceStartup * R.speed) % R.Frames;
 
-        [MenuItem(Menu)]
-        public static void ShowMaker()
-        {
-            var window = GetWindow<TilekinWindow>("Tilekin");
-            window.minSize = new Vector2(820, 560);
-            window.Show();
-        }
-
-        [OnOpenAsset]
-        public static bool OnOpen(EntityId id, int line)
-        {
-            var obj = EditorUtility.EntityIdToObject(id) as TilesetDesign;
-            if (!obj) return false;
-            Open(obj); return true;
-        }
-
-        public static void Open(TilesetDesign source)
-        {
-            ShowMaker();
-            GetWindow<TilekinWindow>().LoadCopy(source);
-        }
-
-        void LoadCopy(TilesetDesign source)
+        internal void LoadCopy(TilesetDesign source)
         {
             Undo.RegisterCompleteObjectUndo(draft, "Open tileset");
             JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(source), draft);
             Changed();
         }
 
-        void OnEnable()
+        internal void Attach(StudioWindow window)
         {
+            host = window;
             if (!draft)
             {
-                draft = CreateInstance<TilesetDesign>();
+                draft = ScriptableObject.CreateInstance<TilesetDesign>();
                 draft.hideFlags = HideFlags.HideAndDontSave;
-                string saved = SessionState.GetString(Session, "");
-                if (!string.IsNullOrEmpty(saved)) JsonUtility.FromJsonOverwrite(saved, draft);
+                var old = SessionState.GetString("Tilekin.draft.v1", "");
+                if (old.Length != 0) JsonUtility.FromJsonOverwrite(old,draft);
             }
             dirty = true;
-            Undo.undoRedoPerformed += Changed;
         }
-        void OnDisable()
+        internal void Release()
         {
-            Undo.undoRedoPerformed -= Changed;
             DestroyTextures(presets); DestroyTextures(swatches); DestroyTextures(atlas); DestroyTextures(maps);
             presets = swatches = atlas = maps = null;
-            if (checker) DestroyImmediate(checker);
-            if (draft) SessionState.SetString(Session, JsonUtility.ToJson(draft));
+            if (checker) UnityEngine.Object.DestroyImmediate(checker);
+            normal = null; dirty = true;
         }
-        void OnDestroy() { if (draft) DestroyImmediate(draft); }
-        void Changed() { dirty = true; Repaint(); }
-        void Update() { if (draft && !paused && Frame != lastFrame) Repaint(); }
+        internal void Changed() { dirty = true; host.Repaint(); }
+        internal void Tick() { if (draft && !paused && Frame != lastFrame) host.Repaint(); }
+        internal void WriteState(WorkspaceState state)
+        {
+            state.classic = JsonUtility.ToJson(draft);
+            state.classicLayer = active; state.classicView = view;
+            state.classicGrid = grid; state.classicPaused = paused;
+        }
+        internal void ReadState(WorkspaceState state)
+        {
+            JsonUtility.FromJsonOverwrite(state.classic, draft);
+            if (draft.patch?.paint?.Length != 108 || draft.recipe?.ink?.Length != 4)
+                throw new System.IO.InvalidDataException("Invalid Classic draft.");
+            active = Mathf.Clamp(state.classicLayer,0,4); view = Mathf.Clamp(state.classicView,0,1);
+            grid = state.classicGrid; paused = state.classicPaused;
+            dirty = true;
+        }
         static void DestroyTextures(Texture2D[] textures)
         {
-            if (textures != null) foreach (var t in textures) if (t) DestroyImmediate(t);
+            if (textures != null) foreach (var t in textures) if (t) UnityEngine.Object.DestroyImmediate(t);
         }
         void Refresh()
         {
@@ -173,7 +191,7 @@ namespace Tilekin.Editor
             return clicked;
         }
 
-        void OnGUI()
+        internal void Draw()
         {
             if (!draft) return;
             if (normal == null)
@@ -182,8 +200,8 @@ namespace Tilekin.Editor
                 center = Style(12, true, true); large = Style(18, true);
             }
             var evt = Event.current;
-            if (evt.type == EventType.MouseMove) Repaint();
-            wantsMouseMove = true;
+            if (evt.type == EventType.MouseMove) host.Repaint();
+            Rect position = host.position;
             if (evt.type == EventType.MouseDown || evt.type == EventType.MouseDrag || evt.type == EventType.MouseUp ||
                 evt.type == EventType.KeyDown || evt.type == EventType.ExecuteCommand)
                 Undo.RecordObject(draft, "Edit tileset");
@@ -214,9 +232,11 @@ namespace Tilekin.Editor
         {
             GUI.DrawTexture(Box(13, 9, 44, 44), presets[0]);
             Text(Box(66, 6, 200, 28), "TILEKIN", White, large);
-            Text(Box(67, 31, 188, 18), "PIXEL TILESET MAKER", Mint, small);
-            Text(Box(251, 18, 52, 26), "Name", Muted);
-            draft.title = EditorGUI.TextField(Box(298, 20, w - 673, 22), draft.title);
+            Text(Box(67, 31, 80, 18), "CLASSIC", Mint, small);
+            if (Button(Box(154, 14, 64, 32), "Home", Card)) host.GoHome();
+            if (Button(Box(224, 14, 86, 32), "Advanced", Card, "Resume your separate Advanced draft")) host.ResumeAdvanced();
+            Text(Box(323, 18, 49, 26), "Name", Muted);
+            draft.title = EditorGUI.TextField(Box(367, 20, w - 742, 22), draft.title);
             Text(Box(w - 356, 18, 42, 26), "Open", Muted);
             var item = (TilesetDesign)EditorGUI.ObjectField(Box(w - 315, 20, 170, 22), null, typeof(TilesetDesign), false);
             if (item) LoadCopy(item);
@@ -311,7 +331,7 @@ namespace Tilekin.Editor
                     if (string.IsNullOrEmpty(path)) return;
                     File.WriteAllBytes(path, Png(R));
                     if ((FileUtil.GetProjectRelativePath(path) ?? "").StartsWith("Assets/")) AssetDatabase.Refresh();
-                    ShowNotification(new GUIContent("Saved " + Path.GetFileName(path)));
+                    host.ShowNotification(new GUIContent("Saved " + Path.GetFileName(path)));
                     return;
                 }
                 string folder = EditorUtility.OpenFolderPanel("Choose a parent folder inside Assets", Application.dataPath, "");
@@ -321,7 +341,7 @@ namespace Tilekin.Editor
                 string dir = Build(draft, parent);
                 Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(dir);
                 EditorGUIUtility.PingObject(Selection.activeObject);
-                ShowNotification(new GUIContent("Created " + dir));
+                host.ShowNotification(new GUIContent("Created " + dir));
             }
             catch (Exception ex) when (!(ex is ExitGUIException))
             {

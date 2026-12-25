@@ -1,6 +1,28 @@
-# Tilekin Studio 4.5.0 for Unity 6000.3
+# Tilekin Studio 4.6.0 for Unity 6000.3
 
-Open **Tools → Tilekin → Studio** after the package finishes compiling.
+Open **Tools → Tilekin → Studio** after the package finishes compiling. Select **User guide** on Home or choose **Tools → Tilekin → User Guide**. The [illustrated handbook](Documentation~/StartHere.html) works offline.
+
+## Choose a workspace
+
+Open **Tools → Tilekin → Studio**. Click either card or switch directly from the editor header.
+
+| I want to… | Choose | First step |
+| --- | --- | --- |
+| Make a map quickly | **Classic** | Pick Clover Cay, paint across the water and right-drag to erase. |
+| Build platforms or customize layers | **Advanced** | Try Platform → Wall → Bricks and change the wall color. |
+| Draw or import a source | **One tile** | Match your source size, pick a terrain and choose Draw a tile or Import PNG. |
+| Edit a Studio draft in steps | **Guided** | Change the edges and switch back to Advanced to see the same design. |
+| Reopen a project asset | **Open design** | Choose a Classic or Studio design saved inside this project. |
+
+### Try the included examples
+
+In Package Manager, select Tilekin, open **Samples** and import **First terrain**. For an editable custom package use **Assets/Tilekin/Samples/FirstTerrain**. Open **Start.md** in the sample folder. **Source.png** is a 16 px fill, **Grassland.json** and **Star meadow design.json** are Studio designs, and **Woodcut.json** is a reusable style. Load designs from **Home → Open JSON** and styles from **Advanced → Style → Load style**.
+
+### What gets saved
+
+Classic and Advanced each have **one local draft per project**. Guided shares Advanced. Home shows both maps. Switch freely to pick up your last edits. The two formats keep separate artwork and settings. Changes in one do not convert or update the other.
+
+After a short pause in editing, when switching workspaces and on window close, Tilekin writes the drafts to `UserSettings/Tilekin/Workspace.json`. It keeps the previous checkpoint as `Workspace.json.bak`. Local drafts can disappear when cleaning project settings. Before changing a preset, opening another file or sharing a project, use **Save design** in Classic or **Save** in Advanced or Guided. These create independent assets. Use **Apply canvas** or **Save copy to design** before saving pixel work to an asset.
 
 ## Install from Git
 
@@ -12,15 +34,15 @@ https://github.com/Jaryn2/Tilekin-Studio.git?path=/package
 
 If you're on an older Git build, submit the same URL again to fetch the update. If you installed a custom package in Assets, back up any local changes and remove the old Tilekin source before switching. Keep your exported designs and artwork.
 
-Open **Tools → Tilekin → Version Manager** or click **Version Manager** on the Studio start screen. Check the active Unity version, Tilekin build and resolved Tilemap Extras version. Unity handles dependency resolution. The manager compares the result with the tested versions for your Editor. On an older registry dependency, **Use Extras** offers a project-wide update with confirmation.
+Open **Tools → Tilekin → Version Manager** or click **Version Manager** on the Studio start screen. Check the active Unity version, Tilekin build and resolved Tilemap Extras version. Unity handles dependency resolution. The manager compares the result with the tested versions for your Editor. Open **Package Manager** to review Tilemap Extras before changing its version.
 
 For future updates, save your draft and choose **Update from Git**. This fetches the latest main branch for the URL above. Pinned revisions, forks, local installs and tarballs keep their existing update method. **Refresh status** only reads the current installation.
 
 ## Install from a download
 
-For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.5.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.6.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
 
-If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.5.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
+If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.6.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
 ## Update an existing project
 
@@ -33,14 +55,14 @@ Run **Tools → Tilekin → Verify Studio export**. It creates a new sample fold
 ## Create a set from one tile
 
 1. Open **Tools → Tilekin → Studio** and select **One tile**. Choose the pixel size, **Ground**, **Path**, **Platform** or **Isometric**, then an edge style.
-2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the included 16 px Source.png with Ground and Grass selected.
+2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the 16 px Source.png from First terrain with Ground and Grass selected.
 3. **Source** updates the set as you draw. Try **Fill tile** first, pick a second color and draw details. Right-click to sample ink. Paint the map on the left, then click **Side**, **Outer** or **Inner** to inspect a connection.
 4. **Edges** adjusts the border width, roughness and corner shape. **Color** adjusts the whole set and optional background. Click **Advanced** for layers, animation, patterns or individual pixel overrides. **Guided** returns to the same design.
 5. **Export → Build Unity set** creates the connected brush, Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
 
 ## Advanced workspace
 
-Open **Tools → Tilekin → Studio** and click **Advanced** at the bottom right of the start screen or in Guided. The left side shows the starting sets and live preview. On the right, select a layer by name. Click one of its six swatches to edit a single shade, or choose a color below the library to recolor the layer. Adjust **Hue**, **Saturation** and **Darkness** while you paint.
+Open **Tools → Tilekin → Studio** and click **Advanced** on Home or in Guided. The left side shows the starting sets and live preview. On the right, select a layer by name. Click one of its six swatches to edit a single shade, or choose a color below the library to recolor the layer. Adjust **Hue**, **Saturation** and **Darkness** while you paint.
 
 ### Make a platform
 

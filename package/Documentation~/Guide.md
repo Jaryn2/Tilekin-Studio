@@ -1,9 +1,33 @@
 # Tilekin Studio handbook
 
+Open **Tools → Tilekin → User Guide** for the [illustrated tutorial](StartHere.html).
+
+## Choose a workspace
+
+Open **Tools → Tilekin → Studio**. Click either card or switch directly from the editor header.
+
+| I want to… | Choose | First step |
+| --- | --- | --- |
+| Make a map quickly | **Classic** | Pick Clover Cay, paint across the water and right-drag to erase. |
+| Build platforms or customize layers | **Advanced** | Try Platform → Wall → Bricks and change the wall color. |
+| Draw or import a source | **One tile** | Match your source size, pick a terrain and choose Draw a tile or Import PNG. |
+| Edit a Studio draft in steps | **Guided** | Change the edges and switch back to Advanced to see the same design. |
+| Reopen a project asset | **Open design** | Choose a Classic or Studio design saved inside this project. |
+
+### Try the included examples
+
+In Package Manager, select Tilekin, open **Samples** and import **First terrain**. For an editable custom package use **Assets/Tilekin/Samples/FirstTerrain**. Open **Start.md** in the sample folder. **Source.png** is a 16 px fill, **Grassland.json** and **Star meadow design.json** are Studio designs, and **Woodcut.json** is a reusable style. Load designs from **Home → Open JSON** and styles from **Advanced → Style → Load style**.
+
+### What gets saved
+
+Classic and Advanced each have **one local draft per project**. Guided shares Advanced. Home shows both maps. Switch freely to pick up your last edits. The two formats keep separate artwork and settings. Changes in one do not convert or update the other.
+
+After a short pause in editing, when switching workspaces and on window close, Tilekin writes the drafts to `UserSettings/Tilekin/Workspace.json`. It keeps the previous checkpoint as `Workspace.json.bak`. Local drafts can disappear when cleaning project settings. Before changing a preset, opening another file or sharing a project, use **Save design** in Classic or **Save** in Advanced or Guided. These create independent assets. Use **Apply canvas** or **Save copy to design** before saving pixel work to an asset.
+
 ## Create a set from one tile
 
 1. Open **Tools → Tilekin → Studio** and select **One tile**. Choose the pixel size, **Ground**, **Path**, **Platform** or **Isometric**, then an edge style.
-2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the included 16 px Source.png with Ground and Grass selected.
+2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the 16 px Source.png from First terrain with Ground and Grass selected.
 3. **Source** updates the set as you draw. Try **Fill tile** first, pick a second color and draw details. Right-click to sample ink. Paint the map on the left, then click **Side**, **Outer** or **Inner** to inspect a connection.
 4. **Edges** adjusts the border width, roughness and corner shape. **Color** adjusts the whole set and optional background. Click **Advanced** for layers, animation, patterns or individual pixel overrides. **Guided** returns to the same design.
 5. **Export → Build Unity set** creates the connected brush, Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
@@ -18,11 +42,11 @@ Square source tiles can be up to 256 px. A larger PNG sheet can supply a sliced 
 
 **Browse presets** filters by terrain type and searches biome or material names. **Source → Turn fill into source** flattens the current interior and keeps the scratch map. Use **Advanced → Pixels → Generate connected set from canvas** to start from an existing sketch. Both start a new design. Save the layered original first.
 
-**Home → Resume draft** returns to the draft in this Editor session. **Open design** loads a project asset and **Open JSON** reads an entire portable design. Share the design from **Export → Share editable JSON**. The next sections describe the Advanced workspace.
+**Open design** loads a project asset and **Open JSON** reads an entire portable design. Share the design from **Export → Share editable JSON**. The next sections describe the Advanced workspace.
 
 ## Advanced workspace
 
-Open **Tools → Tilekin → Studio** and click **Advanced** at the bottom right of the start screen or in Guided. The left side shows the starting sets and live preview. On the right, select a layer by name. Click one of its six swatches to edit a single shade, or choose a color below the library to recolor the layer. Adjust **Hue**, **Saturation** and **Darkness** while you paint.
+Open **Tools → Tilekin → Studio** and click **Advanced** on Home or in Guided. The left side shows the starting sets and live preview. On the right, select a layer by name. Click one of its six swatches to edit a single shade, or choose a color below the library to recolor the layer. Adjust **Hue**, **Saturation** and **Darkness** while you paint.
 
 ### Make a platform
 
@@ -41,7 +65,7 @@ Open **Tools → Tilekin → Studio** and click **Advanced** at the bottom right
 
 ## How styles work
 
-**New blank terrain** replaces the design with two flat material layers. Undo restores the previous draft. The six **Restyle this map** buttons change only the current style. They leave the underlying material stack, map, components, pixel overrides, timing and collision in place. Pick a sample and edit its pattern layers individually. Toggle **Apply style** off to see and export the underlying design. **Clear style** removes the style settings. Save custom work before switching samples.
+**New blank terrain** replaces the design with two flat material layers. Undo restores the previous draft. The six **Looks** thumbnails change only the current style. They leave the underlying material stack, map, components, pixel overrides, timing and collision in place. Pick a sample and edit its pattern layers individually. Toggle **Apply style** off to see and export the underlying design. **Clear style** removes the style settings. Save custom work before switching samples.
 
 **Setup → Keep style** carries both the style and painted map to a new terrain preset. This setting does not carry material layers. The **Style → Save style** file contains pattern layers, the contour profile, line, lighting, pixel size, six finish inks and dither. Load it from **Style → Load style**. The top bar's **Share JSON** and **Open JSON** work with complete designs. Final color grading, terrain corners and the world seed belong to the design.
 

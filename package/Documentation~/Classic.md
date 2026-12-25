@@ -1,4 +1,6 @@
-# Tilekin maker guide
+# Tilekin Classic guide
+
+Open **Tools → Tilekin → Studio → Classic**. Select **Home** to see your last two maps. **Advanced** resumes its own draft in this window. Use **Save design** for an editable asset before changing presets. For the illustrated walkthrough, open **Tools → Tilekin → User Guide**.
 
 For side-view platforms, open **Tools → Tilekin → Studio → Advanced → Platform**. Select **Wall** to change the cliff face. Classic Maker and Studio keep separate drafts.
 

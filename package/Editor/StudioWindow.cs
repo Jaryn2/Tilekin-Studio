@@ -79,7 +79,7 @@ namespace Tilekin.Editor
         public static void StartStudio()
         {
             var window = GetWindow<StudioWindow>("Tilekin Studio");
-            window.minSize = new Vector2(810, 555); window.Show();
+            window.minSize = new Vector2(810, 555); window.Show(); window.GoHome();
         }
         [OnOpenAsset(1)]
         public static bool OpenAsset(EntityId id, int line)
@@ -89,30 +89,37 @@ namespace Tilekin.Editor
         }
         public static void Open(StudioDesign asset)
         {
-            StartStudio(); var window = GetWindow<StudioWindow>();
+            var window = GetWindow<StudioWindow>("Tilekin Studio");
+            window.Show();
             Undo.RegisterCompleteObjectUndo(window.draft, "Open design");
             EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(asset), window.draft);
             window.draft.hideFlags = HideFlags.HideAndDontSave; window.ResetPanels(); window.EnterGuide();
         }
         void OnEnable()
         {
+            minSize = new Vector2(810,555);
+            classic.Attach(this);
             if (!draft)
             {
                 draft = CreateInstance<StudioDesign>(); draft.hideFlags = HideFlags.HideAndDontSave;
                 string json = SessionState.GetString(SessionKey, "");
                 if (json.Length > 0) { EditorJsonUtility.FromJsonOverwrite(json, draft); hasDraft=true; }
+                classicStarted = SessionState.GetString("Tilekin.draft.v1","").Length > 0;
+                RestoreWorkspace();
+                if (!hasDraft) { draft.design=Library.Preset(2); LedgeMap(); }
+                home = true; classicMode = creating = false;
             }
             Undo.undoRedoPerformed += RefreshUndo; dirty = true; wantsMouseMove = true;
         }
-        void RefreshUndo() { sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
+        void RefreshUndo() { QueueSave(); classic.Changed(); FreeCards(); sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
         void OnDisable()
         {
             Undo.undoRedoPerformed -= RefreshUndo;
-            if (draft && hasDraft) SessionState.SetString(SessionKey, EditorJsonUtility.ToJson(draft));
+            SaveWorkspace(); classic.Release(); FreeCards();
             FreeGuide(); Release(); foreach (var t in tiles.Values) if (t) DestroyImmediate(t); tiles.Clear();
             if (pixelTex) DestroyImmediate(pixelTex); paintDirty = true;
         }
-        void OnDestroy() { if (draft) DestroyImmediate(draft); }
+        void OnDestroy() { if (draft) DestroyImmediate(draft); if (classic.Draft) DestroyImmediate(classic.Draft); }
         void Release()
         {
             if (maps != null) foreach (var t in maps) if (t) DestroyImmediate(t);
@@ -135,6 +142,8 @@ namespace Tilekin.Editor
         }
         void Update()
         {
+            if (saveAt > 0 && EditorApplication.timeSinceStartup >= saveAt) SaveWorkspace();
+            if (classicMode) { classic.Tick(); return; }
             if (!draft || home || paused || dirty || times == null || times.Length < 2 || (advanced && tab == 3)) return;
             int k = (int)((EditorApplication.timeSinceStartup - epoch) * D.fps) % times.Length;
             if (k >= 0 && frame != times[k]) { frame = times[k]; Repaint(); }
@@ -167,7 +176,11 @@ namespace Tilekin.Editor
             if (!draft) return;
             if (D.look == null || D.look.layers == null || D.look.profile == null || D.look.profile.Length != 16) D.look = new ArtDirection();
             if (Event.current.rawType == EventType.MouseUp) { drawingMark = false; sourceDrag=false; }
-            if (home) { StartScreen(); return; }
+            var input = Event.current.rawType;
+            if (input == EventType.MouseUp || input == EventType.KeyDown || input == EventType.ExecuteCommand ||
+                input == EventType.DragPerform || input == EventType.MouseDrag) QueueSave();
+            if (classicMode) { classic.Draw(); return; }
+            if (home) { if (creating) NewSetScreen(); else HomeScreen(); return; }
             if (Event.current.type == EventType.MouseDown || Event.current.type == EventType.MouseDrag ||
                Event.current.type == EventType.MouseUp || Event.current.type == EventType.KeyDown || Event.current.type == EventType.ExecuteCommand)
             { Undo.RecordObject(draft, "Edit Tilekin design"); if (advanced && tab == 3) Undo.RecordObject(this, "Edit pixels"); }

@@ -1,0 +1,107 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace Tilekin.Editor
+{
+    [Serializable]
+    internal sealed class WorkspaceState
+    {
+        public int format;
+        public bool hasClassic, hasStudio, classicGrid, classicPaused, grid, paused, keepStyle;
+        public int classicLayer, classicView, layer, tab, view, cell, shelf, page, step, stylePage;
+        public string classic, studio;
+        public Bitmap canvas;
+        public Season season;
+        public LightPhase light;
+    }
+
+    public sealed partial class StudioWindow
+    {
+        [SerializeField] ClassicPane classic = new ClassicPane();
+        [SerializeField] bool classicMode, classicStarted, creating;
+        double saveAt;
+        string lastSnapshot, saveNotice;
+        static string DraftPath => Path.GetFullPath(Path.Combine(Application.dataPath, "../UserSettings/Tilekin/Workspace.json"));
+
+        // One checkpoint for both editors. No assets or files under Packages are modified.
+        void QueueSave() => saveAt = EditorApplication.timeSinceStartup + .8;
+        void OnLostFocus() => SaveWorkspace();
+
+        void SaveWorkspace()
+        {
+            saveAt = 0;
+            if (!draft || classic?.Draft == null || (!hasDraft && !classicStarted)) return;
+            try
+            {
+                var state = new WorkspaceState
+                {
+                    format=1, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
+                    view=view, grid=grid, paused=paused, cell=cell, shelf=shelf, page=shelfPage,
+                    step=guidedPage, canvas=canvas, keepStyle=keepStyle, stylePage=stylePage,
+                    season=season, light=light, studio=EditorJsonUtility.ToJson(draft)
+                };
+                classic.WriteState(state);
+                string json=JsonUtility.ToJson(state);
+                if (json == lastSnapshot && File.Exists(DraftPath)) return;
+                string path=DraftPath, temp=path+".tmp";
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(temp,json);
+                if (File.Exists(path)) File.Replace(temp,path,path+".bak");
+                else File.Move(temp,path);
+                lastSnapshot=json; saveNotice=null;
+                SessionState.EraseString(SessionKey);
+                SessionState.EraseString("Tilekin.draft.v1");
+            }
+            catch (Exception e)
+            {
+                if (saveNotice == null) Debug.LogWarning("Tilekin could not autosave. Save a design in Assets. " + e.Message);
+                saveNotice="Autosave unavailable. Use Save in each editor before closing.";
+                ShowNotification(new GUIContent(saveNotice));
+            }
+        }
+
+        void RestoreWorkspace()
+        {
+            var path=DraftPath;
+            foreach (string file in new[]{path,path+".bak"})
+            {
+                if (!File.Exists(file)) continue;
+                try
+                {
+                    var json=File.ReadAllText(file);
+                    var state=JsonUtility.FromJson<WorkspaceState>(json);
+                    if (state?.format!=1 || string.IsNullOrEmpty(state.classic) || string.IsNullOrEmpty(state.studio))
+                        throw new InvalidDataException("Incomplete checkpoint.");
+                    EditorJsonUtility.FromJsonOverwrite(state.studio,draft);
+                    if (draft.map?.paint?.Length != 108 || D?.parts == null || D.parts.Count==0)
+                        throw new InvalidDataException("Invalid Advanced draft.");
+                    classic.ReadState(state);
+                    draft.hideFlags=HideFlags.HideAndDontSave;
+                    classicStarted=state.hasClassic; hasDraft=state.hasStudio;
+                    active=Mathf.Clamp(state.layer,0,D.parts.Count-1); tab=Mathf.Clamp(state.tab,0,6);
+                    view=Mathf.Clamp(state.view,0,2); grid=state.grid; paused=state.paused;
+                    cell=Mathf.Clamp(state.cell,0,63); shelf=Mathf.Clamp(state.shelf,0,2);
+                    shelfPage=Mathf.Clamp(state.page,0,2); guidedPage=Mathf.Clamp(state.step,0,3);
+                    canvas=state.canvas?.Valid==true ? state.canvas : null;
+                    keepStyle=state.keepStyle; stylePage=Mathf.Clamp(state.stylePage,0,2);
+                    season=state.season; light=state.light; stackScroll.y=Math.Max(0,active-1)*30;
+                    if (file==path) lastSnapshot=json;
+                    else saveNotice="Recovered the previous autosave. Save a design to keep a copy.";
+                    return;
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("Tilekin could not read " + file + ". " + e.Message);
+                    draft.design=Library.Preset(0); draft.map=new Patch(); draft.physicsMaterial=null;
+                    classic.Draft.recipe=Recipe.Preset(0); classic.Draft.patch=new Patch();
+                    saveNotice="Draft recovery failed. Check UserSettings/Tilekin for a backup.";
+                    try { File.Move(file,file+"."+DateTime.UtcNow.Ticks+".invalid"); }
+                    catch (IOException) { /* Retain unreadable files in place. */ }
+                    catch (UnauthorizedAccessException) { }
+                }
+            }
+        }
+    }
+}

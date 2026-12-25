@@ -41,7 +41,8 @@ def build(target):
         if is_folder:data+='folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n'
         elif name.endswith('.cs'):data+='MonoImporter:\n  externalObjects: {}\n  serializedVersion: 2\n  defaultReferences: []\n  executionOrder: 0\n  icon: {instanceID: 0}\n'
         elif name.endswith('.asmdef'):data+='AssemblyDefinitionImporter:\n  externalObjects: {}\n'
-        elif name.endswith('.json'):data+='PackageManifestImporter:\n  externalObjects: {}\n'
+        elif name.endswith('.png'):data+='TextureImporter:\n  externalObjects: {}\n  mipmaps:\n    enableMipMap: 0\n  textureSettings:\n    filterMode: 0\n  spriteMode: 1\n  spritePixelsToUnits: 16\n  textureType: 8\n'
+        elif name=='package.json':data+='PackageManifestImporter:\n  externalObjects: {}\n'
         else:data+='TextScriptImporter:\n  externalObjects: {}\n'
         return (data+'  userData: \n  assetBundleName: \n  assetBundleVariant: \n').encode()
     for f in sorted(root.rglob('*')):
@@ -66,7 +67,7 @@ def build(target):
             data=f.read_bytes() if f.is_file() else None
             if f.is_file():put(upm,f.as_posix(),data)
             if f.suffix=='.meta' or name=='package.json':continue
-            add_asset(standard,name.replace('Documentation~','Documentation'),data.replace(b'Documentation~/',b'Documentation/') if name=='README.md' else data)
+            add_asset(standard,name.replace('Documentation~','Documentation').replace('Samples~','Samples'),data.replace(b'Documentation~/',b'Documentation/') if name=='README.md' else data)
     with tarfile.open(tarball) as u, tarfile.open(unity) as t:
         files=u.getnames()
         assert json.load(u.extractfile('package/package.json'))==manifest
@@ -81,6 +82,16 @@ def build(target):
                 paths[id]=t.extractfile(id+'/pathname').read().decode()
                 assert ('guid: '+id) in t.extractfile(id+'/asset.meta').read().decode()
         assert len(paths)==len(set(paths.values()))
+        for sample in manifest['samples']:
+            folder = sample['path']
+            for filename in ('Source.png', 'Grassland.json', 'Star meadow design.json', 'Woodcut.json', 'Start.md'):
+                key = guid(folder.replace('Samples~','Samples')+'/'+filename)
+                assert t.extractfile(key+'/asset').read() == u.extractfile('package/'+folder+'/'+filename).read()
+        manual = 'package/Documentation~/StartHere.html'
+        assert manual in files
+        key = guid('Documentation/StartHere.html')
+        assert paths[key] == 'Assets/Tilekin/Documentation/StartHere.html'
+        assert t.extractfile(key+'/asset').read() == u.extractfile(manual).read()
         for f in (f for f in files if f.endswith(('.cs','.asmdef'))):
             id=guid(f[len('package/'):])
             assert paths[id]=='Assets/Tilekin/'+f[len('package/'):]

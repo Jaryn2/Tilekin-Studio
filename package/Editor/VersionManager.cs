@@ -11,7 +11,7 @@ namespace Tilekin.Editor
     public sealed class VersionManager : EditorWindow
     {
         internal const string GitUrl = "https://github.com/Jaryn2/Tilekin-Studio.git?path=/package";
-        const string AssetVersion = "4.5.0";
+        const string AssetVersion = "4.6.0";
         const string ExtrasName = "com.unity.2d.tilemap.extras";
         const string Releases = "https://github.com/Jaryn2/Tilekin-Studio/releases";
         AddRequest request;
@@ -103,21 +103,13 @@ namespace Tilekin.Editor
             EditorGUILayout.HelpBox(message ?? status, failed || (message == null && target != actual) ? MessageType.Warning : MessageType.Info);
             GUILayout.EndArea();
 
-            bool older = target != null && extras?.source == PackageSource.Registry &&
-                Version.TryParse(actual,out var installed) && installed < new Version(target);
             using (new EditorGUI.DisabledScope(request != null || EditorApplication.isCompiling || EditorApplication.isPlayingOrWillChangePlaymode))
             {
                 if (git && ActionButton(new Rect(x,243,half,33),"Update from Git",true) &&
                     EditorUtility.DisplayDialog("Update Tilekin Studio?", "Save your draft first. Unity will fetch the latest main branch and may reload scripts.", "Update", "Cancel"))
                     Install(GitUrl);
                 if (!git && ActionButton(new Rect(x,243,half,33),"View releases")) Application.OpenURL(Releases);
-                if (older)
-                {
-                    if (ActionButton(new Rect(x+half+8,243,half,33),"Use Extras " + target) &&
-                        EditorUtility.DisplayDialog("Change Tilemap Extras?", "This sets Tilemap Extras " + target + " as a direct dependency for the entire project. Other tools may be affected.", "Install", "Cancel"))
-                        Install(ExtrasName + "@" + target);
-                }
-                else if (ActionButton(new Rect(x+half+8,243,half,33),"Package Manager"))
+                if (ActionButton(new Rect(x+half+8,243,half,33),"Package Manager"))
                     UnityEditor.PackageManager.UI.Window.Open(ExtrasName);
             }
             if (ActionButton(new Rect(x,284,half,31),"Copy Git URL")) { EditorGUIUtility.systemCopyBuffer = GitUrl; ShowNotification(new GUIContent("Git URL copied")); }

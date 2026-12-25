@@ -68,7 +68,7 @@ namespace Tilekin.Editor
             var pixels=Loom.Preview(bp,map,new Loom(bp).Sheet(0),out int w);
             exampleMap=Texture(pixels,w); exampleKey=key;
         }
-        void StartScreen()
+        void NewSetScreen()
         {
             float w=Mathf.Max(800,position.width-16), h=Mathf.Max(566,position.height-16);
             startScroll = GUI.BeginScrollView(new Rect(0,0,position.width,position.height), startScroll,new Rect(0,0,w,h));
@@ -77,8 +77,7 @@ namespace Tilekin.Editor
             float left=Mathf.Min(416, width*.46f), right=width-left-20, rx=x+left+20;
             Label(new Rect(x,y,width,19),"T I L E K I N    /    S T U D I O",11,Mint,true);
             Label(new Rect(x,y+21,width,38),"Create a tileset",27,Snow,true);
-            if (ActionButton(new Rect(x+width-(hasDraft?324:151),y+11,151,34),"Version Manager")) VersionManager.Open();
-            if (hasDraft && ActionButton(new Rect(x+width-161,y+11,161,34),"Resume draft",true)) EnterGuide();
+            if (ActionButton(new Rect(x+width-116,y+11,116,34),"‹ Home")) GoHome();
             y+=74;
             EditorGUI.DrawRect(new Rect(x,y,left,404),Slate); EditorGUI.DrawRect(new Rect(rx,y,right,404),Slate);
             float lx=x+16, span=left-32;
@@ -144,14 +143,11 @@ namespace Tilekin.Editor
             else if (canStart && ActionButton(new Rect(rx+16,y+316,right-32,43),"Edit "+Library.Biomes[biomeIndex],true))
             {
                 var b=Library.Preset(biomeIndex*4+layout); b.size=Library.Sizes[sizeIndex];
-                NewDesign(b); EnterGuide();
+                if (ConfirmNew()) { NewDesign(b); EnterGuide(); }
             }
             y+=420;
-            if (ActionButton(new Rect(x,y,115,32),"Open JSON")) Run(ImportDesign);
-            Label(new Rect(x+133,y,102,32),"Open design",12,Muted);
-            var asset=(StudioDesign)EditorGUI.ObjectField(new Rect(x+228,y+6,width-370,22),null,typeof(StudioDesign),false);
-            if (asset) Open(asset);
-            if (ActionButton(new Rect(x+width-130,y,130,32),"Advanced")) OpenAdvanced();
+            Label(new Rect(x,y,width,26),hasDraft ? "Starting a new set replaces the Advanced draft. Save a design first to keep a permanent copy." :
+                "Start in Guided, then switch to Advanced to edit individual layers.",12,hasDraft?Gold:Muted);
             GUI.EndScrollView();
         }
         static void DrawLayoutIcon(Rect r,int type,Color ink)
@@ -167,8 +163,8 @@ namespace Tilekin.Editor
         }
         void EnterGuide(int pageIndex=0)
         {
-            hasDraft=true; home=advanced=false; guidedPage=pageIndex; view=0;
-            guideScroll=Vector2.zero; sourceRevision++; Invalidate();
+            classicMode=creating=false; hasDraft=true; home=advanced=false; guidedPage=pageIndex; view=0;
+            guideScroll=Vector2.zero; sourceRevision++; QueueSave(); Invalidate();
         }
         void NewDesign(Blueprint next)
         {
@@ -186,6 +182,7 @@ namespace Tilekin.Editor
             }
             else
             {
+                if (creating && !ConfirmNew()) return;
                 var bp=SingleTile.Create(b,Library.Sizes[sizeIndex],layout,edgeChoice);
                 NewDesign(bp); EnterGuide();
             }

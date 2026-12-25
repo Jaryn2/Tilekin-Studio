@@ -31,7 +31,10 @@ namespace Tilekin.Editor
             var path = EditorUtility.OpenFilePanel("Load design", "", "json"); if (path.Length == 0) return;
             var bundle = JsonUtility.FromJson<Bundle>(File.ReadAllText(path));
             if (bundle?.blueprint == null || bundle.map?.paint?.Length != 108) throw new InvalidDataException("Choose a shared Studio design.");
-            bundle.blueprint.Accept(); draft.design = bundle.blueprint; draft.map = bundle.map; draft.physicsMaterial = null; ResetPanels(); EnterGuide();
+            bundle.blueprint.Accept();
+            if (hasDraft && !EditorUtility.DisplayDialog("Open shared design?", "This replaces your Advanced and Guided draft. Classic stays unchanged.", "Open", "Cancel")) return;
+            Undo.RegisterCompleteObjectUndo(draft, "Open shared design");
+            draft.design = bundle.blueprint; draft.map = bundle.map; draft.physicsMaterial = null; ResetPanels(); EnterGuide();
         }
         void SavePng()
         {

@@ -27,7 +27,7 @@ namespace Tilekin.Editor
             float w=Mathf.Max(782,position.width-18), h=Mathf.Max(535,position.height-18);
             guidedMain=GUI.BeginScrollView(new Rect(0,0,position.width,position.height),guidedMain,new Rect(0,0,w,h));
             EditorGUI.DrawRect(new Rect(0,0,w,51),Ink);
-            if (ActionButton(new Rect(9,9,72,32),"‹ Home")) { home=true; hasDraft=true; }
+            if (ActionButton(new Rect(9,9,72,32),"‹ Home")) GoHome();
             D.title=EditorGUI.TextField(new Rect(95,14,w-578,23),D.title);
             Label(new Rect(w-471,9,79,31),D.size+" px",12,Muted,true);
             if(ActionButton(new Rect(w-409,9,56,32),"Undo")) Undo.PerformUndo();

@@ -63,7 +63,7 @@ namespace Tilekin.Editor
         }
         void OpenAdvanced()
         {
-            home=false; advanced=true; hasDraft=true; rightScroll=Vector2.zero;
+            ResumeAdvanced(); rightScroll=Vector2.zero;
             shelfPage=Mathf.Clamp(D.biome/12,0,2);
             active=Math.Max(0,D.parts.FindIndex(p=>p.type==PartType.Surface));
             FocusLayer(active);
@@ -127,14 +127,15 @@ namespace Tilekin.Editor
             GUI.DrawTexture(new Rect(3,6,40,40),Icon(0,true));
             Label(new Rect(52,5,115,24),"TILEKIN",18,Chalk,true);
             Label(new Rect(53,28,107,15),"ADVANCED",10,Aqua,true);
-            if(KeyButton(new Rect(155,12,69,29),"‹ Guided",false,"Keep this design and use the guided editor")) EnterGuide();
+            if(KeyButton(new Rect(140,12,54,29),"Home")) GoHome();
+            if(KeyButton(new Rect(199,12,63,29),"Guided",false,"Edit this design in Guided")) EnterGuide();
             float buttons=w-414;
-            D.title=EditorGUI.TextField(new Rect(235,16,buttons-245,22),D.title);
+            D.title=EditorGUI.TextField(new Rect(269,16,buttons-277,22),D.title);
             if(KeyButton(new Rect(buttons,12,52,29),"Undo")) Undo.PerformUndo();
             if(KeyButton(new Rect(buttons+56,12,52,29),"Redo")) Undo.PerformRedo();
             if(KeyButton(new Rect(buttons+115,12,78,29),"Open JSON",false,"Open a full design in Guided",null,11)) Run(ImportDesign);
             if(KeyButton(new Rect(buttons+197,12,80,29),"Share JSON",false,"Save the editable design and map",null,11)) Run(Share);
-            if(KeyButton(new Rect(buttons+281,12,59,29),"Classic",false,"Open the separate Classic Maker",null,11)) TilekinWindow.ShowMaker();
+            if(KeyButton(new Rect(buttons+281,12,59,29),"Classic",false,"Resume your separate Classic draft",null,11)) ResumeClassic();
             if(KeyButton(new Rect(buttons+344,12,70,29),"Save",false,"Save a new Studio design in Assets",Jade)) Run(SaveDesign);
         }
 
