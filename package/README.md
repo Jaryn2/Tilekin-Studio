@@ -1,12 +1,12 @@
-# Tilekin Studio 4.2.0 for Unity 6000.3
+# Tilekin Studio 4.3.0 for Unity 6000.3
 
 Open **Tools → Tilekin → Studio** after the package finishes compiling.
 
 ## Install one format
 
-For a new installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.2.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+For a new installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.3.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
 
-If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.2.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
+If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.3.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
 ## Update an existing project
 
@@ -16,9 +16,17 @@ Use the same installation format as the old version. For a tarball, select the m
 
 Run **Tools → Tilekin → Verify Studio export**. It creates a new sample folder inside Assets and checks slicing, rules, animation timing, collision data, brush updates and prefabs. For an interactive check, double-click its Design, drag the Sample prefab into a scene, then enter Play mode. In the sample's Season Player component, switch from Summer to Winter and check the water animation.
 
-## Draw a tileset from scratch
+## Create a set from one tile
 
-1. Open **Tools → Tilekin → Studio** and choose **New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
+1. Open **Tools → Tilekin → Studio** and select **One tile**. Choose the pixel size, **Ground**, **Path**, **Platform** or **Isometric**, then an edge style.
+2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the included 16 px Source.png with Ground and Grass selected.
+3. **Source** updates the set as you draw. Try **Fill tile** first, pick a second color and draw details. Right-click to sample ink. Paint the map on the left, then click **Side**, **Outer** or **Inner** to inspect a connection.
+4. **Edges** adjusts the border width, roughness and corner shape. **Color** adjusts the whole set and optional background. Click **Advanced** for layers, animation, patterns or individual pixel overrides. **Guided** returns to the same design.
+5. **Export → Build Unity set** creates the connected brush, Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
+
+## Advanced pattern drawing
+
+1. Open **Tools → Tilekin → Studio** and choose **Advanced → New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
 2. Choose **+ Draw pattern**. Pick an ink and drag in the grid. Right-drag erases. Edit the ink color to change every mark made with it. Switch between Map, Sheet and Tile to check the results.
 3. Try **Where → Border**, turn on **Follow edge**, and set Band width to 3. The first three rows of the pattern now run along the terrain edge. Use **North** for a grass fringe or **South** for a hanging border.
 4. Choose **Contour → Cut → Drawn**. Drag across the profile to carve into exposed edges. Add one pixel of ink and two pixels of bevel, then move the light angle. Set **Finish → Recolor** to 100 and choose a dither to unify the colors.
@@ -26,7 +34,7 @@ Run **Tools → Tilekin → Verify Studio export**. It creates a new sample fold
 
 ## Try a biome
 
-1. Open **Tools → Tilekin → Studio**. Maximize the window or use the scrollbars. Select Clover Coast on the left and choose Heartland.
+1. Open **Tools → Tilekin → Studio**. Maximize the window or use the scrollbars. Choose Browse presets, Ground and Clover Coast. Click Edit, then Advanced.
 2. Paint land with the left button. Shift-drag or right-drag to remove it. Switch to Sheet and click a sprite to inspect it.
 3. Choose Surface in Layers and search for Grass. In Color, change the fourth swatch, press **Shade from midtone** and lock its color. Switch to Whole set for overall darkness.
 4. Add a Decoration layer, search for Pine and try Single. Adjust frequency and size. Use Motion to preview the animation. Save design makes a project asset. Share JSON makes a portable copy.

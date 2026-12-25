@@ -21,6 +21,12 @@ namespace Tilekin.Editor
             var studio = ScriptableObject.CreateInstance<StudioDesign>();
             try
             {
+                var source = new Bitmap(16, new Loom(Library.Preset(0)).Tile(46, 0));
+                var connected = SingleTile.Create(source, 16, 0, BorderStyle.Tufted);
+                var generated = new Loom(connected);
+                Require(generated.Tile(46,0).SequenceEqual(source.pixels), "Single tile source changed.");
+                var shapes = Enumerable.Range(0,47).Select(k => string.Join(",",generated.Tile(k,0))).Distinct().Count();
+                Require(shapes == 47, "Single tile connections.");
                 var d = studio.design;
                 d.title = "Tilekin Studio Check"; d.size = 24; d.ppu = 32; d.pingPong = true; d.holds[1] = 2;
                 d.look = ArtDirection.Example(2);

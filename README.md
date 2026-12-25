@@ -1,16 +1,26 @@
 # Tilekin Studio
 
-Paint a small map, adjust its terrain and export a Unity tileset. Start with blank terrain or one of 104 presets across 26 biomes, edit layers and palettes, then export sprite sheets, animated brushes, Rule Tiles and sample prefabs.
+Draw or import one tile to create a connected tileset with automatic sides, outer corners and inner corners.
+
+![Source tile, connected shapes and test map](SingleTile.png)
 
 ## Downloads
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |
-| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.2.0/com.tilekin.pixel-tileset-maker-4.2.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.2.0/Tilekin-4.2.0-6000.7.unitypackage) | 10.0.2 | 4.2.0 |
-| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.2.0/com.tilekin.pixel-tileset-maker-4.2.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.2.0/Tilekin-4.2.0-6000.3.unitypackage) | 6.0.3 | 4.2.0 |
+| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.3.0/com.tilekin.pixel-tileset-maker-4.3.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.3.0/Tilekin-4.3.0-6000.7.unitypackage) | 10.0.2 | 4.3.0 |
+| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.3.0/com.tilekin.pixel-tileset-maker-4.3.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.3.0/Tilekin-4.3.0-6000.3.unitypackage) | 6.0.3 | 4.3.0 |
 | **2022.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/com.tilekin.pixel-tileset-maker-4.0.0.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/Tilekin-4.0.0.unitypackage) | 3.1.3 | 4.0.0 |
 
-[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.2.0/Tilekin-Studio-4.2-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.3.0/Tilekin-Studio-4.3-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+
+## Create a set from one tile
+
+1. Open **Tools → Tilekin → Studio** and select **One tile**. Choose the pixel size, **Ground**, **Path**, **Platform** or **Isometric**, then an edge style.
+2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the included 16 px Source.png with Ground and Grass selected.
+3. **Source** updates the set as you draw. Try **Fill tile** first, pick a second color and draw details. Right-click to sample ink. Paint the map on the left, then click **Side**, **Outer** or **Inner** to inspect a connection.
+4. **Edges** adjusts the border width, roughness and corner shape. **Color** adjusts the whole set and optional background. Click **Advanced** for layers, animation, patterns or individual pixel overrides. **Guided** returns to the same design.
+5. **Export → Build Unity set** creates the connected brush, Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
 
 ## One map, six styles
 
@@ -18,9 +28,9 @@ Paint a small map, adjust its terrain and export a Unity tileset. Start with bla
 
 Top row, left to right — Woodcut, Porcelain and Quilt. Bottom row — Night lights, Sea glass and Handheld.
 
-## Draw a tileset from scratch
+## Advanced pattern drawing
 
-1. Open **Tools → Tilekin → Studio** and choose **New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
+1. Open **Tools → Tilekin → Studio** and choose **Advanced → New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
 2. Choose **+ Draw pattern**. Pick an ink and drag in the grid. Right-drag erases. Edit the ink color to change every mark made with it. Switch between Map, Sheet and Tile to check the results.
 3. Try **Where → Border**, turn on **Follow edge**, and set Band width to 3. The first three rows of the pattern now run along the terrain edge. Use **North** for a grass fringe or **South** for a hanging border.
 4. Choose **Contour → Cut → Drawn**. Drag across the profile to carve into exposed edges. Add one pixel of ink and two pixels of bevel, then move the light angle. Set **Finish → Recolor** to 100 and choose a dither to unify the colors.
@@ -29,15 +39,15 @@ Top row, left to right — Woodcut, Porcelain and Quilt. Bottom row — Night li
 
 ## Edit the flower motif
 
-Open **Tools → Tilekin → Studio**, select **Open JSON** in the top bar and choose **Samples/Star meadow design.json**. Select **Style → Patterns → Flowers**. Draw on the grid or change an ink. Then go to **Contour** and drag the green profile to change the shoreline.
+Open **Tools → Tilekin → Studio**, select **Open JSON** on Home and choose **Samples/Star meadow design.json**. Select **Advanced → Style → Patterns → Flowers**. Draw on the grid or change an ink. Then go to **Contour** and drag the green profile to change the shoreline.
 
-Use **Style → Load style** for the other seven JSON files. They change the look of your current terrain. The PNG is the exported sprite sheet for the flower example.
+Use **Advanced → Style → Load style** for the other seven JSON files. They change the look of your current terrain. The PNG is the exported sprite sheet for the flower example.
 
 ## Install one package
 
 1. Pick your Unity version and download its **.tgz**. Keep the archive in a stable location.
 2. Open **Window → Package Management → Package Manager**. Choose **+ → Install package from tarball** and select the file. The manifest requests the matching 2D dependencies.
-3. Open **Tools → Tilekin → Studio**. Load Clover Coast, paint land in the preview and adjust the palette under Color. Choose **Build Unity set** to create a Tile Palette and sample prefab.
+3. Open **Tools → Tilekin → Studio**. Select One tile or Browse presets. Choose **Export → Build Unity set** to create a Tile Palette and sample prefab.
 
 For editable files in `Assets/Tilekin`, install **2D Sprite**, **2D Tilemap Editor** and the matching **2D Tilemap Extras** first. Then import the **.unitypackage** with **Assets → Import Package → Custom Package**. Installing both formats causes duplicate assemblies.
 
@@ -49,7 +59,7 @@ For Unity 2022.3 use the [original installation guide](https://github.com/Jaryn2
 
 ## Verification
 
-Tilekin passed 3,641 Studio checks and 384 Classic configurations. Both Unity versions passed external Editor and player compilation. A clean Unity 6000.7.1f1 project passed package installation, export and a Play Mode season change with a custom animated design. Unity 6000.3.31f1 was compile-tested only. Direct mouse interaction remains unverified. Run **Tools → Tilekin → Verify Studio export** to create and validate a sample in your project.
+10,551 Studio checks and 384 Classic configurations passed. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised drawing, the four guided tabs and Advanced. Unity 6000.3 was compile-tested only.
 
 ## Build from source
 

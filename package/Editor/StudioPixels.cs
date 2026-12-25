@@ -124,6 +124,8 @@ namespace Tilekin.Editor
                 if (GUI.Button(r, "", GUIStyle.none)) color = c;
             }
             End();
+            if (Btn("Generate connected set from canvas", Height(27))) { MakeSource(canvas); return; }
+            Note("Uses this artwork as a new fill, keeping the preview map. Undo restores the previous design.");
             Title("Frame overrides");
             cell = Slide("Cell", cell, 0, 63); frame = Slide("Frame", frame, 0, D.Frames - 1);
             allFrames = Toggle("Every frame", allFrames);

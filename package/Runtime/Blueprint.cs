@@ -71,6 +71,7 @@ namespace Tilekin
         public Collision collision;
         public float[] polygon = { 0, 0, 1, 0, 1, 1, 0, 1 };
         public Style style;
+        public SingleTile single = new SingleTile();
         public ArtDirection look = new ArtDirection();
         public View view;
         public int size = 16, ppu, seed = 104, biome, elevation = 1;
@@ -97,6 +98,7 @@ namespace Tilekin
         public void Shuffle(int key) { var rng = new Random(key); foreach (var part in parts) part.Shuffle(rng); }
         public void Accept()
         {
+            if (single != null && single.enabled) single.Validate();
             if (look != null && look.enabled) look.Validate();
             if (!Library.Sizes.Contains(size) || parts == null || parts.Count == 0 || parts.Count > 2000 || holds == null || holds.Length != 16 ||
                 library == null || edits == null || polygon == null || polygon.Length < 6 || polygon.Length % 2 != 0 || customPalette == null ||

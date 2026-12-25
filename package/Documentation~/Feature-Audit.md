@@ -1,10 +1,12 @@
-# Tilekin 4.2 compatibility checks for Unity 6000.3
+# Tilekin 4.3 compatibility checks for Unity 6000.3
 
 The Editor and player assemblies compiled against the Unity 6000.3.31f1 API and Tilemap Extras 6.0.3. Both asset-open callbacks matched the Editor. The .NET generator suite includes 252 checks for style rendering, bypass, transfer, grid size, repeat, palette tracing, direction, custom borders, background output, blending and invalid inputs.
 
-Live Unity 6.7 testing covered Package Manager installation, 256 sprites, 47 rules, polygons, PPU, brush updates, prefabs, a styled design and seasonal swaps in Play Mode. Unity 6.3 was compile-tested only. The interactive editor controls still need hands-on checks. The standalone browser playground covers the original presets only.
+Live Unity 6.7 testing covered Package Manager installation, 256 sprites, 47 rules, polygons, PPU, brush updates, prefabs, a styled design and seasonal swaps in Play Mode. Unity 6.3 was compile-tested only. Unity 6.7 automated window checks exercised drawing and guided navigation. The standalone browser playground covers the original presets only.
 
 [Unity 6000.3 Tilemap Extras](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.2d.tilemap.extras.html) · [Tarball installation](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-tarball.html)
+
+6,910 single-tile checks cover automatic edges, distinct corners, matching fills, palette constraints, variants, seams and connectivity. A PNG went through decoding, export and saved asset reload in Unity 6.7.
 
 ## Checklist
 
@@ -55,4 +57,4 @@ Live Unity 6.7 testing covered Package Manager installation, 256 sprites, 47 rul
 | Animation library | 14 effects × 3 intensities | 42 |
 | Perspectives | Top down, side view and isometric | 3 |
 
-These totals count procedural variants. The 3,641 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.
+These totals count procedural variants. The 10,551 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.

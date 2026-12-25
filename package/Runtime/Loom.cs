@@ -20,6 +20,13 @@ namespace Tilekin
         public Loom(Blueprint design, Season season = Season.Summer, LightPhase phase = LightPhase.Day)
         {
             d = design; n = d.size;
+            master = Enabled(Surface);
+            if (d.single != null && d.single.enabled && master != null && master.art.Valid && !master.flat)
+            {
+                auto = d.single; auto.Validate();
+                sourceInks = master.art.pixels.Where(c => c >= 0).Distinct().Take(256).ToArray();
+                for (int k = 0; k < 4; k++) faceLight[1 << (2*k)] = (float)Math.Cos((k*90-90-auto.angle)*Math.PI/180);
+            }
             art = d.look != null && d.look.enabled ? d.look : null;
             contourDepth = PrepareStyle();
             texture = Enabled(Texture) ?? new Part { grain = 0, cracks = 0, wear = 0, visible = false };
@@ -247,7 +254,8 @@ namespace Tilekin
                 for (int x = 0; x < n; x++)
                 {
                     int i = x + y * n;
-                    float distance = Distance(mask, x, y, out int side, out bool south);
+                    int side; bool south;
+                    float distance = auto == null ? Distance(mask, x, y, out side, out south) : SingleDistance(mask,x,y,out side,out south);
                     if (corner != null && distance < Math.Min(n / 2, corner.radius + 2))
                     {
                         int grain = Hash(x / 2, y / 2, corner.seed);
@@ -276,7 +284,17 @@ namespace Tilekin
                         int band = (int)distance;
                         switch (p.type)
                         {
-                            case Base: case Surface: c = Material(p, x, y, seed, frame); break;
+                            case Base: case Surface:
+                                if (auto != null && p == master)
+                                {
+                                    int sx = d.seamless && x == n-1 ? 0 : x, sy = d.seamless && y == n-1 ? 0 : y;
+                                    if (cell > Filled && cell < Background && auto.variation > 0 && !p.flip && p.tint == 0)
+                                        c = Local(p,Variant(cell-Filled)[sx+sy*n]);
+                                    else c = Material(p,sx,sy,seed,frame);
+                                    c = ShadeEdge(c,sx,sy,distance,side,frame);
+                                }
+                                else c = Material(p,x,y,seed,frame);
+                                break;
                             case Texture:
                                 if (p.choice == 7) c = ArtworkPixel(p, x, y);
                                 else tone = TextureTone(p, x, y, h, grain);

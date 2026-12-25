@@ -86,7 +86,7 @@ namespace Tilekin.Editor
             StartStudio(); var window = GetWindow<StudioWindow>();
             Undo.RegisterCompleteObjectUndo(window.draft, "Open design");
             EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(asset), window.draft);
-            window.draft.hideFlags = HideFlags.HideAndDontSave; window.ResetPanels();
+            window.draft.hideFlags = HideFlags.HideAndDontSave; window.ResetPanels(); window.EnterGuide();
         }
         void OnEnable()
         {
@@ -94,16 +94,16 @@ namespace Tilekin.Editor
             {
                 draft = CreateInstance<StudioDesign>(); draft.hideFlags = HideFlags.HideAndDontSave;
                 string json = SessionState.GetString(SessionKey, "");
-                if (json.Length > 0) EditorJsonUtility.FromJsonOverwrite(json, draft);
+                if (json.Length > 0) { EditorJsonUtility.FromJsonOverwrite(json, draft); hasDraft=true; }
             }
             Undo.undoRedoPerformed += RefreshUndo; dirty = true; wantsMouseMove = true;
         }
-        void RefreshUndo() { Invalidate(); paintDirty = true; selected = false; dragging = false; }
+        void RefreshUndo() { sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
         void OnDisable()
         {
             Undo.undoRedoPerformed -= RefreshUndo;
-            if (draft) SessionState.SetString(SessionKey, EditorJsonUtility.ToJson(draft));
-            Release(); foreach (var t in tiles.Values) if (t) DestroyImmediate(t); tiles.Clear();
+            if (draft && hasDraft) SessionState.SetString(SessionKey, EditorJsonUtility.ToJson(draft));
+            FreeGuide(); Release(); foreach (var t in tiles.Values) if (t) DestroyImmediate(t); tiles.Clear();
             if (pixelTex) DestroyImmediate(pixelTex); paintDirty = true;
         }
         void OnDestroy() { if (draft) DestroyImmediate(draft); }
@@ -129,7 +129,7 @@ namespace Tilekin.Editor
         }
         void Update()
         {
-            if (!draft || paused || dirty || times == null || times.Length < 2 || tab == 3) return;
+            if (!draft || home || paused || dirty || times == null || times.Length < 2 || (advanced && tab == 3)) return;
             int k = (int)((EditorApplication.timeSinceStartup - epoch) * D.fps) % times.Length;
             if (k >= 0 && frame != times[k]) { frame = times[k]; Repaint(); }
         }
@@ -160,17 +160,23 @@ namespace Tilekin.Editor
         {
             if (!draft) return;
             if (D.look == null || D.look.layers == null || D.look.profile == null || D.look.profile.Length != 16) D.look = new ArtDirection();
-            if (Event.current.rawType == EventType.MouseUp) drawingMark = false;
+            if (Event.current.rawType == EventType.MouseUp) { drawingMark = false; sourceDrag=false; }
+            if (home) { StartScreen(); return; }
             if (Event.current.type == EventType.MouseDown || Event.current.type == EventType.MouseDrag ||
                Event.current.type == EventType.MouseUp || Event.current.type == EventType.KeyDown || Event.current.type == EventType.ExecuteCommand)
-            { Undo.RecordObject(draft, "Edit Tilekin design"); if (tab == 3) Undo.RecordObject(this, "Edit pixels"); }
+            { Undo.RecordObject(draft, "Edit Tilekin design"); if (advanced && tab == 3) Undo.RecordObject(this, "Edit pixels"); }
             active = Mathf.Clamp(active, 0, D.parts.Count - 1);
             float old = EditorGUIUtility.labelWidth; EditorGUIUtility.labelWidth = 108;
+            if (!advanced)
+            {
+                try { Guide(); } finally { EditorGUIUtility.labelWidth = old; }
+                return;
+            }
             mainScroll = EditorGUILayout.BeginScrollView(mainScroll);
             EditorGUILayout.BeginVertical(GUILayout.MinWidth(1040), GUILayout.MinHeight(650));
             EditorGUI.BeginChangeCheck();
             Row(); GUILayout.Space(6);
-            GUILayout.Label(Icon(D.biome, true), Width(32), Height(32));
+            if (Btn("‹ Guided",Width(73),Height(26))) EnterGuide();
             GUILayout.Label("TILEKIN  /  STUDIO", new GUIStyle(EditorStyles.boldLabel) { fontSize = 15 }, Width(158), Height(32));
             draft.design.title = EditorGUILayout.TextField(D.title, GUILayout.MinWidth(125), Height(24));
             if (Btn("Undo", Width(54), Height(24))) Undo.PerformUndo();

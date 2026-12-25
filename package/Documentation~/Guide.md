@@ -1,8 +1,28 @@
 # Tilekin Studio handbook
 
-## Draw a tileset from scratch
+## Create a set from one tile
 
-1. Open **Tools → Tilekin → Studio** and choose **New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
+1. Open **Tools → Tilekin → Studio** and select **One tile**. Choose the pixel size, **Ground**, **Path**, **Platform** or **Isometric**, then an edge style.
+2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the included 16 px Source.png with Ground and Grass selected.
+3. **Source** updates the set as you draw. Try **Fill tile** first, pick a second color and draw details. Right-click to sample ink. Paint the map on the left, then click **Side**, **Outer** or **Inner** to inspect a connection.
+4. **Edges** adjusts the border width, roughness and corner shape. **Color** adjusts the whole set and optional background. Click **Advanced** for layers, animation, patterns or individual pixel overrides. **Guided** returns to the same design.
+5. **Export → Build Unity set** creates the connected brush, Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
+
+## Choosing the source
+
+Use a square, edge-to-edge material sample without a baked border. Tilekin samples the actual pixels and colors, clips exposed sides and shades the resulting outlines. Transparent holes and existing borders repeat. A single image cannot reveal artwork outside its bounds. Ordinary generation is local and deterministic.
+
+Square source tiles can be up to 256 px. A larger PNG sheet can supply a sliced sprite. The chosen output size controls nearest-neighbor resampling. Select the original size to keep the fill pixel for pixel. Alpha below 128 is transparent. The 16 px example uses **Grass** and an Interior variation of 65. The first fill is the reference tile. Projection, grading, seam matching, style layers and overrides can modify the final pixels.
+
+**Wrap** carries the brush across canvas boundaries. **Match seams** copies opposing border pixels in the generated material. It leaves the editable source intact. **Source inks** picks the nearest color from up to 256 original inks for edge shading. Flat single-color tiles need additional shades for a visible bevel. **Variation** changes nine additional interior slots using patches sampled from the source. The outermost pixels stay fixed. Plain, highly regular or tiny samples can yield identical fills. Leave Variation at zero to use only the first fill.
+
+**Browse presets** filters by terrain type and searches biome or material names. **Source → Turn fill into source** flattens the current interior and keeps the scratch map. Use **Advanced → Pixels → Generate connected set from canvas** to start from an existing sketch. Both start a new design. Save the layered original first.
+
+**Home → Resume draft** returns to the draft in this Editor session. **Open design** loads a project asset and **Open JSON** reads an entire portable design. Share the design from **Export → Share editable JSON**. The next sections describe the Advanced workspace.
+
+## Advanced pattern drawing
+
+1. Open **Tools → Tilekin → Studio** and choose **Advanced → New blank terrain**. The map and resolution stay in place. Set the Surface color in **Style → Patterns**. Enable Base for a second field of color or leave it hidden for transparency.
 2. Choose **+ Draw pattern**. Pick an ink and drag in the grid. Right-drag erases. Edit the ink color to change every mark made with it. Switch between Map, Sheet and Tile to check the results.
 3. Try **Where → Border**, turn on **Follow edge**, and set Band width to 3. The first three rows of the pattern now run along the terrain edge. Use **North** for a grass fringe or **South** for a hanging border.
 4. Choose **Contour → Cut → Drawn**. Drag across the profile to carve into exposed edges. Add one pixel of ink and two pixels of bevel, then move the light angle. Set **Finish → Recolor** to 100 and choose a dither to unify the colors.

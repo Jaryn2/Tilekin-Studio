@@ -31,7 +31,7 @@ namespace Tilekin.Editor
             var path = EditorUtility.OpenFilePanel("Load design", "", "json"); if (path.Length == 0) return;
             var bundle = JsonUtility.FromJson<Bundle>(File.ReadAllText(path));
             if (bundle?.blueprint == null || bundle.map?.paint?.Length != 108) throw new InvalidDataException("Choose a shared Studio design.");
-            bundle.blueprint.Accept(); draft.design = bundle.blueprint; draft.map = bundle.map; draft.physicsMaterial = null; ResetPanels();
+            bundle.blueprint.Accept(); draft.design = bundle.blueprint; draft.map = bundle.map; draft.physicsMaterial = null; ResetPanels(); EnterGuide();
         }
         void SavePng()
         {

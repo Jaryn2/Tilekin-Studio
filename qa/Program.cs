@@ -216,3 +216,72 @@ foreach(int gridSize in new[]{4,8,16,32})
     layer.Resize(8);layer.Validate();Check(layer.pixels.Length==64);
 }
 Console.WriteLine((checks-originalChecks)+" style checks. "+checks+" total Studio checks.");
+
+int previousChecks=checks;
+foreach(int size in Library.Sizes)
+{
+    int[] material=Enumerable.Range(0,size*size).Select(t=>t%7==0?0x82b657:t%3==1?0x355a44:0x659746).ToArray();
+    var original = new Bitmap(size,material);
+    foreach (var style in Enum.GetValues<BorderStyle>())
+    {
+        var design=SingleTile.Create(original,size,0,style);
+        design.Accept();
+        var loomSingle=new Loom(design);
+        Check(loomSingle.Tile(46,0).SequenceEqual(material),"Exact center");
+        Check(loomSingle.Tile(56,0).All(c=>c<0),"Background");
+        var tiles=new HashSet<string>();
+        for(int k=0;k<47;k++)
+        {
+            var image=loomSingle.Tile(k,0);
+            tiles.Add(Json(image));
+            Check(image.Any(c=>c>=0),"Empty mask "+k);
+        }
+        Check(tiles.Count==47,"Distinct masks "+size+" "+style+" "+tiles.Count);
+        Check(Json(design)==Json(System.Text.Json.JsonSerializer.Deserialize<Blueprint>(Json(design),serial)),"Tile round trip");
+    }
+    for(int kind=0;kind<4;kind++)
+    {
+        var design=SingleTile.Create(original,size,kind,BorderStyle.CutStone);
+        design.single.variation=62;
+        design.single.exactColors=true;
+        var painter=new Loom(design);
+        Check(painter.Sheet(0).SequenceEqual(new Loom(design).Sheet(0)),"Deterministic");
+        if(kind==3) continue;
+        int[][] tiles=Enumerable.Range(0,47).Select(k=>painter.Tile(k,0)).ToArray();
+        Check(tiles.All(pixels=>pixels.All(c=>c==-1 || c==0x82b657 || c==0x355a44 || c==0x659746)),"Source palette");
+        for(int m=0;m<256;m++)
+        {
+            var pixels=tiles[Math.Min(46,Connections.Index(m,0,0,0))];
+            int mid=size/2;
+            bool Active(int x,int y)=>pixels[y*size+x]>=0;
+            Check(Active(mid,0)==((m&1)!=0) && Active(size-1,mid)==((m&4)!=0) &&
+                  Active(mid,size-1)==((m&16)!=0) && Active(0,mid)==((m&64)!=0),"Connectivity "+m+" at "+size+" type "+kind);
+        }
+        for(int k=47;k<56;k++)
+        {
+            var variant=painter.Tile(k,0);
+            Check(Enumerable.Range(0,size).All(i=>variant[i]==material[i]&&variant[size*i]==material[size*i] &&
+                variant[size*i+size-1]==material[size*i+size-1] && variant[size*size-1-i]==material[size*size-1-i]),"Variation border");
+        }
+    }
+    Check(material.SequenceEqual(original.pixels));
+}
+var full=Library.Preset(0);
+var src=new Bitmap(16,new Loom(full).Tile(46,0));
+Save("qa/source43",src.pixels);
+var sample43=SingleTile.Create(src,16,0,BorderStyle.Tufted);
+sample43.single.variation=65; sample43.randomFill=true;
+var renderer43=new Loom(sample43);
+Save("qa/sheet43",renderer43.Sheet(0));
+Save("qa/map43",Loom.Preview(sample43,new Patch(),renderer43.Sheet(0),out _));
+Console.WriteLine((checks-previousChecks)+" source checks. "+checks+" total.");
+var match=SingleTile.Create(src,16,0,BorderStyle.Soft);
+match.seamless=true;match.single.variation=75;match.single.fringe=0;
+var matchedRenderer=new Loom(match);
+for(int m=0;m<256;m++)
+{
+    var pixels=matchedRenderer.Tile(Connections.Index(m,0,0,0),0);
+    if((m&4)!=0) Check(pixels[8*16+15]==src.pixels[8*16],"East seam");
+    if((m&16)!=0) Check(pixels[15*16+8]==src.pixels[8],"South seam");
+}
+Console.WriteLine((checks-previousChecks)+" source checks including seams. "+checks+" total.");
