@@ -183,7 +183,7 @@ namespace Tilekin
             r.transform.localPosition=map.GetCellCenterLocal(p)+new Vector3(size.x*((span-1)*.5f+shift),size.y*(span-1)*.5f,-.0001f*kind);
             r.flipX=kind==4 && shift<0;
         }
-        static bool Mark(int k,int x,int y,int f)
+        public static bool Mark(int k,int x,int y,int f)
         {
             int h=Connections.Hash(x,y,39);
             int dx=x-8,dy=y-8,r=dx*dx+dy*dy;

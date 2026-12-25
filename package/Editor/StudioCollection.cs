@@ -68,10 +68,10 @@ namespace Tilekin.Editor
                 if(File.Exists(CatalogPath))Run(()=>catalog=JsonUtility.FromJson<Catalog>(File.ReadAllText(CatalogPath))??new Catalog());
             }
             Title("Design snapshots");
-            category=EditorGUILayout.TextField("Category",category);
-            notes=EditorGUILayout.TextField("Notes",notes);
-            active=Choose("First layer",active,LayerNames());
-            groupEnd=Slide("Last layer",Mathf.Max(active,groupEnd),active,D.parts.Count-1);
+            category = Explain("Category", category, EditorGUILayout.TextField("Category",category));
+            notes = Explain("Notes", notes, EditorGUILayout.TextField("Notes",notes));
+            active = Explain("First layer", active, Choose("First layer",active,LayerNames()));
+            groupEnd = Explain("Last layer", groupEnd, Slide("Last layer",Mathf.Max(active,groupEnd),active,D.parts.Count-1));
             Row();if(Btn("Save snapshot"))Run(()=>{
                 catalog.entries.Insert(0,new Entry{title=D.title,category=category,notes=notes,state=JsonUtility.ToJson(AdvancedSnapshot())});
                 savedIndex=0;WriteCatalog();
@@ -111,12 +111,12 @@ namespace Tilekin.Editor
                 }
                 catalog.entries.Insert(0,entry);savedIndex=0;query="";starred=false;WriteCatalog();
             });
-            query=EditorGUILayout.TextField("Search",query);
-            starred=Toggle("Favorites only",starred);
+            query = Explain("Search", query, EditorGUILayout.TextField("Search",query));
+            starred = Explain("Favorites only", starred, Toggle("Favorites only",starred));
             var list=catalog.entries.Where(e=>(!starred||e.favorite)&&(e.title+" "+e.category+" "+e.notes).IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0).ToArray();
             if(list.Length>0)
             {
-                savedIndex=Choose("Saved",Mathf.Clamp(savedIndex,0,list.Length-1),list.Select((e,i)=>(i+1)+"   "+(e.favorite?"★ ":"")+e.category+" • "+e.title).ToArray());
+                savedIndex = Explain("Saved", savedIndex, Choose("Saved",Mathf.Clamp(savedIndex,0,list.Length-1),list.Select((e,i)=>(i+1)+"   "+(e.favorite?"★ ":"")+e.category+" • "+e.title).ToArray()));
                 var e=list[savedIndex];Note(e.notes);
                 Row();if(Btn(e.favorite?"Unstar":"Favorite")){e.favorite=!e.favorite;Run(WriteCatalog);}
                 if(Btn("Retag")){e.category=category;e.notes=notes;Run(WriteCatalog);}
@@ -127,7 +127,7 @@ namespace Tilekin.Editor
                 });
                 if(!string.IsNullOrEmpty(e.state))
                 {
-                    cell=Slide("Compare tile",cell,0,63);compareDiff=Toggle("Mark changes",compareDiff);
+                    cell = Explain("Compare tile", cell, Slide("Compare tile",cell,0,63));compareDiff = Explain("Mark changes", compareDiff, Toggle("Mark changes",compareDiff));
                     if(GUI.changed)ClearMiniatures();
                     var state=JsonUtility.FromJson<WorkspaceState>(e.state);
                     if(miniatures.Count<2 || !miniatures[0] || !miniatures[1])
@@ -147,8 +147,8 @@ namespace Tilekin.Editor
                 else if(e.group!=null && Btn("Insert group"))foreach(var p in e.group)D.parts.Add(JsonUtility.FromJson<Part>(JsonUtility.ToJson(p)));
             }
             Title("Generate suggestions");
-            rollFields=EditorGUILayout.MaskField("Change",rollFields,new[]{"Seeds","Hue","Texture","Shape","Brightness"});
-            patchSeed=EditorGUILayout.IntField("Roll seed",patchSeed);
+            rollFields = Explain("Change", rollFields, EditorGUILayout.MaskField("Change",rollFields,new[]{"Seeds","Hue","Texture","Shape","Brightness"}));
+            patchSeed = Explain("Roll seed", patchSeed, EditorGUILayout.IntField("Roll seed",patchSeed));
             if(Btn("Compare three variations"))
             {
                 options.Clear();ClearMiniatures();

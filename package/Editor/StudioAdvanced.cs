@@ -98,6 +98,8 @@ namespace Tilekin.Editor
         void AdvancedWorkspace()
         {
             hoverMessage="";
+            watching=false;
+            if(workshop&&Event.current.type==EventType.MouseMove)Repaint();
             float w=TabWidth-16, height=TabHeight;
             bool narrow=TabWidth<SplitWidth;
             float top=narrow?115:55, h=height-top-8;
@@ -361,12 +363,14 @@ namespace Tilekin.Editor
                 if(KeyButton(new Rect(x+i*segment,top,segment-3,28),Sections[index],!workshop && tab==index,"",null,w<390?10:w<500?11:12)) GoTab(index);
             }
             top+=36;
-            if(KeyButton(new Rect(x,top,w,25),workshop?"Workshop    /    "+Pages[workPage]+"      •      Close":"Workshop    +    Shapes, variations, transitions and more",workshop,"Open the extended tools",workshop?Card:Jade,11))
+            if(KeyButton(new Rect(x,top,workshop?w-86:w,25),workshop?"Workshop    /    "+Pages[workPage]+"      •      Close":"Workshop    +    Shapes, variations, transitions and more",workshop,"Open the extended tools",workshop?Card:Jade,11))
             {
                 if(workshop) BackTo(tab); else Jump(workPage);
                 rightScroll=Vector2.zero;
             }
+            var cardArea=ExampleArea(x,top,w,box.yMax);
             top+=32;
+            if(cardArea.height>0)top+=cardArea.height+6;
             if(!workshop && CurrentLayout==2)
             {
                 float inset=w<405?0:79;
@@ -386,6 +390,7 @@ namespace Tilekin.Editor
             GUILayout.BeginArea(area);
             rightScroll=EditorGUILayout.BeginScrollView(rightScroll,Height(area.height));
             EditorGUILayout.BeginVertical(GUILayout.MaxWidth(w-19));
+            watching=workshop;
             if(workshop) WorkshopPanel(); else switch(tab)
             {
                 case 0: Layers(); break;
@@ -398,6 +403,8 @@ namespace Tilekin.Editor
             }
             EditorGUILayout.EndVertical();
             EditorGUILayout.EndScrollView(); GUILayout.EndArea();
+            watching=false;
+            if(workshop && cardArea.height>0) DrawExample(cardArea);
         }
 
         void WorkspaceOptions()

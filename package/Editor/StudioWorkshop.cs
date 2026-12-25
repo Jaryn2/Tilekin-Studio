@@ -19,7 +19,7 @@ namespace Tilekin.Editor
         static readonly string[] Slots={"Top","Right","Bottom","Left","Outer NE","Outer SE","Outer SW","Outer NW","Inner NE","Inner SE","Inner SW","Inner NW"};
         void Jump(int index)
         {
-            junctionKey=null;ClearMiniatures();workshop=true;workPage=index;tab=0;rightScroll=Vector2.zero;Invalidate();
+            ResetExample(index);junctionKey=null;ClearMiniatures();workshop=true;workPage=index;tab=0;rightScroll=Vector2.zero;Invalidate();
         }
         void BackTo(int index){workshop=false;GoTab(index);}
         void WorkshopPanel()
@@ -32,6 +32,9 @@ namespace Tilekin.Editor
                 if(KeyButton(r,Pages[i],workPage==i,"",null,11))Jump(i);
             }
             GUILayout.Space(5);
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Space(24);
+            EditorGUILayout.BeginVertical();
             switch(workPage)
             {
                 case 0: MixPanel(); break;
@@ -47,24 +50,26 @@ namespace Tilekin.Editor
                 case 10: DeliveryPanel();break;
                 case 11: CollectionPanel();break;
             }
+            EditorGUILayout.EndVertical();
+            EditorGUILayout.EndHorizontal();
         }
         void MixPanel()
         {
             Title("Material blend");
             Note("Mix a second procedural material into Surface. Keep your imported artwork on the first layer.");
-            W.second=Choose("Second",W.second,Library.Materials);
-            W.mix=Slide("Mix %",W.mix,0,100);
+            W.second = Explain("Second", W.second, Choose("Second",W.second,Library.Materials));
+            W.mix = Explain("Mix %", W.mix, Slide("Mix %",W.mix,0,100));
             if(D.parts[0].classic)Note("Material mixing also applies to a transferred Classic surface.");
             Row(); if(Btn("Edit layers"))BackTo(0);
             if(Btn("Pattern editor"))BackTo(5);End();
             Title("Pixel finish");
-            W.block=Slide("Block size",W.block,1,Math.Min(16,D.size));
-            W.levels=Slide("RGB steps",W.levels,0,32);
-            W.detail=Slide("Detail %",W.detail,0,100);
-            W.outline=Slide("Outline",W.outline,0,6);
-            if(W.outline>0)W.ink=InkField("Outline ink",W.ink);
+            W.block = Explain("Block size", W.block, Slide("Block size",W.block,1,Math.Min(16,D.size)));
+            W.levels = Explain("RGB steps", W.levels, Slide("RGB steps",W.levels,0,32));
+            W.detail = Explain("Detail %", W.detail, Slide("Detail %",W.detail,0,100));
+            W.outline = Explain("Outline", W.outline, Slide("Outline",W.outline,0,6));
+            if(W.outline>0)W.ink = Explain("Outline ink", W.ink, InkField("Outline ink",W.ink));
             Note("0 or 1 RGB steps keeps the full palette. Outlines trace transparent edges.");
-            W.repair=Toggle("Repair seams",W.repair);
+            W.repair = Explain("Repair seams", W.repair, Toggle("Repair seams",W.repair));
             Note("Repairs copy the first row and column to the opposite edge on fills. Locks take priority.");
             if(Btn("Check all fill seams"))Run(()=>{
                 var l=new Loom(D);int count=0;
@@ -76,9 +81,9 @@ namespace Tilekin.Editor
         void GradePanel()
         {
             Title("Replace one ink");
-            W.replace=Toggle("Replace",W.replace);
-            W.from=InkField("Find",W.from);W.to=InkField("Replace with",W.to);
-            W.tolerance=Slide("Tolerance",W.tolerance,0,100);
+            W.replace = Explain("Replace", W.replace, Toggle("Replace",W.replace));
+            W.from = Explain("Find", W.from, InkField("Find",W.from));W.to = Explain("Replace with", W.to, InkField("Replace with",W.to));
+            W.tolerance = Explain("Tolerance", W.tolerance, Slide("Tolerance",W.tolerance,0,100));
             Row();if(Btn("Use pixel pen"))W.from=color;
             if(Btn("Swap inks"))(W.from,W.to)=(W.to,W.from);
             if(Btn("Palette"))BackTo(1);End();
@@ -87,13 +92,13 @@ namespace Tilekin.Editor
             for(int i=0;i<W.adjustments.Count;i++)
             {
                 var a=W.adjustments[i];
-                Row();a.visible=Toggle("Grade "+(i+1),a.visible);
+                Row();a.visible = Explain("Grade", a.visible, Toggle("Grade "+(i+1),a.visible), i);
                 if(i>0 && Btn("Earlier")){W.adjustments.RemoveAt(i);W.adjustments.Insert(i-1,a);}
                 bool remove=Btn("Remove");End();
                 if(remove){W.adjustments.RemoveAt(i);break;}
                 if(!a.visible)continue;
-                a.hue=Slide("Hue",a.hue,-180,180);a.saturation=Slide("Saturation",a.saturation,-100,100);
-                a.light=Slide("Lightness",a.light,-80,80);a.contrast=Slide("Contrast",a.contrast,-100,100);a.warmth=Slide("Warmth",a.warmth,-80,80);
+                a.hue = Explain("Hue", a.hue, Slide("Hue",a.hue,-180,180), i);a.saturation = Explain("Saturation", a.saturation, Slide("Saturation",a.saturation,-100,100), i);
+                a.light = Explain("Lightness", a.light, Slide("Lightness",a.light,-80,80), i);a.contrast = Explain("Contrast", a.contrast, Slide("Contrast",a.contrast,-100,100), i);a.warmth = Explain("Warmth", a.warmth, Slide("Warmth",a.warmth,-80,80), i);
             }
         }
         bool HasCanvas=>canvas?.Valid==true;
@@ -108,7 +113,7 @@ namespace Tilekin.Editor
         void MaskPanel()
         {
             Title("Layer stencil");
-            active=Choose("Layer",active,LayerNames());
+            active = Explain("Layer", active, Choose("Layer",active,LayerNames()));
             if(P.classic || P.type==PartType.Corners)Note("Choose a Studio artwork or paint layer. Classic layers and the corner silhouette are combined before masks.");
             else
             {
@@ -140,8 +145,8 @@ namespace Tilekin.Editor
             Note("Stamp across grid cells on the Sample prefab or a Tilemap with World Effects. Transparent pixels show the tiles underneath.");
             Row();using(new EditorGUI.DisabledScope(!HasCanvas)){if(Btn("Use canvas"))v.stamp=canvas.Copy();}
             if(Btn("Clear stamp"))v.stamp=new Bitmap();End();
-            v.span=Slide("Width in tiles",v.span,1,6);
-            v.spacing=Slide("Gap",v.spacing,0,16);v.chance=Slide("Chance %",v.chance,0,100);
+            v.span = Explain("Width in tiles", v.span, Slide("Width in tiles",v.span,1,6));
+            v.spacing = Explain("Gap", v.spacing, Slide("Gap",v.spacing,0,16));v.chance = Explain("Chance %", v.chance, Slide("Chance %",v.chance,0,100));
         }
         static void Invert(Bitmap b){for(int i=0;i<b.pixels.Length;i++)b.pixels[i]=b.pixels[i]<0?0xffffff:-1;}
         static void Grow(Bitmap b,bool grow)
@@ -159,7 +164,7 @@ namespace Tilekin.Editor
             Title("Build from a drawing");
             Note("Draw a full tile, then choose Use as center and keep links. Draw an edge on a blank canvas and choose Linked artwork → Link canvas.");
             Row();if(Btn("Draw center"))DrawOn(PixelTools.Blank(D.size)); if(Btn("Edit canvas"))BackTo(3);End();
-            link=Choose("Feature",link,Slots);
+            link = Explain("Feature", link, Choose("Feature",link,Slots));
             var b=W.links.Find(t=>t.cell==link);
             Row();if(Btn("Draw "+Slots[link]))DrawOn(b?.Copy()??PixelTools.Blank(D.size));
             using(new EditorGUI.DisabledScope(!HasCanvas))
@@ -184,7 +189,7 @@ namespace Tilekin.Editor
                 if(Btn("Unlink"))W.links.Remove(b);End();
             }
             Title("Protect pixels");
-            cell=Slide("Shape",cell,0,63);
+            cell = Explain("Shape", cell, Slide("Shape",cell,0,63));
             Note(PieceName(cell)+" • Canvas ink stays fixed even after a shuffle. Empty pixels stay editable.");
             Row();using(new EditorGUI.DisabledScope(!HasCanvas))
             {
@@ -199,11 +204,11 @@ namespace Tilekin.Editor
         {
             var v=W.variants;
             Title("Interior distribution");
-            v.weighted=Toggle("Use weights",v.weighted);
-            v.separate=Toggle("Avoid repeats",v.separate);
-            v.patch=Slide("Patch size",v.patch,1,12);
-            v.offset=EditorGUILayout.IntField("Pattern seed",v.offset);
-            v.diagonal=Toggle("Diagonal bands",v.diagonal);
+            v.weighted = Explain("Use weights", v.weighted, Toggle("Use weights",v.weighted));
+            v.separate = Explain("Avoid repeats", v.separate, Toggle("Avoid repeats",v.separate));
+            v.patch = Explain("Patch size", v.patch, Slide("Patch size",v.patch,1,12));
+            v.offset = Explain("Pattern seed", v.offset, EditorGUILayout.IntField("Pattern seed",v.offset));
+            v.diagonal = Explain("Diagonal bands", v.diagonal, Toggle("Diagonal bands",v.diagonal));
             if(Btn("Paint a full test patch")) draft.map.Reset(3);
             Note("Weights affect the connected brush. Choose five or more nonzero weights to guarantee different cardinal neighbors. An all-zero set uses Fill 1.");
             Row();if(Btn("Equal"))v.weights=Enumerable.Repeat(10,10).ToArray();
@@ -212,13 +217,13 @@ namespace Tilekin.Editor
             Row();if(Btn("Shuffle slots"))v.weights=v.weights.OrderBy(_=>Guid.NewGuid()).ToArray();
             if(Btn("Normalize")){int sum=v.weights.Sum();if(sum>0)for(int i=0;i<10;i++)v.weights[i]=Mathf.RoundToInt(100f*v.weights[i]/sum);}
             End();
-            filterVariants=Toggle("Hide unused",filterVariants);
+            filterVariants = Explain("Hide unused", filterVariants, Toggle("Hide unused",filterVariants));
             if(GUI.changed && v.weights.Any(t=>t<0))v.weights=Array.ConvertAll(v.weights,t=>Math.Max(0,t));
             int total=v.weights.Sum();
             for(int i=0;i<10;i++)
             {
                 if(filterVariants&&v.weights[i]==0)continue;
-                Row();v.weights[i]=Slide("Fill "+(i+1)+"   "+(total==0?0:100*v.weights[i]/total)+"%",v.weights[i],0,100);
+                Row();v.weights[i] = Explain("Fill", v.weights[i], Slide("Fill "+(i+1)+"   "+(total==0?0:100*v.weights[i]/total)+"%",v.weights[i],0,100), i);
                 if(Btn("Edit",Width(48))){cell=46+i;LoadTile();BackTo(3);}End();
             }
             if(!v.weighted)Note("Enable Use weights to apply these odds and neighbor rules to the connected brush.");
@@ -234,7 +239,7 @@ namespace Tilekin.Editor
                 EditorUtility.DisplayDialog("Connected fill sample","Fill counts   "+string.Join(" / ",hits)+"\nAdjacent repeats   "+(100f*same/8192).ToString("0.0")+"%","OK");
             }
             Title("Color variation");
-            v.hue=Slide("Hue ±",v.hue,0,45);v.saturation=Slide("Saturation ±",v.saturation,0,35);v.brightness=Slide("Light ±",v.brightness,0,35);
+            v.hue = Explain("Hue ±", v.hue, Slide("Hue ±",v.hue,0,45));v.saturation = Explain("Saturation ±", v.saturation, Slide("Saturation ±",v.saturation,0,35));v.brightness = Explain("Light ±", v.brightness, Slide("Light ±",v.brightness,0,35));
         }
     }
 }

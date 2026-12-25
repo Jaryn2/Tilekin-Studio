@@ -29,6 +29,8 @@ Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that 
 
 ### Explore Workshop
 
+Hover over a setting to compare the two tiles above the controls. Click its little picture to **pin** the comparison while you adjust other settings. Click **Unpin** to follow the pointer again. **Hide tips** makes more room in a small tab.
+
 In **Advanced**, choose **Workshop** directly below the tabs. On narrow windows, open **Customize** first. In Classic, choose **Continue in Advanced** to keep the current set. For a quick trial, open **Transitions → Coastal starter → Build transition palette**, then paint grass, soil and water on one rectangular Tilemap.
 
 Use **Pixels** inside Workshop for linked edges and corners. **Variations** sets fill odds and spacing. **Library** compares earlier versions. **Export → Check match** checks whether you can refresh existing artwork without replacing tile references.

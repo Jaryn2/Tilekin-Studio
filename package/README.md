@@ -1,4 +1,4 @@
-# Tilekin Studio 5.0.0 for Unity 6000.3
+# Tilekin Studio 5.1.0 for Unity 6000.3
 
 Open **Tools → Tilekin → Studio** after the package finishes compiling. Select **User guide** on Home or choose **Tools → Tilekin → User Guide**. The [illustrated handbook](Documentation~/StartHere.html) works offline.
 
@@ -28,6 +28,8 @@ In Package Manager, select Tilekin, open **Samples** and import **First terrain*
 Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
 
 ### Explore Workshop
+
+Hover over a setting to compare the two tiles above the controls. Click its little picture to **pin** the comparison while you adjust other settings. Click **Unpin** to follow the pointer again. **Hide tips** makes more room in a small tab.
 
 In **Advanced**, choose **Workshop** directly below the tabs. On narrow windows, open **Customize** first. In Classic, choose **Continue in Advanced** to keep the current set. For a quick trial, open **Transitions → Coastal starter → Build transition palette**, then paint grass, soil and water on one rectangular Tilemap.
 
@@ -87,9 +89,9 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 ## Install from a download
 
-For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-5.0.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-5.1.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
 
-If you prefer editable source under Assets/Tilekin, enable the built-in **Audio** module and install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-5.0.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
+If you prefer editable source under Assets/Tilekin, enable the built-in **Audio** module and install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-5.1.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
 ## Update an existing project
 

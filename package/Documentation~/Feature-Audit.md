@@ -1,6 +1,8 @@
-# Tilekin 5.0 compatibility checks for Unity 6000.3
+# Tilekin 5.1 compatibility checks for Unity 6000.3
 
 [Workshop guide and feature inventory](Workshop.md)
+
+The Workshop preview check rendered 996 combinations across top-down, platformer and isometric designs in Unity 6000.7. Each run compared the design before and after to check for unintended edits. The editor test also exercised pinning, unpinning, slider changes, hiding and showing the help panel, scrolling and compact tabs.
 
 2,450 Workshop assertions cover directional links, ink locks, layer masks, material blending, placement, seam repair, three-material joins, slopes, timing and motion masks. In Unity 6000.7 we exercised the twelve Workshop pages, the narrow inspector, saved brush and sprite IDs during an update, invalid update rejection, sheet extraction, a three-material junction, animated foam, one-way collision, contact animation, effects and breakable tiles. These checks do not exhaust every control combination.
 

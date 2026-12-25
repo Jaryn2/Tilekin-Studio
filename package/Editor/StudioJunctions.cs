@@ -47,9 +47,9 @@ namespace Tilekin.Editor
             int count=W.surfaces.Count;
             if(count==0)return;
             var names=W.surfaces.Select((b,i)=>(i+1)+"  "+b.name).ToArray();
-            terrainA=Choose("Material",Mathf.Clamp(terrainA,0,count-1),names);
+            terrainA = Explain("Material", terrainA, Choose("Material",Mathf.Clamp(terrainA,0,count-1),names));
             var selected=W.surfaces[terrainA];
-            selected.name=EditorGUILayout.TextField("Label",selected.name);
+            selected.name = Explain("Label", selected.name, EditorGUILayout.TextField("Label",selected.name));
             Row();if(Btn("Edit in Pixels"))DrawOn(selected.Copy());
             using(new EditorGUI.DisabledScope(!HasCanvas)){if(Btn("Use canvas"))W.surfaces[terrainA]=Scratch();}
             if(Btn("Remove"))
@@ -61,21 +61,21 @@ namespace Tilekin.Editor
             }
             End();
             if(count<2){Note("Add a second tile to start a transition.");return;}
-            terrainB=Choose("Neighbor",Mathf.Clamp(terrainB,0,count-1),names);
-            terrainC=Choose("Third tile",Mathf.Clamp(terrainC,0,count-1),names);
+            terrainB = Explain("Neighbor", terrainB, Choose("Neighbor",Mathf.Clamp(terrainB,0,count-1),names));
+            terrainC = Explain("Third tile", terrainC, Choose("Third tile",Mathf.Clamp(terrainC,0,count-1),names));
             var pair=W.joins.Find(r=>r.a==Math.Min(terrainA,terrainB)&&r.b==Math.Max(terrainA,terrainB));
             if(pair!=null)
             {
-                pair.edge=(BorderJoin)EditorGUILayout.EnumPopup("Transition",pair.edge);
-                pair.amount=Slide("Strength %",pair.amount,0,100);pair.width=Slide("Depth",pair.width,1,D.size/2);
+                pair.edge = Explain("Transition", pair.edge, (BorderJoin)EditorGUILayout.EnumPopup("Transition",pair.edge));
+                pair.amount = Explain("Strength %", pair.amount, Slide("Strength %",pair.amount,0,100));pair.width = Explain("Depth", pair.width, Slide("Depth",pair.width,1,D.size/2));
                 Row();if(Btn("Copy to all pairs"))foreach(var r in W.joins){r.edge=pair.edge;r.amount=pair.amount;r.width=pair.width;}
                 if(Btn("Swap view"))(terrainA,terrainB)=(terrainB,terrainA);End();
             }
             else Note("Select two different materials to edit a pair.");
-            W.diagonals=Toggle("Use diagonals",W.diagonals);
-            W.foamSpeed=Slide("Foam FPS",W.foamSpeed,1,16);
-            joinFrame=Slide("Foam frame",joinFrame,0,3);
-            joinTurn=Slide("Quarter turns",joinTurn,0,3);
+            W.diagonals = Explain("Use diagonals", W.diagonals, Toggle("Use diagonals",W.diagonals));
+            W.foamSpeed = Explain("Foam FPS", W.foamSpeed, Slide("Foam FPS",W.foamSpeed,1,16));
+            joinFrame = Explain("Foam frame", joinFrame, Slide("Foam frame",joinFrame,0,3));
+            joinTurn = Explain("Quarter turns", joinTurn, Slide("Quarter turns",joinTurn,0,3));
             string key=terrainA+"/"+terrainB+"/"+terrainC+"/"+joinTurn+"/"+joinFrame+"/"+D.size;
             if(!junctionPreview||junctionKey!=key||GUI.changed)
             {

@@ -54,6 +54,7 @@ namespace Tilekin.Editor
             if (!advanced) return GUILayout.Button(text, options);
             if (toolSize==null) toolSize=new GUIStyle(GUI.skin.button) { fontSize=11, stretchWidth=true, fixedHeight=0 };
             var r=GUILayoutUtility.GetRect(new GUIContent(text),toolSize,options);
+            ExampleAction(text,r);
             if(!KeyButton(r,text,false,"",null,11)) return false;
             GUI.changed=true; return true;
         }
@@ -124,7 +125,7 @@ namespace Tilekin.Editor
             Undo.undoRedoPerformed -= RefreshUndo;
             SaveWorkspace(); classic.Release(); FreeCards();
             FreeGuide(); Release(); foreach (var t in tiles.Values) if (t) DestroyImmediate(t); tiles.Clear();
-            ClearMiniatures();
+            ClearMiniatures(); ReleaseExamples();
             if(onionTex)DestroyImmediate(onionTex);
             if(junctionPreview)DestroyImmediate(junctionPreview);
             if (pixelTex) DestroyImmediate(pixelTex); paintDirty = true;
@@ -137,7 +138,7 @@ namespace Tilekin.Editor
             if (sheets != null) foreach (var t in sheets) if (t) DestroyImmediate(t);
             maps = sheets = null; loom = null; rawFrames = null; mapTicks = null;
         }
-        void Invalidate() { onionKey=null; dirty = true; Repaint(); }
+        void Invalidate() { exampleDirty=true; onionKey=null; dirty = true; Repaint(); }
         void ResetPanels()
         {
             workshop=false;options.Clear();ClearMiniatures();junctionKey=null;
@@ -154,6 +155,7 @@ namespace Tilekin.Editor
         }
         void Update()
         {
+            TickExample();
             if(showLive && !home && !classicMode && EditorApplication.timeSinceStartup>=sceneAt){sceneAt=EditorApplication.timeSinceStartup+.08;SceneView.RepaintAll();}
             if (saveAt > 0 && EditorApplication.timeSinceStartup >= saveAt) SaveWorkspace();
             if (classicMode) { classic.Tick(); return; }

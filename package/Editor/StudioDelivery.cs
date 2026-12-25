@@ -35,23 +35,23 @@ namespace Tilekin.Editor
         void DeliveryPanel()
         {
             Title("Build a Unity set");
-            W.split=Toggle("Separate maps",W.split);
-            W.lighting=Toggle("Lighting PNGs",W.lighting);
+            W.split = Explain("Separate maps", W.split, Toggle("Separate maps",W.split));
+            W.lighting = Explain("Lighting PNGs", W.lighting, Toggle("Lighting PNGs",W.lighting));
             if(W.lighting)
             {
-                W.threshold=Slide("Emission min",W.threshold,0,255);
+                W.threshold = Explain("Emission min", W.threshold, Slide("Emission min",W.threshold,0,255));
                 Note("Normal, emission, height, occlusion and alpha sheets use the same layout. Assign these to a compatible material.");
             }
-            W.manifest=Toggle("Settings JSON",W.manifest);
+            W.manifest = Explain("Settings JSON", W.manifest, Toggle("Settings JSON",W.manifest));
             Row();if(Btn("Build Unity set",Height(28)))Run(Build);
             if(Btn("Tile Palette",Height(28)))PaletteMenu(false);End();
             Title("Scene view");
-            showLive=Toggle("Live preview",showLive);
-            if(showLive)liveWidth=EditorGUILayout.Slider("Width",liveWidth,150,560);
+            showLive = Explain("Live preview", showLive, Toggle("Live preview",showLive));
+            if(showLive)liveWidth = Explain("Width", liveWidth, EditorGUILayout.Slider("Width",liveWidth,150,560));
             Note("Shows the Studio map over Scene view. No preview objects are saved.");
             Title("Refresh painted artwork");
             var oldBrush=updateTarget;
-            updateTarget=(TerrainBrush)EditorGUILayout.ObjectField("Existing brush",updateTarget,typeof(TerrainBrush),false);
+            updateTarget = Explain("Existing brush", updateTarget, (TerrainBrush)EditorGUILayout.ObjectField("Existing brush",updateTarget,typeof(TerrainBrush),false));
             if(oldBrush!=updateTarget)report=null;
             Note("Choose a Studio Brush. Keep the original size, animation structure, Base, PPU and projection. For physics, lighting maps or prefab changes, build a new set.");
             using(new EditorGUI.DisabledScope(!updateTarget))
@@ -64,7 +64,7 @@ namespace Tilekin.Editor
                     if(!EditorUtility.DisplayDialog("Update "+updateTarget.name+"?",report+"\nReplace the generated PNG, design and tile settings? All references will use the new artwork. A backup is saved under UserSettings/Tilekin/Backups.","Update","Cancel"))return;
                     report="Backup saved in "+UpdateSet(draft,updateTarget,true);
                 });
-                sceneMap=(Tilemap)EditorGUILayout.ObjectField("Painted map",sceneMap,typeof(Tilemap),true);
+                sceneMap = Explain("Painted map", sceneMap, (Tilemap)EditorGUILayout.ObjectField("Painted map",sceneMap,typeof(Tilemap),true));
                 using(new EditorGUI.DisabledScope(!sceneMap || !updateTarget || !updateTarget.profile))
                     if(Btn("Connect World Effects to map"))Run(()=>{
                         var existing=sceneMap.GetComponent<WorldEffects>();

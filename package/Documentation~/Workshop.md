@@ -4,6 +4,16 @@ Open **Tools → Tilekin → Studio → Advanced** and choose **Workshop** benea
 
 The Workshop edits your current design. Save an editable asset before you experiment. **Library → Save snapshot** keeps a local checkpoint, including your map and scratch image. **Save PNG** writes art only. **Build Unity set** creates assets under a folder of your choice. The standard terrain brush, the separate transition palette and the optional World Effects component have different jobs.
 
+## Preview a setting
+
+Hover over a setting to compare the two tiles above the controls. Click its little picture to **pin** the comparison while you adjust other settings. Click **Unpin** to follow the pointer again. **Hide tips** makes more room in a small tab.
+
+Try **Materials → Block size**. At 1 px the card shows a labeled example. Move the slider to 3 px and the card compares a 1 px reference with the 3 px result on your current fill. Click the thumbnail to keep that comparison while you adjust the material blend. Changing pages resets the pin.
+
+The small pictures beside the controls are examples. In **Shape**, gold and pink highlight changed and removed pixels. The larger card uses your draft when possible. **Example** shows a teaching sample when your artwork would look unchanged or a feature is off. **Reference** shows a comparison value for the current setting. It does not restore a previous version.
+
+In **Variations**, color squares represent fill slots. In **Animation**, compare the moving dots to see differences in speed, direction and starting frame. The Pause button also freezes moving examples. **Environment** isolates a weather effect so you can see it even before you enable World Effects. Physics, audio, prefab and library diagrams illustrate behavior. Use Play Mode to check the result in your game.
+
 ## Make your first set
 
 1. Start with **Setup → New blank terrain**. Choose a 16 px square. Open **Workshop → Pixels → Draw center**. Draw a full tile or use **Load PNG**. Choose **Use as center and keep links**. For an existing Classic design, keep the original center and start with step 2.
