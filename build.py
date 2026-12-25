@@ -29,6 +29,8 @@ def build(target):
     out.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((root / 'package.json').read_text(encoding='utf-8'))
     assert manifest['unity'] == target
+    manager = (root / 'Editor/VersionManager.cs').read_text(encoding='utf-8')
+    assert f'const string AssetVersion = "{manifest["version"]}";' in manager, 'Sync Version Manager for Assets installs'
     stem = manifest['version'] + '-' + target
     tarball = out / (manifest['name'] + '-' + stem + '.tgz')
     unity = out / ('Tilekin-' + stem + '.unitypackage')

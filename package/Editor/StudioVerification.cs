@@ -21,6 +21,9 @@ namespace Tilekin.Editor
             var studio = ScriptableObject.CreateInstance<StudioDesign>();
             try
             {
+                Require(VersionManager.TestedExtras("6000.3.31f1") == "6.0.3" &&
+                    VersionManager.TestedExtras("6000.7.1f1") == "10.0.2" &&
+                    VersionManager.TestedExtras("6000.30.0f1") == null, "Editor version detection.");
                 var source = new Bitmap(16, new Loom(Library.Preset(0)).Tile(46, 0));
                 var connected = SingleTile.Create(source, 16, 0, BorderStyle.Tufted);
                 var generated = new Loom(connected);

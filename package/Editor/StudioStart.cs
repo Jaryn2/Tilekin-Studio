@@ -29,9 +29,9 @@ namespace Tilekin.Editor
                 fontStyle = bold ? FontStyle.Bold : FontStyle.Normal, clipping = TextClipping.Clip, padding = new RectOffset() };
             s.normal.textColor = color; s.hover.textColor = color; return s;
         }
-        static void Label(Rect rect, string text, int size, Color color, bool bold = false, TextAnchor align = TextAnchor.MiddleLeft)
+        internal static void Label(Rect rect, string text, int size, Color color, bool bold = false, TextAnchor align = TextAnchor.MiddleLeft)
             => GUI.Label(rect, text, Font(size,color,bold,align));
-        static bool ActionButton(Rect r, string title, bool accent = false, string hint = "")
+        internal static bool ActionButton(Rect r, string title, bool accent = false, string hint = "")
         {
             bool hover = r.Contains(Event.current.mousePosition) && GUI.enabled;
             bool hit = GUI.Button(r,new GUIContent("",hint),GUIStyle.none);
@@ -77,6 +77,7 @@ namespace Tilekin.Editor
             float left=Mathf.Min(416, width*.46f), right=width-left-20, rx=x+left+20;
             Label(new Rect(x,y,width,19),"T I L E K I N    /    S T U D I O",11,Mint,true);
             Label(new Rect(x,y+21,width,38),"Create a tileset",27,Snow,true);
+            if (ActionButton(new Rect(x+width-(hasDraft?324:151),y+11,151,34),"Version Manager")) VersionManager.Open();
             if (hasDraft && ActionButton(new Rect(x+width-161,y+11,161,34),"Resume draft",true)) EnterGuide();
             y+=74;
             EditorGUI.DrawRect(new Rect(x,y,left,404),Slate); EditorGUI.DrawRect(new Rect(rx,y,right,404),Slate);

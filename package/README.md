@@ -1,16 +1,30 @@
-# Tilekin Studio 4.4.0 for Unity 6000.3
+# Tilekin Studio 4.5.0 for Unity 6000.3
 
 Open **Tools → Tilekin → Studio** after the package finishes compiling.
 
-## Install one format
+## Install from Git
 
-For a new installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.4.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+Use one URL for **Unity 6.3 and 6.7**. Open **Window → Package Management → Package Manager → + → Install package from git URL** and paste this URL.
 
-If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.4.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
+```text
+https://github.com/Jaryn2/Tilekin-Studio.git?path=/package
+```
+
+If you're on an older Git build, submit the same URL again to fetch the update. If you installed a custom package in Assets, back up any local changes and remove the old Tilekin source before switching. Keep your exported designs and artwork.
+
+Open **Tools → Tilekin → Version Manager** or click **Version Manager** on the Studio start screen. Check the active Unity version, Tilekin build and resolved Tilemap Extras version. Unity handles dependency resolution. The manager compares the result with the tested versions for your Editor. On an older registry dependency, **Use Extras** offers a project-wide update with confirmation.
+
+For future updates, save your draft and choose **Update from Git**. This fetches the latest main branch for the URL above. Pinned revisions, forks, local installs and tarballs keep their existing update method. **Refresh status** only reads the current installation.
+
+## Install from a download
+
+For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.5.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+
+If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.5.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
 ## Update an existing project
 
-Use the same installation format as the old version. For a tarball, select the matching new tarball in Package Manager. For an existing Assets/Tilekin folder, back up local code changes, update Tilemap Extras and reimport the custom package. When upgrading the Editor from 6000.3 to 6000.7, select the 6000.7 distribution. Keep existing Design assets, exported PNGs, Tilemaps and prefabs. Existing script identifiers are preserved. New style fields are additive. Original Tilekin designs open with Tools → Tilekin → Classic Maker.
+Use the same installation format as the old version. For a tarball, select the matching new tarball in Package Manager. For an existing Assets/Tilekin folder, back up local code changes, update Tilemap Extras and reimport the custom package. For Git installs, use the same URL across Unity 6.3 and 6.7. When upgrading the Editor from 6000.3 to 6000.7 with a downloaded archive, select the 6000.7 distribution. Keep existing Design assets, exported PNGs, Tilemaps and prefabs. Existing script identifiers are preserved. New style fields are additive. Original Tilekin designs open with Tools → Tilekin → Classic Maker.
 
 ## Check the installation
 

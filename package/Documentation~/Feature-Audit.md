@@ -1,8 +1,8 @@
-# Tilekin 4.4 compatibility checks for Unity 6000.3
+# Tilekin 4.5 compatibility checks for Unity 6000.3
 
 The Editor and player assemblies compiled against the Unity 6000.3.31f1 API and Tilemap Extras 6.0.3. Both asset-open callbacks matched the Editor. The .NET generator suite includes 252 checks for style rendering, bypass, transfer, grid size, repeat, palette tracing, direction, custom borders, background output, blending and invalid inputs.
 
-Live Unity 6.7 testing covered Package Manager installation, 256 sprites, 47 rules, polygons, PPU, brush updates, prefabs, a styled design and seasonal swaps in Play Mode. Unity 6.3 was compile-tested only. Unity 6.7 automated window checks exercised all seven Advanced tabs, Platform and Wall selection, a Bricks material change, wall recoloring, compact navigation and returning to Guided. The standalone browser playground covers the original presets only.
+Live Unity 6.7 testing covered a clean Git install, automatic resolution of Tilemap Extras 10.0.2, Version Manager profile detection, 256 sprites, 47 rules, polygons, PPU, brush updates, prefabs, a styled design and seasonal swaps in Play Mode. Unity 6.3 was compile-tested only. Unity 6.7 automated window checks exercised all seven Advanced tabs, Platform and Wall selection, a Bricks material change, wall recoloring, compact navigation and returning to Guided. The standalone browser playground covers the original presets only.
 
 [Unity 6000.3 Tilemap Extras](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.2d.tilemap.extras.html) · [Tarball installation](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-tarball.html)
 
