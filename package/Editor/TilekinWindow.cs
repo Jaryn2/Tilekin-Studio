@@ -51,7 +51,8 @@ namespace Tilekin.Editor
     {
         [NonSerialized] StudioWindow host;
         internal TilesetDesign Draft => draft;
-        const int Height = 724;
+        bool controls, showSets;
+        Vector2 previewScroll;
         static readonly Color Bg = Hex(0x14181e), Panel = Hex(0x22282f), Card = Hex(0x323a42),
             Muted = Hex(0xa6b3b8), White = Hex(0xf7f2e4), Gold = Hex(0xffcf80), Mint = Hex(0x74e3c1),
             Teal = Hex(0x117267), Brown = Hex(0x805736), Line = Hex(0x414952);
@@ -201,46 +202,83 @@ namespace Tilekin.Editor
             }
             var evt = Event.current;
             if (evt.type == EventType.MouseMove) host.Repaint();
-            Rect position = host.position;
+            Rect position = Box(0,0,host.TabWidth,host.TabHeight);
             if (evt.type == EventType.MouseDown || evt.type == EventType.MouseDrag || evt.type == EventType.MouseUp ||
                 evt.type == EventType.KeyDown || evt.type == EventType.ExecuteCommand)
                 Undo.RecordObject(draft, "Edit tileset");
             Refresh();
             lastFrame = Frame;
-            float w = Mathf.Max(942, Mathf.Min(position.width - (position.height < Height ? 17 : 0), 1210));
-            Fill(Box(0, 0, position.width, position.height), Bg);
-            scroll = GUI.BeginScrollView(Box(0, 0, position.width, position.height), scroll, Box(0, 0, w, Height));
-            GUI.BeginGroup(Box(Mathf.Max(0, (position.width - w - 17) / 2), 0, w, Height));
-            float left = 414;
+            float w = Mathf.Max(380,position.width);
+            bool narrow = w < StudioWindow.SplitWidth;
+            float top = narrow ? 119 : w < 928 ? 88 : 64;
+            float available = Mathf.Max(1,position.height-top-9);
+            Fill(Box(0,0,position.width,position.height),Bg);
             EditorGUI.BeginChangeCheck();
             Header(w);
-            Fill(Box(10, 64, left, 646), Panel);
-            Fill(Box(left + 20, 64, w - left - 30, 646), Panel);
-            Preview();
-            Appearance(left + 36, w - left - 62);
+            if (narrow) controls = host.PaneSwitch(8,84,w-16,controls);
+            float left = narrow ? w-16 : Mathf.Min(w-440,Mathf.Floor(w*.455f));
+            if (!narrow || !controls)
+            {
+                var panel = Box(8,top,left,available);
+                bool shortTab=available<410;
+                float height = Mathf.Max(shortTab && showSets ? 440 : 258,available);
+                float width = left-(height>available ? 17 : 0);
+                Fill(panel,Panel);
+                previewScroll=GUI.BeginScrollView(panel,previewScroll,Box(0,0,width,height));
+                Preview(width,height,shortTab);
+                GUI.EndScrollView();
+            }
+            if (!narrow || controls)
+            {
+                float start = narrow ? 8 : left+18;
+                var panel = Box(start,top,w-start-8,available);
+                float width = panel.width-(available<646 ? 17 : 0);
+                float content = width<432 ? 704 : 646;
+                if(available>=646 && available<content) width-=17;
+                Fill(panel,Panel);
+                scroll=GUI.BeginScrollView(panel,scroll,Box(0,0,width,content));
+                // Appearance uses the original coordinate system, starting at y=64.
+                GUI.BeginGroup(Box(0,-64,width,content+64));
+                Appearance(10,width-20);
+                GUI.EndGroup();
+                GUI.EndScrollView();
+            }
             if (EditorGUI.EndChangeCheck()) Changed();
             if (!string.IsNullOrEmpty(GUI.tooltip))
             {
                 var m = evt.mousePosition;
-                var tip = Box(Mathf.Clamp(m.x + 14, 10, w - 240), Mathf.Min(686, m.y + 16), 228, 25);
-                Fill(tip, Bg); Stroke(tip, Line); Text(Inset(tip, 4), GUI.tooltip, Gold, small);
+                var tip = Box(Mathf.Clamp(m.x+14,10,w-240),Mathf.Min(position.height-28,m.y+16),228,25);
+                Fill(tip,Bg); Stroke(tip,Line); Text(Inset(tip,4),GUI.tooltip,Gold,small);
             }
-            GUI.EndGroup(); GUI.EndScrollView();
         }
 
         void Header(float w)
         {
-            GUI.DrawTexture(Box(13, 9, 44, 44), presets[0]);
-            Text(Box(66, 6, 200, 28), "TILEKIN", White, large);
-            Text(Box(67, 31, 80, 18), "CLASSIC", Mint, small);
-            if (Button(Box(154, 14, 64, 32), "Home", Card)) host.GoHome();
-            if (Button(Box(224, 14, 164, 32), "Continue in Advanced", Teal, "Take this set and map into Advanced")) host.ContinueClassic();
-            Text(Box(398, 18, 49, 26), "Name", Muted);
-            draft.title = EditorGUI.TextField(Box(441, 20, w - 816, 22), draft.title);
-            Text(Box(w - 356, 18, 42, 26), "Open", Muted);
-            var item = (TilesetDesign)EditorGUI.ObjectField(Box(w - 315, 20, 170, 22), null, typeof(TilesetDesign), false);
+            bool wrap=w<928;
+            float y=wrap?45:14;
+            if (wrap)
+            {
+                GUI.DrawTexture(Box(8,7,30,30),presets[0]);
+                Text(Box(46,9,80,24),"CLASSIC",Mint,bold);
+                if (Button(Box(w-234,7,58,30),"Home",Card)) host.GoHome();
+                if (Button(Box(w-170,7,162,30),"Continue in Advanced",Teal)) host.ContinueClassic();
+            }
+            else
+            {
+                GUI.DrawTexture(Box(13,9,44,44),presets[0]);
+                Text(Box(66,6,200,28),"TILEKIN",White,large);
+                Text(Box(67,31,80,18),"CLASSIC",Mint,small);
+                if (Button(Box(154,y,64,32),"Home",Card)) host.GoHome();
+                if (Button(Box(224,y,164,32),"Continue in Advanced",Teal,"Take this set and map into Advanced")) host.ContinueClassic();
+            }
+            float start=wrap?8:398, save=wrap?94:122, field=Mathf.Min(170,w*.28f);
+            float open=w-save-field-17;
+            Text(Box(start,y+2,42,26),"Name",Muted);
+            draft.title=EditorGUI.TextField(Box(start+41,y+5,open-start-88,22),draft.title);
+            Text(Box(open-40,y+2,40,26),"Open",Muted);
+            var item=(TilesetDesign)EditorGUI.ObjectField(Box(open,y+5,field,22),null,typeof(TilesetDesign),false);
             if (item) LoadCopy(item);
-            if (Button(Box(w - 133, 14, 122, 32), "Save design", Card, "Save an editable copy in Assets"))
+            if (Button(Box(w-save-8,y,save,30),"Save design",Card,"Save an editable copy in Assets"))
             {
                 var path = EditorUtility.SaveFilePanelInProject("Save tileset", SafeName(draft.title) + " Design", "asset", "Save a copy");
                 if (!string.IsNullOrEmpty(path))
@@ -251,62 +289,88 @@ namespace Tilekin.Editor
             }
         }
 
-        void Preview()
+        void Preview(float width,float height,bool shortTab)
         {
-            Text(Box(25, 74, 200, 21), "STARTING SETS", Gold, bold);
-            if (Button(Box(299, 72, 110, 23), "New seed", Card, "Vary the marks and placement"))
+            bool compact=height<580;
+            float x=12, w=width-24, row=Mathf.Clamp((height-380)/6,30,64);
+            float y=8;
+            if(shortTab)
             {
-                R.seed = Connections.Hash(R.seed, DateTime.Now.Millisecond, 17) % 100000; Changed();
+                if(Button(Box(x,y,138,24),showSets?"Hide sets":"Starting sets",Card,"Toggle starting sets",showSets)) showSets=!showSets;
             }
-            for (int i = 0; i < 12; i++)
+            else Text(Box(x,7,170,21),"STARTING SETS",Gold,bold);
+            if (Button(Box(x+w-110,6,110,23),"New seed",Card,"Vary the marks and placement"))
+            { R.seed=Connections.Hash(R.seed,DateTime.Now.Millisecond,17)%100000; Changed(); }
+            y+=30;
+            if(!shortTab || height>=410)
             {
-                if (Thumb(Box(25 + 65 * (i % 6), 102 + 43 * (i / 6), 59, 40), presets[i], Recipe.Presets[i] + "  •  Load set", draft.title == Recipe.Presets[i]))
+                float col=(w+5)/6;
+                for (int i=0;i<12;i++)
                 {
-                    draft.recipe = Recipe.Preset(i); draft.title = Recipe.Presets[i]; active = 0; Changed();
+                    if (Thumb(Box(x+col*(i%6),35+row*(i/6),col-5,row-4),presets[i],Recipe.Presets[i]+"  •  Load set",draft.title==Recipe.Presets[i]))
+                    { draft.recipe=Recipe.Preset(i); draft.title=Recipe.Presets[i]; active=0; showSets=false; Changed(); }
                 }
+                y=40+row*2;
             }
-            if (Button(Box(25, 201, 87, 27), "Paint", Card, "Test the terrain brush", view == 0)) view = 0;
-            if (Button(Box(116, 201, 87, 27), "Sheet", Card, "Inspect one 8 x 8 frame", view == 1)) view = 1;
-            if (Button(Box(253, 201, 70, 27), "Grid", Card, "Toggle tile boundaries", grid)) grid = !grid;
-            if (Button(Box(327, 201, 82, 27), paused ? "Play" : "Pause", Card, "Preview playback only", paused)) paused = !paused;
-            Rect area = Box(25, 237, 384, 288);
-            Fill(area, Bg);
-            Rect picture = view == 0 ? area : Box(89, 253, 256, 256);
-            GUI.DrawTexture(picture, checker, ScaleMode.StretchToFill);
-            GUI.DrawTexture(picture, view == 0 ? maps[lastFrame] : atlas[lastFrame], ScaleMode.StretchToFill);
-            if (grid)
+            float btn=(w-18)/4;
+            if(Button(Box(x,y,btn,26),"Paint",Card,"Test the terrain brush",view==0)) view=0;
+            if(Button(Box(x+btn+5,y,btn,26),"Sheet",Card,"Inspect one 8 x 8 frame",view==1)) view=1;
+            if(Button(Box(x+w-btn*2-5,y,btn,26),"Grid",Card,"Toggle tile boundaries",grid)) grid=!grid;
+            if(Button(Box(x+w-btn,y,btn,26),paused?"Play":"Pause",Card,"Preview playback only",paused)) paused=!paused;
+
+            y+=33;
+            Rect area=Box(x,y,w,height-y-(shortTab?86:compact?121:174));
+            Fill(area,Bg);
+            int columns=view==0?Patch.Width:8, rows=view==0?Patch.Height:8;
+            float unit=Mathf.Floor(Mathf.Min(w/columns,area.height/rows));
+            var picture=Box(Mathf.Round(area.center.x-unit*columns/2),Mathf.Round(area.center.y-unit*rows/2),unit*columns,unit*rows);
+            GUI.DrawTexture(picture,checker,ScaleMode.StretchToFill);
+            GUI.DrawTexture(picture,view==0?maps[lastFrame]:atlas[lastFrame],ScaleMode.StretchToFill);
+            if(grid)
             {
-                for (int x = 1; x < picture.width / 32; x++) Fill(Box(picture.x + 32 * x, picture.y, 1, picture.height), new Color(0, 0, 0, .27f));
-                for (int y = 1; y < picture.height / 32; y++) Fill(Box(picture.x, picture.y + 32 * y, picture.width, 1), new Color(0, 0, 0, .27f));
+                var line=new Color(0,0,0,.27f);
+                for(int i=1;i<columns;i++) Fill(Box(picture.x+unit*i,picture.y,1,picture.height),line);
+                for(int i=1;i<rows;i++) Fill(Box(picture.x,picture.y+unit*i,picture.width,1),line);
             }
-            if (view == 0)
+            y=area.yMax+6;
+            if(view==0)
             {
-                Paint(picture);
-                Text(Box(25, 530, 385, 22), "Drag to paint    /    Right-drag or Shift-drag to erase", Muted, small);
-                for (int i = 0; i < 5; i++)
-                    if (Button(Box(25 + i * 78, 558, 72, 25), Patch.Names[i], Card, "Replace the preview layout"))
+                Paint(picture,unit);
+                if(!compact)
+                {
+                    Text(Box(x,y,w,20),"Drag to paint    /    Right-drag or Shift-drag to erase",Muted,small);
+                    y+=25;
+                }
+                float step=(w+4)/5;
+                for (int i=0;i<5;i++)
+                    if(Button(Box(x+i*step,y,step-4,25),Patch.Names[i],Card,"Replace the preview layout"))
                     { draft.patch.Reset(i); Changed(); }
             }
             else
             {
-                Text(Box(25, 534, 384, 20), "47 connections   +   9 extra fills   +   8 base slots", White);
-                Text(Box(25, 557, 384, 20), "Frame " + (lastFrame + 1) + " of " + atlas.Length + "     /     Animated frames stack vertically.", Muted);
+                Text(Box(x,y,w,20),"47 connections   +   9 extra fills   +   8 base slots",White,small);
+                if(!compact) Text(Box(x,y+23,w,20),"Frame "+(lastFrame+1)+" of "+atlas.Length+"    /    Frames stack vertically.",Muted,small);
             }
-            Fill(Box(25, 599, 384, 1), Line);
-            int width = R.Size * 8;
-            Text(Box(25, 605, 384, 23), R.Size + " px tiles     /     " + width + " × " + (width * R.Frames) + " PNG     /     " + R.Frames + " frame" + (R.Frames > 1 ? "s" : ""), White, bold);
-            if (Button(Box(25, 637, 144, 42), "Save PNG", Brown, "Write the full sheet to disk")) Export(false);
-            if (Button(Box(177, 637, 232, 42), "Build Unity set", Teal, "New palette, brushes, prefab and PNG")) Export(true);
-            Text(Box(25, 683, 385, 20), "Each build creates a new folder with an editable design.", Muted, small);
+            y=height-(shortTab?77:compact?78:105);
+            if(!shortTab)
+            {
+                Fill(Box(x,y,w,1),Line);
+                int pixels=R.Size*8;
+                Text(Box(x,y+4,w,22),R.Size+" px tiles    /    "+pixels+" × "+(pixels*R.Frames)+" PNG    /    "+R.Frames+" frame"+(R.Frames>1?"s":""),White,bold);
+            }
+            if(Button(Box(x,y+30,w*.38f-4,38),"Save PNG",Brown,"Write the full sheet to disk")) Export(false);
+            if(Button(Box(x+w*.38f+4,y+30,w*.62f-4,38),"Build Unity set",Teal,"New palette, brushes, prefab and PNG")) Export(true);
+            if(!compact) Text(Box(x,y+74,w,20),"Each build creates a new folder and editable design.",Muted,small);
         }
 
-        void Paint(Rect picture)
+        void Paint(Rect picture,float unit)
         {
             var e = Event.current;
             if (e.rawType == EventType.MouseUp) painting = false;
             if (!picture.Contains(e.mousePosition)) return;
-            int x = (int)(e.mousePosition.x - picture.x) / 32, y = (int)(e.mousePosition.y - picture.y) / 32;
-            Stroke(Box(picture.x + x * 32, picture.y + y * 32, 32, 32), White);
+            int x = Mathf.FloorToInt((e.mousePosition.x-picture.x)/unit);
+            int y = Mathf.FloorToInt((e.mousePosition.y-picture.y)/unit);
+            Stroke(Box(picture.x + x * unit, picture.y + y * unit, unit, unit), White);
             if (e.type == EventType.MouseDown && e.button < 2) { painting = true; previousCell = x + y * 12; }
             if (!painting || (e.type != EventType.MouseDown && e.type != EventType.MouseDrag)) return;
             int x0 = previousCell % 12, y0 = previousCell / 12;
@@ -385,7 +449,7 @@ namespace Tilekin.Editor
 
             if (active == 4)
             {
-                Text(Box(x, 409, w, 24), "Global adjustments combine with each layer's own settings.", Muted);
+                Text(Box(x, 409, w, 24), "Global adjustments apply to every layer.", Muted);
                 Sliders(x, w, ref R.hue, ref R.saturation, ref R.darkness);
             }
             else
@@ -404,21 +468,32 @@ namespace Tilekin.Editor
             }
             Fill(Box(x, 528, w, 1), Line);
             Text(Box(x, 535, w, 20), "TEXTURE & OUTPUT", Gold, bold);
-            float half = (w - 20) / 2, right = x + half + 20;
-            R.depth = Slider(x, 561, half, "Edge width", R.depth, 1, 5);
-            R.roughness = Slider(right, 561, half, "Roughness", R.roughness, 0, 100);
-            R.density = Slider(x, 590, half, "Accents %", R.density, 0, 100);
-            R.speed = Slider(right, 590, half, "Speed", R.speed, 1, 12);
-            Text(Box(x, 619, 80, 20), "Seed", Muted);
-            R.seed = EditorGUI.IntField(Box(x + 84, 620, half - 84, 19), R.seed);
-            Text(Box(right, 619, 80, 20), "Tile size", Muted);
-            R.scale = 1 + EditorGUI.Popup(Box(right + 84, 620, half - 84, 20), R.scale - 1, Sizes);
-            if (Button(Box(x, 650, half, 27), R.animate ? "Animation on" : "Animation off", Card, "Bake movement for liquids or glimmer", R.animate))
-            { R.animate = !R.animate; Changed(); }
-            if (Button(Box(right, 650, half, 27), R.solid ? "Grid collider on" : "Grid collider off", Card, "Solid terrain cells in the sample", R.solid))
-            { R.solid = !R.solid; Changed(); }
-            Text(Box(x, 682, w, 21), active == 3 ? "Choose a base above, or turn it off for transparent edges." :
-                "Turn off Base for transparent edges.   •   Use Undo to step back.", Muted, small);
+            float half = (w - 10) / 2, right = x + half + 10;
+            bool stacked=w<412;
+            if(stacked)
+            {
+                R.depth = Slider(x,561,w,"Edge width",R.depth,1,5);
+                R.roughness = Slider(x,590,w,"Roughness",R.roughness,0,100);
+                R.density = Slider(x,619,w,"Accents %",R.density,0,100);
+                R.speed = Slider(x,648,w,"Speed",R.speed,1,12);
+            }
+            else
+            {
+                R.depth = Slider(x, 561, half, "Edge width", R.depth, 1, 5);
+                R.roughness = Slider(right, 561, half, "Roughness", R.roughness, 0, 100);
+                R.density = Slider(x, 590, half, "Accents %", R.density, 0, 100);
+                R.speed = Slider(right, 590, half, "Speed", R.speed, 1, 12);
+            }
+            float output=stacked?677:619;
+            Text(Box(x,output,62,20),"Seed",Muted);
+            R.seed=EditorGUI.IntField(Box(x+64,output+1,half-64,19),R.seed);
+            Text(Box(right,output,62,20),"Tile size",Muted);
+            R.scale=1+EditorGUI.Popup(Box(right+64,output+1,half-64,20),R.scale-1,Sizes);
+            if(Button(Box(x,output+31,half,27),R.animate?"Animation on":"Animation off",Card,"Bake movement for liquids or glimmer",R.animate))
+            { R.animate=!R.animate; Changed(); }
+            if(Button(Box(right,output+31,half,27),R.solid?"Grid collider on":"Grid collider off",Card,"Solid terrain cells in the sample",R.solid))
+            { R.solid=!R.solid; Changed(); }
+            Text(Box(x,output+63,w,21),"Turn off Base for transparent edges.",Muted,small);
         }
 
         void Layer(float x, float y, float w, int index, ref int value, string[] options, ref bool visible)
@@ -430,13 +505,14 @@ namespace Tilekin.Editor
             { visible = !visible; Changed(); }
             if (Button(Box(x + 47, y + 4, 77, 27), Layers[index], Card, "Edit color and shading", index == active)) active = index;
             EditorGUI.BeginChangeCheck();
-            value = EditorGUI.Popup(Box(x + 131, y + 8, w - 330, 21), value, options);
+            float swatch=Mathf.Clamp((w-242)/6,14,31);
+            value = EditorGUI.Popup(Box(x + 131, y + 8, w - 140 - swatch*6, 21), value, options);
             if (EditorGUI.EndChangeCheck()) { active = index; visible = true; }
             var raw = new Recipe { surface = R.surface, border = R.border, ground = R.ground, detail = R.detail, ink = R.ink };
             int[] colors = Palette.Ramp(raw, index);
             for (int i = 0; i < 6; i++)
             {
-                var b = Box(x + w - 188 + i * 31, y + 6, 29, 23);
+                var b = Box(x + w - (6-i)*swatch, y + 6, swatch-2, 23);
                 EditorGUI.BeginChangeCheck();
                 Color32 c = EditorGUI.ColorField(b, GUIContent.none, Hex(colors[i]), false, false, false);
                 if (EditorGUI.EndChangeCheck())

@@ -4,7 +4,7 @@ Draw or import one tile to create a connected tileset with automatic sides, oute
 
 ![Home with Classic and Advanced workspace previews](Home.png)
 
-[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.8.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
 
 ## Choose a workspace
 
@@ -23,6 +23,12 @@ Open **Tools → Tilekin → Studio**. Choose either card to resume that workspa
 ### Try the included examples
 
 In Package Manager, select Tilekin, open **Samples** and import **First terrain**. For an editable custom package use **Assets/Tilekin/Samples/FirstTerrain**. Open **Start.md** in the sample folder. **Source.png** is a 16 px fill, **Grassland.json** and **Star meadow design.json** are Studio designs, and **Woodcut.json** is a reusable style. Load designs from **Home → Open JSON** and styles from **Advanced → Style → Load style**.
+
+### Resize the Studio tab
+
+Drag the edge of the window or a dock divider. In a wide tab the preview and controls sit side by side. Below 784 Unity UI points, use **Preview** and **Customize** to switch between them. For pixel editing choose **Customize → Pixels**, then **Pixel canvas**. Resizing keeps the design, map and scratch pixels intact.
+
+In a short tab, click **Starting sets** to reveal the presets. In compact Advanced, use **More** for Classic and JSON files. Scroll within a panel for more controls. Resizing the tab only changes the preview. Use **Tile size** to change the export resolution.
 
 ### Continue a Classic set in Advanced
 
@@ -58,11 +64,11 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |
-| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/com.tilekin.pixel-tileset-maker-4.7.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/Tilekin-4.7.0-6000.7.unitypackage) | 10.0.2 | 4.7.0 |
-| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/com.tilekin.pixel-tileset-maker-4.7.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/Tilekin-4.7.0-6000.3.unitypackage) | 6.0.3 | 4.7.0 |
+| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.8.0/com.tilekin.pixel-tileset-maker-4.8.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.8.0/Tilekin-4.8.0-6000.7.unitypackage) | 10.0.2 | 4.8.0 |
+| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.8.0/com.tilekin.pixel-tileset-maker-4.8.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.8.0/Tilekin-4.8.0-6000.3.unitypackage) | 6.0.3 | 4.8.0 |
 | **2022.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/com.tilekin.pixel-tileset-maker-4.0.0.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/Tilekin-4.0.0.unitypackage) | 3.1.3 | 4.0.0 |
 
-[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/Tilekin-Studio-4.7-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.8.0/Tilekin-Studio-4.8-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
 
 ## Create a set from one tile
 

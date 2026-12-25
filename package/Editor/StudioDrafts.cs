@@ -53,7 +53,7 @@ namespace Tilekin.Editor
             shelfPage=Mathf.Clamp(state.page,0,2); guidedPage=Mathf.Clamp(state.step,0,3);
             canvas=state.canvas?.Valid==true ? state.canvas : null;
             keepStyle=state.keepStyle; stylePage=Mathf.Clamp(state.stylePage,0,2);
-            season=state.season; light=state.light; stackScroll.y=Math.Max(0,active-1)*30;
+            season=state.season; light=state.light; stackScroll.y=Math.Max(0,active-1)*LayerHeight;
         }
 
         void SaveWorkspace()

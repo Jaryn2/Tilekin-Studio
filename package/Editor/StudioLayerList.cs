@@ -40,6 +40,8 @@ namespace Tilekin.Editor
             }
         }
 
+        float LayerHeight => TabWidth<455 ? 54 : 30;
+
         void LayerTable()
         {
             Row();
@@ -49,7 +51,8 @@ namespace Tilekin.Editor
             if(Btn("Layer color",Width(96))) { gradeAll=false; GoTab(1); }
             End();
             float rows=Mathf.Min(D.parts.Count,position.height<650?4:position.height<850?5:7);
-            float rowHeight=30;
+            float rowHeight=LayerHeight;
+            bool stacked=rowHeight>30;
             var box=GUILayoutUtility.GetRect(1,rows*rowHeight,GUILayout.ExpandWidth(true));
             float inside=box.width-(D.parts.Count>rows?17:0);
             stackScroll=GUI.BeginScrollView(box,stackScroll,new Rect(0,0,Math.Max(1,inside),D.parts.Count*rowHeight));
@@ -58,7 +61,7 @@ namespace Tilekin.Editor
                 var p=D.parts[i];
                 float y=i*rowHeight;
                 bool selected=i==active;
-                PaintBox(new Rect(0,y,inside,28),selected?Selected:Back,selected?Aqua:Rule);
+                PaintBox(new Rect(0,y,inside,rowHeight-2),selected?Selected:Back,selected?Aqua:Rule);
                 using(new EditorGUI.DisabledScope(p.locked))
                 {
                     bool visible=GUI.Toggle(new Rect(5,y+5,16,18),p.visible,new GUIContent("","Show "+p.type));
@@ -71,7 +74,8 @@ namespace Tilekin.Editor
                 Label(label,name,inside<455?10:11,selected?Aqua:p.visible?Chalk:Faint,true);
                 if(GUI.Button(label,new GUIContent("","Select "+p.type),GUIStyle.none))
                 { active=i; gradeAll=false; browserLayer=-1; }
-                float colorsWidth=Mathf.Clamp(inside*.31f,91,204), start=inside-colorsWidth-92;
+                float colorsWidth=stacked?inside-12:Mathf.Clamp(inside-280,88,Mathf.Min(204,inside*.31f));
+                float start=stacked?inside-92:inside-colorsWidth-92;
                 var selector=new Rect(tag+25,y+5,start-tag-31,19);
                 var options=ClassicTransfer.Options(p);
                 if(options.Length>0 && !p.flat && !p.art.Valid)
@@ -92,7 +96,7 @@ namespace Tilekin.Editor
                     for(int j=0;j<6;j++)
                     {
                         float chip=colorsWidth/6;
-                        var r=new Rect(start+j*chip,y+4,chip-2,20);
+                        var r=new Rect((stacked?6:start)+j*chip,y+(stacked?28:4),chip-2,20);
                         if(r.Contains(Event.current.mousePosition)) hoverMessage=p.type+"   /   Shade "+(j+1)+"   #"+p.colors[j].ToString("X6");
                         Color32 c=EditorGUI.ColorField(r,GUIContent.none,ColorOf(p.colors[j]),false,false,false);
                         int rgb=(c.r<<16)|(c.g<<8)|c.b;

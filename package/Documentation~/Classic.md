@@ -1,5 +1,11 @@
 # Tilekin Classic guide
 
+### Resize the Studio tab
+
+Drag the edge of the window or a dock divider. In a wide tab the preview and controls sit side by side. Below 784 Unity UI points, use **Preview** and **Customize** to switch between them. For pixel editing choose **Customize → Pixels**, then **Pixel canvas**. Resizing keeps the design, map and scratch pixels intact.
+
+In a short tab, click **Starting sets** to reveal the presets. In compact Advanced, use **More** for Classic and JSON files. Scroll within a panel for more controls. Resizing the tab only changes the preview. Use **Tile size** to change the export resolution.
+
 Open **Tools → Tilekin → Studio → Classic**. Select **Home** to see your last two maps. **Continue in Advanced** creates an editable Studio copy of the Classic set. Use **Save design** for an editable asset before changing presets. For the illustrated walkthrough, open **Tools → Tilekin → User Guide**.
 
 For side-view platforms, open **Tools → Tilekin → Studio → Advanced → Platform**. Select **Wall** to change the cliff face. Classic Maker and Studio keep separate drafts.

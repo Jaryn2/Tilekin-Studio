@@ -21,7 +21,7 @@ namespace Tilekin.Editor
         internal void GoHome()
         {
             SaveWorkspace(); FreeCards();
-            home=true; classicMode=creating=false;
+            home=true; classicMode=creating=false; startScroll=Vector2.zero;
             painting=sourceDrag=dragging=false;
             Repaint();
         }
@@ -74,17 +74,20 @@ namespace Tilekin.Editor
 
         void HomeScreen()
         {
-            EditorGUI.DrawRect(new Rect(0,0,position.width,position.height),Back);
-            float width=Mathf.Max(786,position.width-16), height=Mathf.Max(534,position.height-16);
-            startScroll=GUI.BeginScrollView(new Rect(0,0,position.width,position.height),startScroll,new Rect(0,0,width,height));
-            float w=Mathf.Min(width-48,1000), h=Mathf.Min(height-28,685);
-            float x=(width-w)/2, y=(height-h)/2, half=(w-16)/2;
+            EditorGUI.DrawRect(new Rect(0,0,TabWidth,TabHeight),Back);
+            bool narrow=TabWidth<700;
+            float height=Mathf.Max(narrow?525:490,TabHeight);
+            float width=TabWidth-(height>TabHeight?17:0);
+            startScroll=GUI.BeginScrollView(new Rect(0,0,TabWidth,TabHeight),startScroll,new Rect(0,0,width,height));
+            float w=width-(narrow?24:44), h=height-28;
+            float x=(width-w)/2, y=14, half=(w-16)/2;
             GUI.DrawTexture(new Rect(x,y+5,43,43),Icon(0,true));
-            Label(new Rect(x+55,y+4,260,20),"T I L E K I N     /     S T U D I O",11,Aqua,true);
-            Label(new Rect(x+55,y+21,330,32),"Your workspaces",23,Chalk,true);
-            if (KeyButton(new Rect(x+w-417,y+12,147,32),"Advanced history",false,"Restore a draft saved before a Classic transfer")) Run(ShowHistory);
-            if (KeyButton(new Rect(x+w-262,y+12,116,32),"User guide",false,"Open the offline handbook")) OpenGuide();
-            if (KeyButton(new Rect(x+w-138,y+12,138,32),"Version Manager")) VersionManager.Open();
+            Label(new Rect(x+55,y+4,217,20),"T I L E K I N     /     S T U D I O",11,Aqua,true);
+            Label(new Rect(x+55,y+21,220,32),"Your workspaces",23,Chalk,true);
+            float bar=narrow?w:417, start=x+w-bar, line=y+(narrow?62:12);
+            if (KeyButton(new Rect(start,line,bar*.36f-5,32),"Advanced history",false,"Restore an earlier draft",null,narrow?11:12)) Run(ShowHistory);
+            if (KeyButton(new Rect(start+bar*.36f,line,bar*.28f-5,32),"User guide",false,"Open the offline handbook",null,narrow?11:12)) OpenGuide();
+            if (KeyButton(new Rect(start+bar*.64f,line,bar*.36f,32),"Version Manager",false,"",null,narrow?11:12)) VersionManager.Open();
 
             if (!classicCard)
             {
@@ -97,21 +100,30 @@ namespace Tilekin.Editor
                 var sheet=new Loom(D,season,light).Sheet(0);
                 studioCard=Texture(Loom.Preview(D,draft.map,sheet,out int columns),columns);
             }
-            float top=y+69, cardH=h-184;
-            bool left=WorkspaceCard(new Rect(x,top,half,cardH),false,classicCard,classicStarted,classic.Draft.title,classic.Draft.recipe.Size);
-            bool right=WorkspaceCard(new Rect(x+half+16,top,half,cardH),true,studioCard,hasDraft,D.title,D.size);
+            float top=y+(narrow?105:69), row=y+h-(narrow?140:98);
+            float cardH=narrow?(row-top-24)/2:row-top-16;
+            var first=new Rect(x,top,narrow?w:half,cardH);
+            var second=narrow?new Rect(x,top+cardH+10,w,cardH):new Rect(x+half+16,top,half,cardH);
+            bool left=WorkspaceCard(first,false,classicCard,classicStarted,classic.Draft.title,classic.Draft.recipe.Size,narrow);
+            bool right=WorkspaceCard(second,true,studioCard,hasDraft,D.title,D.size,narrow);
 
-            float row=y+h-98, unit=(w+8)/5;
             Label(new Rect(x,row,w,18),"MORE WAYS TO START",11,Honey,true);
             row+=23;
-            if (KeyButton(new Rect(x,row,unit-8,34),"One tile",false,"Draw or import a new source")) { creating=true; homeTab=0; }
-            if (KeyButton(new Rect(x+unit,row,unit-8,34),"Browse presets")) { creating=true; homeTab=1; }
-            if (KeyButton(new Rect(x+unit*2,row,unit-8,34),"Guided",false,"Step through the Advanced draft")) EnterGuide(guidedPage);
-            if (KeyButton(new Rect(x+unit*3,row,unit-8,34),"Open JSON")) Run(ImportDesign);
-            if (KeyButton(new Rect(x+unit*4,row,unit-8,34),"Open design")) Run(OpenSavedAsset);
-            Label(new Rect(x,row+43,w,23),saveNotice ?? "Use Continue in Advanced inside Classic to bring your tiles across. Both drafts autosave here.",
+            Rect ButtonAt(int i)
+            {
+                int count=narrow?(i<3?3:2):5;
+                float unit=(w+6)/count;
+                return new Rect(x+(count==2?i-3:i)*unit,row+(count==2?40:0),unit-6,34);
+            }
+            if (KeyButton(ButtonAt(0),"One tile",false,"Draw or import a new source")) { creating=true; homeTab=0; }
+            if (KeyButton(ButtonAt(1),"Browse presets",false,"",null,narrow?11:12)) { creating=true; homeTab=1; }
+            if (KeyButton(ButtonAt(2),"Guided",false,"Step through the Advanced draft")) EnterGuide(guidedPage);
+            if (KeyButton(ButtonAt(3),"Open JSON")) Run(ImportDesign);
+            if (KeyButton(ButtonAt(4),"Open design")) Run(OpenSavedAsset);
+            Label(new Rect(x,y+h-31,w,23),saveNotice ?? (narrow?"Both drafts autosave in this project.":"Use Continue in Advanced inside Classic to bring your tiles across. Both drafts autosave here."),
                 12,saveNotice == null ? Faint : Honey);
             GUI.EndScrollView();
+            if (creating) startScroll=Vector2.zero;
             if (left) ResumeClassic();
             if (right) ResumeAdvanced();
         }
@@ -130,17 +142,25 @@ namespace Tilekin.Editor
             else EditorUtility.DisplayDialog("Open design","Choose a Studio Design or a Classic Tileset Design in this project's Assets folder.","OK");
         }
 
-        bool WorkspaceCard(Rect box,bool studio,Texture2D texture,bool started,string title,int size)
+        bool WorkspaceCard(Rect box,bool studio,Texture2D texture,bool started,string title,int size,bool stacked)
         {
             float x=box.x+15, y=box.y+11, w=box.width-30;
             var accent=studio ? Aqua : Honey;
             var name=studio ? "Advanced" : "Classic";
             bool hover=box.Contains(Event.current.mousePosition);
             PaintBox(box,Panel,hover ? accent : Rule);
+            Rect preview;
+            if(stacked)
+            {
+                float span=Mathf.Min(w*.46f,(box.height-22)*1.34f);
+                preview=new Rect(x,y,span,box.height-22);
+                x+=span+12; w-=span+12;
+            }
+            else preview=new Rect(x,y+56,w,box.height-157);
             Label(new Rect(x,y,w,26),name,20,Chalk,true);
-            Label(new Rect(x,y,w,26),started ? "DRAFT" : "STARTER",10,accent,true,TextAnchor.MiddleRight);
-            Label(new Rect(x,y+27,w,20),studio ? "Build platforms, edit layers and draw pixels." : "Pick a terrain, tint its colors and paint a map.",12,Faint);
-            var preview=new Rect(x,y+56,w,box.height-157);
+            if(w>167) Label(new Rect(x,y,w,26),started ? "DRAFT" : "STARTER",10,accent,true,TextAnchor.MiddleRight);
+            if(!stacked || (box.height>165 && w>260))
+                Label(new Rect(x,y+27,w,20),studio ? "Build platforms, edit layers and draw pixels." : "Pick a terrain, tint its colors and paint a map.",12,Faint);
             Checker(preview);
             GUI.DrawTexture(preview,texture,ScaleMode.ScaleToFit);
             Label(new Rect(x,box.yMax-83,w-65,23),title,13,Chalk,true);
@@ -148,8 +168,9 @@ namespace Tilekin.Editor
             var button=new Rect(x,box.yMax-52,w,37);
             bool hit=KeyButton(button,(started?"Resume ":"Open ")+name,false,"",studio?Jade:Clay,13);
             var upper=new Rect(box.x,box.y,box.width,box.height-53);
+            bool previewHit=stacked && GUI.Button(preview,"",GUIStyle.none);
             EditorGUIUtility.AddCursorRect(upper,MouseCursor.Link);
-            return GUI.Button(upper,"",GUIStyle.none) || hit;
+            return GUI.Button(upper,"",GUIStyle.none) || hit || previewHit;
         }
     }
 }

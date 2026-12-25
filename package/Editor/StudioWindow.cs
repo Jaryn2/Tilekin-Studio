@@ -79,7 +79,7 @@ namespace Tilekin.Editor
         public static void StartStudio()
         {
             var window = GetWindow<StudioWindow>("Tilekin Studio");
-            window.minSize = new Vector2(810, 555); window.Show(); window.GoHome();
+            window.minSize = MinimumSize; window.Show(); window.GoHome();
         }
         [OnOpenAsset(1)]
         public static bool OpenAsset(EntityId id, int line)
@@ -97,7 +97,7 @@ namespace Tilekin.Editor
         }
         void OnEnable()
         {
-            minSize = new Vector2(810,555);
+            minSize = MinimumSize;
             classic.Attach(this);
             if (!draft)
             {
@@ -171,7 +171,38 @@ namespace Tilekin.Editor
             }
             return icon;
         }
+        static readonly Vector2 MinimumSize = new Vector2(380,340);
+        internal const float SplitWidth = 784;
+        bool advancedControls, guidedControls;
+
+        // Narrow tabs share the large preview and inspector, one at a time.
+        // Keep the navigation outside their scroll views so it stays reachable.
+        internal bool PaneSwitch(float x,float y,float width,bool controls,string preview="Preview")
+        {
+            float half=(width-6)/2;
+            if(KeyButton(new Rect(x,y,half,28),preview,!controls)) controls=false;
+            if(KeyButton(new Rect(x+half+6,y,half,28),"Customize",controls)) controls=true;
+            return controls;
+        }
+
+        internal float TabWidth => Mathf.Max(MinimumSize.x,position.width);
+        internal float TabHeight => Mathf.Max(MinimumSize.y,position.height);
+
         void OnGUI()
+        {
+            // Unity can dock a tab below its floating minimum. Preserve access
+            // to every control even in a collapsed dock.
+            if(position.width>=MinimumSize.x && position.height>=MinimumSize.y)
+            {
+                DrawWorkspace();
+                return;
+            }
+            var viewport = new Rect(0,0,position.width,position.height);
+            mainScroll=GUI.BeginScrollView(viewport,mainScroll,new Rect(0,0,TabWidth,TabHeight));
+            try { DrawWorkspace(); } finally { GUI.EndScrollView(); }
+        }
+
+        void DrawWorkspace()
         {
             if (!draft) return;
             if (D.look == null || D.look.layers == null || D.look.profile == null || D.look.profile.Length != 16) D.look = new ArtDirection();

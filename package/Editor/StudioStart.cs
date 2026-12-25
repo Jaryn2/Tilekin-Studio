@@ -70,16 +70,17 @@ namespace Tilekin.Editor
         }
         void NewSetScreen()
         {
-            float w=Mathf.Max(800,position.width-16), h=Mathf.Max(566,position.height-16);
-            startScroll = GUI.BeginScrollView(new Rect(0,0,position.width,position.height), startScroll,new Rect(0,0,w,h));
+            bool narrow=TabWidth<SplitWidth;
+            float h=Mathf.Max(narrow?986:566,TabHeight), w=TabWidth-(h>TabHeight?17:0);
+            startScroll = GUI.BeginScrollView(new Rect(0,0,TabWidth,TabHeight), startScroll,new Rect(0,0,w,h));
             EditorGUI.DrawRect(new Rect(0,0,w,h),Ink);
-            float width=Mathf.Min(1020,w-42), x=(w-width)/2, y=Mathf.Max(14,(h-540)/2);
-            float left=Mathf.Min(416, width*.46f), right=width-left-20, rx=x+left+20;
+            float width=w-(narrow?24:42), x=(w-width)/2, y=Mathf.Max(14,(h-(narrow?960:540))/2);
+            float left=narrow?width:width*.46f, right=narrow?width:width-left-20, rx=narrow?x:x+left+20;
             Label(new Rect(x,y,width,19),"T I L E K I N    /    S T U D I O",11,Mint,true);
             Label(new Rect(x,y+21,width,38),"Create a tileset",27,Snow,true);
             if (ActionButton(new Rect(x+width-116,y+11,116,34),"‹ Home")) GoHome();
             y+=74;
-            EditorGUI.DrawRect(new Rect(x,y,left,404),Slate); EditorGUI.DrawRect(new Rect(rx,y,right,404),Slate);
+            EditorGUI.DrawRect(new Rect(x,y,left,404),Slate); EditorGUI.DrawRect(new Rect(rx,y+(narrow?416:0),right,404),Slate);
             float lx=x+16, span=left-32;
             homeTab=Chips(lx,y+15,span,homeTab,new[]{"One tile","Browse presets"},2);
             Label(new Rect(lx,y+56,span,21),"1   TILE SIZE",11,Muted,true);
@@ -116,6 +117,7 @@ namespace Tilekin.Editor
                 }
                 else { canStart=false; Label(new Rect(lx,y+336,span,22),"No matches. Try grass, water or stone.",12,Gold); }
             }
+            if(narrow) y+=416;
             PreviewExample();
             Label(new Rect(rx+16,y+12,right-32,21),homeTab==0?"ONE TILE  →  47 CONNECTIONS":Library.Biomes[biomeIndex].ToUpperInvariant(),11,Mint,true);
             var box=new Rect(rx+16,y+44,right-32,229);
@@ -146,7 +148,9 @@ namespace Tilekin.Editor
                 if (ConfirmNew()) { NewDesign(b); EnterGuide(); }
             }
             y+=420;
-            Label(new Rect(x,y,width,26),hasDraft ? "Starting a new set replaces the Advanced draft. Save a design first to keep a permanent copy." :
+            if(narrow)
+                Label(new Rect(x,y,width,26),hasDraft?"Save your Advanced draft before replacing it.":"Start in Guided. Switch to Advanced for layers.",12,hasDraft?Gold:Muted);
+            else Label(new Rect(x,y,width,26),hasDraft ? "Starting a new set replaces the Advanced draft. Save a design first to keep a permanent copy." :
                 "Start in Guided, then switch to Advanced to edit individual layers.",12,hasDraft?Gold:Muted);
             GUI.EndScrollView();
         }
@@ -164,7 +168,7 @@ namespace Tilekin.Editor
         void EnterGuide(int pageIndex=0)
         {
             classicMode=creating=false; hasDraft=true; home=advanced=false; guidedPage=pageIndex; view=0;
-            guideScroll=Vector2.zero; sourceRevision++; QueueSave(); Invalidate();
+            guidedControls=true; guideScroll=Vector2.zero; sourceRevision++; QueueSave(); Invalidate();
         }
         void NewDesign(Blueprint next)
         {

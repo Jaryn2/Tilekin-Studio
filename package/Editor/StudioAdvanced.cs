@@ -72,7 +72,7 @@ namespace Tilekin.Editor
         {
             active=Mathf.Clamp(index,0,D.parts.Count-1);
             browserLayer=-1; gradeAll=false;
-            stackScroll.y=Math.Max(0,active-1)*30;
+            stackScroll.y=Math.Max(0,active-1)*LayerHeight;
             GoTab(0); rightScroll=Vector2.zero;
         }
         void FocusPlatform(PartType type)
@@ -91,25 +91,52 @@ namespace Tilekin.Editor
             FocusLayer(index);
         }
 
+        Vector2 previewScroll;
+        bool showStartingSets;
+
         void AdvancedWorkspace()
         {
             hoverMessage="";
-            float width=Mathf.Max(790,position.width-12), height=Mathf.Max(530,position.height-12);
-            EditorGUI.DrawRect(new Rect(0,0,position.width,position.height),Back);
-            mainScroll=GUI.BeginScrollView(new Rect(0,0,position.width,position.height),mainScroll,new Rect(0,0,width,height));
-            float w=Mathf.Min(1510,width-8), h=height-59;
-            GUI.BeginGroup(new Rect((width-w)*.5f,0,w,height));
+            float w=TabWidth-16, height=TabHeight;
+            bool narrow=TabWidth<SplitWidth;
+            float top=narrow?115:55, h=height-top-8;
+            EditorGUI.DrawRect(new Rect(0,0,TabWidth,height),Back);
+            GUI.BeginGroup(new Rect(8,0,w,height));
             EditorGUI.BeginChangeCheck();
-            AdvancedHeader(w);
-            float left=Mathf.Clamp(Mathf.Floor(w*.425f),327,636);
-            var preview=new Rect(0,55,left,h);
-            var inspector=new Rect(left+10,55,w-left-10,h);
-            EditorGUI.DrawRect(preview,Panel); EditorGUI.DrawRect(inspector,Panel);
-            GUI.BeginGroup(preview);
-            if(tab==3) PixelPane(left,h);
-            else AdvancedPreview(left,h);
-            GUI.EndGroup();
-            AdvancedInspector(inspector);
+            if(narrow)
+            {
+                CompactToolbar(w,true);
+                advancedControls=PaneSwitch(0,80,w,advancedControls,tab==3?"Pixel canvas":"Preview");
+            }
+            else AdvancedHeader(w);
+            float left=narrow?w:Mathf.Min(w-438,Mathf.Floor(w*.45f));
+            if(!narrow || !advancedControls)
+            {
+                var preview=new Rect(0,top,left,h);
+                EditorGUI.DrawRect(preview,Panel);
+                if(tab==3)
+                {
+                    GUI.BeginGroup(preview);
+                    PixelPane(left,h);
+                    GUI.EndGroup();
+                }
+                else
+                {
+                    bool folded=h<420 && !showStartingSets;
+                    float content=Mathf.Max(folded?268:420,h);
+                    float width=left-(h<content?17:0);
+                    previewScroll=GUI.BeginScrollView(preview,previewScroll,new Rect(0,0,width,content));
+                    AdvancedPreview(width,content,h<420,folded);
+                    GUI.EndScrollView();
+                }
+            }
+            if(!narrow || advancedControls)
+            {
+                float x=narrow?0:left+10;
+                var inspector=new Rect(x,top,w-x,h);
+                EditorGUI.DrawRect(inspector,Panel);
+                AdvancedInspector(inspector);
+            }
             if(EditorGUI.EndChangeCheck()) Invalidate();
             if(hoverMessage.Length>0 && Event.current.type==EventType.Repaint)
             {
@@ -119,7 +146,30 @@ namespace Tilekin.Editor
                 var tip=new Rect(Mathf.Clamp(pos.x+10,3,w-size-3),Mathf.Min(pos.y+17,height-28),size,24);
                 PaintBox(tip,Back,Rule); Label(tip,hoverMessage,11,Honey,true,TextAnchor.MiddleCenter);
             }
-            GUI.EndGroup(); GUI.EndScrollView();
+            GUI.EndGroup();
+        }
+
+        void CompactToolbar(float w,bool studio)
+        {
+            if(KeyButton(new Rect(0,7,57,30),"Home")) GoHome();
+            Label(new Rect(66,7,93,30),studio?"ADVANCED":"GUIDED",11,Aqua,true);
+            if(KeyButton(new Rect(w-203,7,75,30),studio?"Guided":"Advanced",false,"",null,11))
+            {
+                if(studio) EnterGuide(); else OpenAdvanced();
+            }
+            if(KeyButton(new Rect(w-123,7,58,30),"Save",false,"Save an editable design",Jade)) Run(SaveDesign);
+            if(KeyButton(new Rect(w-60,7,60,30),"More"))
+            {
+                var menu=new GenericMenu();
+                menu.AddItem(new GUIContent("Classic"),false,ResumeClassic);
+                menu.AddItem(new GUIContent("Open JSON"),false,()=>Run(ImportDesign));
+                menu.AddItem(new GUIContent("Share JSON"),false,()=>Run(Share));
+                menu.ShowAsContext();
+            }
+            D.title=EditorGUI.TextField(new Rect(0,47,w-176,22),D.title);
+            Label(new Rect(w-170,43,51,27),D.size+" px",11,Faint);
+            if(KeyButton(new Rect(w-118,43,56,27),"Undo")) Undo.PerformUndo();
+            if(KeyButton(new Rect(w-58,43,58,27),"Redo")) Undo.PerformRedo();
         }
 
         void AdvancedHeader(float w)
@@ -221,15 +271,21 @@ namespace Tilekin.Editor
             }
         }
 
-        void AdvancedPreview(float width,float height)
+        void AdvancedPreview(float width,float height,bool shortTab,bool folded)
         {
             bool shortView=height<565;
             float x=12,w=width-24, col=(w+4)/4;
-            for(int i=0;i<4;i++)
-                if(KeyButton(new Rect(x+col*i,10,col-4,26),Layouts[i],CurrentLayout==i,Hints[i])) ChangeLayout(i);
-            float rows=shortView?32:Mathf.Min(50,39+(height-565)/14);
-            StartingSets(x,w,44,rows);
-            float y=76+2*rows;
+            float y=shortTab?41:10;
+            if(shortTab && KeyButton(new Rect(x,8,w,26),folded?"Starting sets   /   "+Layouts[CurrentLayout]:"Hide starting sets",!folded))
+                showStartingSets=!showStartingSets;
+            if(!folded)
+            {
+                for(int i=0;i<4;i++)
+                    if(KeyButton(new Rect(x+col*i,y,col-4,26),Layouts[i],CurrentLayout==i,Hints[i])) ChangeLayout(i);
+                float rows=shortView?32:Mathf.Min(50,39+(height-565)/14);
+                StartingSets(x,w,y+34,rows);
+                y+=66+2*rows;
+            }
             float cellW=(w-112)/3;
             for(int i=0;i<3;i++)
                 if(KeyButton(new Rect(x+i*cellW,y,cellW-4,24),PreviewModes[i],view==i)) view=i;
@@ -238,7 +294,7 @@ namespace Tilekin.Editor
             y+=31;
             Cache();
             var tex=view==0?maps[frame]:sheets[frame];
-            var frameBox=new Rect(x,y,w,height-y-(shortView?135:156));
+            var frameBox=new Rect(x,y,w,height-y-(shortTab?105:shortView?135:156));
             float aspect=view==0?(float)tex.width/tex.height:1;
             float imageWidth=Mathf.Min(frameBox.width,frameBox.height*aspect);
             Rect canvasBox=new Rect(frameBox.center.x-imageWidth/2,frameBox.center.y-imageWidth/aspect/2,imageWidth,imageWidth/aspect);
@@ -269,13 +325,13 @@ namespace Tilekin.Editor
             }
             if(!shortView) Label(new Rect(x,y+23,w,20),view==0?"Drag to paint    /    Right-drag or Shift-drag to erase":
                 view==1?"Select any tile to inspect it up close.":CellName(cell),11,Faint);
-            y=height-97;
+            y=height-(shortTab?72:97);
             float sw=(w-10)*.31f;
             int choice=EditorGUI.Popup(new Rect(x,y,sw,21),Array.IndexOf(Library.Sizes,D.size),Sizes);
             if(choice>=0 && D.size!=Library.Sizes[choice]) { D.size=Library.Sizes[choice]; Invalidate(); }
             season=(Season)EditorGUI.EnumPopup(new Rect(x+sw+5,y,sw,21),season);
             light=(LightPhase)EditorGUI.EnumPopup(new Rect(x+sw*2+10,y,w-2*sw-10,21),light);
-            Label(new Rect(x,height-74,w,20),(D.size*8)+" × "+(D.size*8*D.Frames)+" PNG    /    Frame "+(frame+1)+" of "+D.Frames+
+            if(!shortTab) Label(new Rect(x,height-74,w,20),(D.size*8)+" × "+(D.size*8*D.Frames)+" PNG    /    Frame "+(frame+1)+" of "+D.Frames+
                 (season!=Season.Summer || light!=LightPhase.Day?"    /    Preview only":""),11,Chalk,true);
             if(KeyButton(new Rect(x,height-48,w*.38f-3,36),"Save PNG",false,"Save the full sprite sheet",Clay)) Run(SavePng);
             if(KeyButton(new Rect(x+w*.38f+3,height-48,w*.62f-3,36),"Build Unity set",false,"Create a new palette, brushes and prefab",Jade)) Run(Build);
@@ -297,18 +353,19 @@ namespace Tilekin.Editor
             for(int i=0;i<SectionOrder.Length;i++)
             {
                 int index=SectionOrder[i];
-                if(KeyButton(new Rect(x+i*segment,top,segment-3,28),Sections[index],tab==index,"",null,w<500?11:12)) GoTab(index);
+                if(KeyButton(new Rect(x+i*segment,top,segment-3,28),Sections[index],tab==index,"",null,w<390?10:w<500?11:12)) GoTab(index);
             }
             top+=36;
             if(CurrentLayout==2)
             {
-                Label(new Rect(x,top,78,25),"PLATFORM",11,Honey,true);
-                float span=(w-76)/5;
+                float inset=w<405?0:79;
+                if(inset>0) Label(new Rect(x,top,78,25),"PLATFORM",11,Honey,true);
+                float span=(w+3-inset)/5;
                 for(int i=0;i<5;i++)
                 {
                     var type=PlatformParts[i];
                     bool add=D.Find(type)==null;
-                    if(KeyButton(new Rect(x+79+i*span,top,span-3,25),(add?"+ ":"")+PlatformNames[i],tab==0&&P.type==type,
+                    if(KeyButton(new Rect(x+inset+i*span,top,span-3,25),(add?"+ ":"")+PlatformNames[i],tab==0&&P.type==type,
                         (add?"Add ":"Edit ")+type+" layer",null,11)) FocusPlatform(type);
                 }
                 top+=33;

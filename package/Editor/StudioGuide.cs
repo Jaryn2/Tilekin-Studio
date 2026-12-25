@@ -24,25 +24,47 @@ namespace Tilekin.Editor
         };
         void Guide()
         {
-            float w=Mathf.Max(782,position.width-18), h=Mathf.Max(535,position.height-18);
-            guidedMain=GUI.BeginScrollView(new Rect(0,0,position.width,position.height),guidedMain,new Rect(0,0,w,h));
-            EditorGUI.DrawRect(new Rect(0,0,w,51),Ink);
-            if (ActionButton(new Rect(9,9,72,32),"‹ Home")) GoHome();
-            D.title=EditorGUI.TextField(new Rect(95,14,w-578,23),D.title);
-            Label(new Rect(w-471,9,79,31),D.size+" px",12,Muted,true);
-            if(ActionButton(new Rect(w-409,9,56,32),"Undo")) Undo.PerformUndo();
-            if(ActionButton(new Rect(w-348,9,56,32),"Redo")) Undo.PerformRedo();
-            if(ActionButton(new Rect(w-284,9,98,32),"Advanced")) OpenAdvanced();
-            if(ActionButton(new Rect(w-179,9,84,32),"Save")) Run(SaveDesign);
-            if(ActionButton(new Rect(w-88,9,80,32),"Export",true)) ChangeStep(3);
-            float cut=w-354;
-            EditorGUI.DrawRect(new Rect(0,51,cut,h-51),Slate);
-            DrawPreview(cut,h);
-            GUILayout.BeginArea(new Rect(cut+9,60,337,h-64));
+            float w=TabWidth,h=TabHeight;
+            bool narrow=w<SplitWidth;
+            float top=narrow?115:51;
+            if(narrow)
+            {
+                EditorGUI.DrawRect(new Rect(0,0,w,h),Ink);
+                GUI.BeginGroup(new Rect(8,0,w-16,top));
+                CompactToolbar(w-16,false);
+                guidedControls=PaneSwitch(0,80,w-16,guidedControls);
+                GUI.EndGroup();
+            }
+            else
+            {
+                EditorGUI.DrawRect(new Rect(0,0,w,51),Ink);
+                if (ActionButton(new Rect(9,9,72,32),"‹ Home")) GoHome();
+                D.title=EditorGUI.TextField(new Rect(95,14,w-578,23),D.title);
+                Label(new Rect(w-471,9,79,31),D.size+" px",12,Muted,true);
+                if(ActionButton(new Rect(w-409,9,56,32),"Undo")) Undo.PerformUndo();
+                if(ActionButton(new Rect(w-348,9,56,32),"Redo")) Undo.PerformRedo();
+                if(ActionButton(new Rect(w-284,9,98,32),"Advanced")) OpenAdvanced();
+                if(ActionButton(new Rect(w-179,9,84,32),"Save")) Run(SaveDesign);
+                if(ActionButton(new Rect(w-88,9,80,32),"Export",true)) ChangeStep(3);
+            }
+            float cut=narrow?w:w-Mathf.Clamp(w*.39f,354,650);
+            if(!narrow || !guidedControls)
+            {
+                float content=Mathf.Max(340,h-top);
+                float width=cut-(content>h-top?17:0);
+                var box=new Rect(0,top,cut,h-top);
+                EditorGUI.DrawRect(box,Slate);
+                guidedMain=GUI.BeginScrollView(box,guidedMain,new Rect(0,0,width,content));
+                DrawPreview(width,content);
+                GUI.EndScrollView();
+            }
+            if(narrow && !guidedControls) return;
+            float start=narrow?0:cut;
+            GUILayout.BeginArea(new Rect(start+9,top+9,w-start-17,h-top-13));
             int next=GUILayout.Toolbar(guidedPage,Steps,Height(28));
             if(next!=guidedPage) ChangeStep(next);
             GUILayout.Space(5);
-            guideScroll=EditorGUILayout.BeginScrollView(guideScroll,Height(h-143));
+            guideScroll=EditorGUILayout.BeginScrollView(guideScroll,Height(h-top-92));
             EditorGUI.BeginChangeCheck();
             if(guidedPage==0) { if (FromTile) DrawSource(); else PresetBasics(); }
             if(guidedPage==1) DrawEdges();
@@ -58,18 +80,18 @@ namespace Tilekin.Editor
                 GUI.backgroundColor=old;
             }
             else if(Btn("Back to editing",Height(29))) ChangeStep(0);
-            GUILayout.EndArea(); GUI.EndScrollView();
+            GUILayout.EndArea();
         }
-        void ChangeStep(int step) { guidedPage=step; guideScroll=Vector2.zero; sourceDrag=false; Repaint(); }
+        void ChangeStep(int step) { guidedControls=true; guidedPage=step; guideScroll=Vector2.zero; sourceDrag=false; Repaint(); }
         void DrawPreview(float width,float height)
         {
             Cache();
             float x=16,w=width-32;
-            view=Chips(x,68,w-66,view,new[]{"Map","Sheet","Tile"},3);
-            if(ActionButton(new Rect(width-77,68,61,30),"Grid",grid)) grid=!grid;
+            view=Chips(x,17,w-66,view,new[]{"Map","Sheet","Tile"},3);
+            if(ActionButton(new Rect(width-77,17,61,30),"Grid",grid)) grid=!grid;
             var texture=view==0?maps[frame]:sheets[frame];
             float aspect=view==0?(float)texture.width/texture.height:1;
-            var box=new Rect(x,113,w,height-263);
+            var box=new Rect(x,62,w,height-212);
             EditorGUI.DrawRect(box,Ink);
             float draw=Mathf.Min(w-8,(box.height-8)*aspect);
             var rect=new Rect(box.center.x-draw/2,box.center.y-draw/(2*aspect),draw,draw/aspect);

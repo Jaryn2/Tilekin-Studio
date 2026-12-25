@@ -1,4 +1,6 @@
-# Tilekin 4.7 compatibility checks for Unity 6000.3
+# Tilekin 4.8 compatibility checks for Unity 6000.3
+
+Resize checks in Unity 6000.7 covered docked and floating Studio, switching between split and compact layouts, painting and erasing opposite corners after a resize, and retaining the Advanced scratch canvas.
 
 The Editor and player assemblies compiled against the Unity 6000.3.31f1 API and Tilemap Extras 6.0.3. Both asset-open callbacks matched the Editor. The .NET generator suite includes 252 checks for style rendering, bypass, transfer, grid size, repeat, palette tracing, direction, custom borders, background output, blending and invalid inputs.
 
