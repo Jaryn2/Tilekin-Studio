@@ -53,9 +53,16 @@ namespace Tilekin.Editor
         internal TilesetDesign Draft => draft;
         bool controls, showSets;
         Vector2 previewScroll;
-        static readonly Color Bg = Hex(0x121820), Panel = Hex(0x202932), Card = Hex(0x303e4b),
-            Muted = Hex(0xb1c1cd), White = Hex(0xf5f6ed), Gold = Hex(0xffd28a), Mint = Hex(0x77edc7),
-            Teal = Hex(0x0d7060), Brown = Hex(0x66482e), Line = Hex(0x485969);
+        static Color Bg=>StudioWindow.Back;
+        static Color Panel=>StudioWindow.Panel;
+        static Color Card=>StudioWindow.Card;
+        static Color Muted=>StudioWindow.Faint;
+        static Color White=>StudioWindow.Chalk;
+        static Color Gold=>StudioWindow.Honey;
+        static Color Mint=>StudioWindow.Aqua;
+        static Color Teal=>StudioWindow.Jade;
+        static Color Brown=>StudioWindow.Clay;
+        static Color Line=>StudioWindow.Rule;
         static readonly int[] Dyes ={0x303045,0x586077,0x98a1ab,0xeee8ce,0x9a5743,0xdd7040,0xffac42,0xffdf62,
             0xb5d74e,0x62b552,0x299969,0x37cebb,0x43a9dd,0x4155ad,0x8153b6,0xc364c0,0xf08097,0xd74756};
         static readonly string[] Layers = { "Surface", "Edge", "Accent", "Base", "All layers" };
@@ -197,6 +204,7 @@ namespace Tilekin.Editor
         bool Button(Rect b, string label, Color color, string hint = "", bool selected = false)
         {
             bool hover = b.Contains(Event.current.mousePosition);
+            if(string.IsNullOrEmpty(hint))hint=StudioWindow.ToolHint(label);
             bool hit=StudioWindow.Activate(b,hint);
             StudioWindow.ControlFace(b,selected,hover,hover&&GUIUtility.hotControl!=0,color);
             Text(b, label, selected ? Mint : White, center);
@@ -530,7 +538,7 @@ namespace Tilekin.Editor
         void Layer(float x, float y, float w, int index, ref int value, string[] options, ref bool visible)
         {
             Rect row = Box(x, y, w, 35);
-            Fill(row, index == active ? Hex(0x23403e) : Bg);
+            Fill(row, index == active ? StudioWindow.Selected : Bg);
             if (index == 0) Text(Box(x + 3, y, 38, 35), "01", Muted, center);
             else if (Button(Box(x + 4, y + 4, 38, 27), visible ? "On" : "Off", visible ? Teal : Card, "Toggle " + Layers[index]))
             { visible = !visible; Changed(); }

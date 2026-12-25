@@ -20,7 +20,10 @@ namespace Tilekin.Editor
         static readonly string[] Layouts = { "Ground", "Path", "Platform", "Isometric" };
         static readonly string[] Hints = { "Connected land and floors", "Roads, bends and crossings", "Ledges and cliff faces", "Diamond grid and depth" };
         static readonly string[] Edges = { "Soft", "Stone", "Grass", "Foam", "Ink", "Plain" };
-        static readonly Color Slate = ColorOf(0x202932), Muted = ColorOf(0xafc4c8), Snow = ColorOf(0xf1f6ed), Sea = ColorOf(0x29473f);
+        static Color Slate=>Panel;
+        static Color Muted=>Faint;
+        static Color Snow=>Chalk;
+        static Color Sea=>Selected;
         Part InputPart => D.parts.Find(p => p.type == PartType.Surface && p.visible);
         bool FromTile => D.single != null && D.single.enabled && InputPart != null && !InputPart.flat && InputPart.art.Valid;
         static GUIStyle Font(int size, Color color, bool bold = false, TextAnchor alignment = TextAnchor.MiddleLeft)
@@ -33,6 +36,7 @@ namespace Tilekin.Editor
             => GUI.Label(rect, text, Font(size,color,bold,align));
         internal static bool ActionButton(Rect r, string title, bool accent = false, string hint = "")
         {
+            if(string.IsNullOrEmpty(hint))hint=ToolHint(title);
             bool hover = r.Contains(Event.current.mousePosition) && GUI.enabled;
             bool hit=Activate(r,hint);
             ControlFace(r,accent,hover,hover&&GUIUtility.hotControl!=0);
@@ -73,7 +77,7 @@ namespace Tilekin.Editor
             bool narrow=TabWidth<SplitWidth;
             float h=Mathf.Max(narrow?986:566,TabHeight), w=TabWidth-(h>TabHeight?17:0);
             startScroll = GUI.BeginScrollView(new Rect(0,0,TabWidth,TabHeight), startScroll,new Rect(0,0,w,h));
-            EditorGUI.DrawRect(new Rect(0,0,w,h),Ink);
+            EditorGUI.DrawRect(new Rect(0,0,w,h),Back);
             float width=w-(narrow?24:42), x=(w-width)/2, y=Mathf.Max(14,(h-(narrow?960:540))/2);
             float left=narrow?width:width*.46f, right=narrow?width:width-left-20, rx=narrow?x:x+left+20;
             Label(new Rect(x,y,width,19),"T I L E K I N    /    S T U D I O",11,Mint,true);
@@ -91,9 +95,9 @@ namespace Tilekin.Editor
             {
                 var r=new Rect(lx+(i%2)*(cw+6),y+147+i/2*53,cw,47);
                 if (GUI.Button(r,new GUIContent("",Hints[i]),GUIStyle.none)) layout=i;
-                EditorGUI.DrawRect(r,layout==i?Mint:r.Contains(Event.current.mousePosition)?Muted:ColorOf(0x334651));
-                EditorGUI.DrawRect(new Rect(r.x+1,r.y+1,cw-2,45),layout==i?Sea:ColorOf(0x20313b));
-                DrawLayoutIcon(new Rect(r.x+9,r.y+8,30,30),i,layout==i?Mint:Muted);
+                EditorGUI.DrawRect(r,layout==i?Aqua:r.Contains(Event.current.mousePosition)?Muted:ColorOf(0x334651));
+                EditorGUI.DrawRect(new Rect(r.x+1,r.y+1,cw-2,45),layout==i?Sea:Card);
+                DrawLayoutIcon(new Rect(r.x+9,r.y+8,30,30),i,layout==i?Aqua:Muted);
                 Label(new Rect(r.x+48,r.y,cw-50,47),Layouts[i],13,Snow,true);
             }
             Label(new Rect(lx,y+252,span,21),Hints[layout],12,Muted);
@@ -172,6 +176,7 @@ namespace Tilekin.Editor
         }
         void NewDesign(Blueprint next)
         {
+            Checkpoint("Before new design");
             next.Accept(); Undo.RegisterCompleteObjectUndo(draft,"New Tilekin design");
             draft.design=next; draft.physicsMaterial=null; draft.map=new Patch();
             draft.map.Reset(next.road?1:next.view==View.Platformer?2:0);

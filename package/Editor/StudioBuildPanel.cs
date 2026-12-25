@@ -33,6 +33,7 @@ namespace Tilekin.Editor
             if (bundle?.blueprint == null || bundle.map?.paint?.Length != 108) throw new InvalidDataException("Choose a shared Studio design.");
             bundle.blueprint.Accept();
             if (hasDraft && !EditorUtility.DisplayDialog("Open shared design?", "This replaces your Advanced and Guided draft. Classic stays unchanged.", "Open", "Cancel")) return;
+            Checkpoint("Before import");
             Undo.RegisterCompleteObjectUndo(draft, "Open shared design");
             draft.design = bundle.blueprint; draft.map = bundle.map; draft.physicsMaterial = null; ResetPanels(); EnterGuide();
         }
@@ -64,6 +65,7 @@ namespace Tilekin.Editor
         }
         void Output()
         {
+            Row();DeskButton("Test rules",RuleDesk);DeskButton("Export preview",Publish);End();
             Title("Unity settings");
             StudioRulePanel();
             D.ppu = Mathf.Clamp(EditorGUILayout.IntField("Pixels per unit", D.ppu), 0, 4096);

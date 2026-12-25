@@ -204,18 +204,28 @@ namespace Tilekin.Editor
                 onionTex=Texture(new Loom(D).Tile(cell,ghost),D.size);
                 onionKey=key;
             }
-            var old=GUI.color;GUI.color=new Color(1,1,1,onionAlpha*.01f);GUI.DrawTexture(r,onionTex);GUI.color=old;
+            var old=GUI.color;float opacity=onionAlpha*.01f;
+            GUI.color=showNext?new Color(1,.6f,.5f,opacity):new Color(.4f,1,1,opacity);
+            GUI.DrawTexture(r,onionTex);
+            if(bothGhosts&&D.Frames>2)
+            {
+                int other=(frame+D.Frames+(showNext?-1:1))%D.Frames;
+                GUI.color=showNext?new Color(.4f,1,1,opacity):new Color(1,.6f,.5f,opacity);
+                GUI.DrawTexture(r,Thumb(5000+cell+64*other,()=>Texture(new Loom(D).Tile(cell,other),D.size)));
+            }
+            GUI.color=old;
         }
         void OnionPanel()
         {
             Title("Onion skin");
             onion=Toggle("Show ghost",onion);
-            if(onion){showNext=Toggle("Next frame",showNext);onionAlpha=Slide("Opacity",onionAlpha,5,90);}
+            if(onion){bothGhosts=Toggle("Both sides",bothGhosts);if(!bothGhosts)showNext=Toggle("Next frame",showNext);onionAlpha=Slide("Opacity",onionAlpha,5,90);}
             Row();
-            if(Btn("Previous cel")){frame=(frame+D.Frames-1)%D.Frames;LoadTile();}
-            if(Btn("Next cel")){frame=(frame+1)%D.Frames;LoadTile();}End();
+            if(Btn("Previous cel")&&ConfirmCanvas()){frame=(frame+D.Frames-1)%D.Frames;LoadTile();}
+            if(Btn("Next cel")&&ConfirmCanvas()){frame=(frame+1)%D.Frames;LoadTile();}End();
             if(Btn("Duplicate canvas to next frame"))
             {
+                if(Frozen(cell)){ShowNotification(new GUIContent("Unlock in Tiles first"));return;}
                 frame=(frame+1)%D.Frames;
                 D.edits.RemoveAll(e=>e.cell==cell&&e.frame==frame);
                 var copy=Scratch(cell);copy.frame=frame;D.edits.Add(copy);
@@ -244,7 +254,7 @@ namespace Tilekin.Editor
                 if(sheet)
                 {
                     D.edits.Clear();D.edits.AddRange(art);
-                    D.frames=art.Length/64;D.animate=D.frames>1;
+                    D.sourceFrames=0;D.order=Array.Empty<int>();D.frames=art.Length/64;D.animate=D.frames>1;
                     var bg=D.Find(PartType.Base);bool has=art.Any(t=>t.cell>=56&&t.pixels.Any(c=>c>=0));
                     if(bg==null&&has)D.parts.Insert(0,Library.New(PartType.Base));
                     if(bg!=null)bg.visible=has;
@@ -252,6 +262,7 @@ namespace Tilekin.Editor
                 else
                 {
                     var next=SingleTile.Create(art[0],D.size,CurrentLayout,edgeChoice);
+                    next.frozen=D.frozen??new System.Collections.Generic.List<Bitmap>();
                     next.tools.sequence.AddRange(art);next.frames=art.Length;next.animate=true;
                     draft.design=next;ResetPanels();Jump(6);
                 }

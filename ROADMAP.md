@@ -1,3 +1,21 @@
+# Tilekin 7 implementation and acceptance plan
+
+Keep Classic quick to use. Give Advanced a shared view of the active design, dedicated space for each visual task and a way back to the editor. Test user interactions in Unity and compare the resulting saved and exported data.
+
+| Area | Scope delivered | Acceptance check |
+| --- | --- | --- |
+| 1. Pixels | Brush tools and shortcuts, zoom, pan, symmetry, selection handles, ink history and guarded edits | Paint across a border with Neighbors on, apply a single frame and reload. |
+| 2. Timeline | Frame order, duration, blank and duplicate, onion skin, timing patch and GIF | Move a held frame, check the new order and decode an exported loop. |
+| 3. Tiles | Generated gallery, seam hints, protected frames, variation comparison | Lock a moving tile and change the surrounding artwork. Check every frame. |
+| 4. Layers | Drag order, nine blend modes, material presets, palette, reset and favorites | Move a regular layer and verify its blend after restoring a checkpoint. |
+| 5. Map | Resizable test layouts, strokes, undo, JSON, overlays and comparison | Paint a large grid. Check the design sample stays unchanged until explicitly applied at 12 × 9. |
+| 6. Rules | Interactive neighbors, priority order, map highlights, coverage and portable rules | Check 256 patterns and compare the winning rule with Unity palette painting. |
+| 7. Export | Three previews, path templates, measured PNG size, palette choices and refresh with backup | Build a palette and refresh compatible artwork while retaining brush references. |
+| 8. Projects | Recent assets, thumbnails, checkpoints, presets, session history and tutorial | Restore a checkpoint with edited artwork, layer settings and timing. |
+| 9. Settings | Adjustable split, scale, theme, key bindings and beginner mode | Check navigation on narrow tabs and readability in the light workspace. |
+
+The feature audit in the package describes coverage and limitations. Earlier Workshop milestones follow.
+
 # Tilekin 5 implementation and acceptance plan
 
 Every milestone builds on the same Advanced draft. Classic keeps its shorter workflow. No network service or AI is involved.

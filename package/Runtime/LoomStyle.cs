@@ -125,8 +125,8 @@ namespace Tilekin
                 if (rim && p.zone != Zone.Border && side != (1 << (2 * (p.zone - Zone.North)))) continue;
                 int u = x, v = y;
                 if (rim && p.followEdge) { u = side == N || side == S ? x : y; v = band - p.inset; }
-                u = Wrap(u - p.shiftX - p.driftX * frame / d.Frames);
-                v = Wrap(v - p.shiftY - p.driftY * frame / d.Frames);
+                u = Wrap(u - p.shiftX - p.driftX * frame / d.Phases);
+                v = Wrap(v - p.shiftY - p.driftY * frame / d.Phases);
                 int pixel = entry.image[u + n * v];
                 if (pixel < 0) continue;
                 if (p.blend == MixMode.Cutout)

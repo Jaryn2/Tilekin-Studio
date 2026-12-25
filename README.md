@@ -4,9 +4,17 @@ Draw or import one tile to create a connected tileset with automatic sides, oute
 
 ![Home with Classic and Advanced workspace previews](Home.png)
 
-[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v6.0.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
 
 ## Choose a workspace
+
+Open **Advanced → Tools** to inspect generated tiles, edit a loop or test a map. On narrow tabs choose **More**. [Walk through the nine Studio tools and workflows](package/Documentation~/StudioTools.md)
+
+![Compare an edge before applying a new variation](Tiles.png)
+
+Drag frames to change playback order. Drag the bars below them to adjust timing. Use the **4 × 4 timing test** to see how the movement looks when painted together.
+
+![Editing water animation in Timeline](Timeline.png)
 
 Open **Tools → Tilekin → Studio**. Choose either card to resume that workspace. To bring an existing Classic set across, use **Continue in Advanced** inside Classic.
 
@@ -68,7 +76,7 @@ Use **Pixels** inside Workshop for linked edges and corners. **Variations** sets
 
 ![Workshop setting preview in Unity](Workshop.png)
 
-[Ten implementation milestones](ROADMAP.md)
+[Implementation and acceptance plan](ROADMAP.md)
 
 ### Paint animated tiles
 
@@ -98,7 +106,7 @@ In a short tab, click **Starting sets** to reveal the presets. In compact Advanc
 2. In **Layers**, select **Base**, **Surface**, **Edge** or **Accent**. The four source layers keep their original order and 16 px logical grid at every export size. Their six swatches include your Classic color adjustments. Advanced sliders start at zero so you can add new adjustments. Use **+ Add** to layer on decorations, effects or artwork. In **Motion**, turn off **Classic only** to add an effect.
 3. Choose **Save** to keep a permanent Studio design. To return to it later, open **Home → Resume Advanced**. Clicking **Continue in Advanced** again with the same unchanged Classic source resumes the current transferred draft.
 
-Changing Classic after a transfer leaves your Advanced edits alone. Continuing from a changed source starts a fresh copy. Use **Home → Draft history** to bring back a previous Advanced draft. Restoring one also archives the current draft. History lives in `UserSettings/Tilekin/History` on this computer. Save named assets for permanent copies.
+Changing Classic after a transfer leaves your Advanced edits alone. Continuing from a changed source starts a fresh copy. Use **Home → Projects → History** to bring back a previous Advanced draft. Restoring one also archives the current draft. History lives in `UserSettings/Tilekin/History` on this computer. Save named assets for permanent copies.
 
 ![The same tileset with editable Classic layers in Advanced](Transfer.png)
 
@@ -126,11 +134,11 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |
-| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v6.0.0/com.tilekin.pixel-tileset-maker-6.0.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v6.0.0/Tilekin-6.0.0-6000.7.unitypackage) | 10.0.2 | 6.0.0 |
-| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v6.0.0/com.tilekin.pixel-tileset-maker-6.0.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v6.0.0/Tilekin-6.0.0-6000.3.unitypackage) | 6.0.3 | 6.0.0 |
+| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/com.tilekin.pixel-tileset-maker-7.0.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/Tilekin-7.0.0-6000.7.unitypackage) | 10.0.2 | 7.0.0 |
+| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/com.tilekin.pixel-tileset-maker-7.0.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/Tilekin-7.0.0-6000.3.unitypackage) | 6.0.3 | 7.0.0 |
 | **2022.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/com.tilekin.pixel-tileset-maker-4.0.0.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/Tilekin-4.0.0.unitypackage) | 3.1.3 | 4.0.0 |
 
-[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v6.0.0/Tilekin-Studio-6.0-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/Tilekin-Studio-7.0-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
 
 ## Create a set from one tile
 
@@ -194,7 +202,7 @@ For Unity 2022.3 use the [original installation guide](https://github.com/Jaryn2
 
 ## Verification
 
-18,955 Studio checks and 384 Classic configurations passed. Unity 6000.7 painting tests verified randomized and synchronized starts across save, reload and Play Mode. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
+21,609 Studio checks and 384 Classic configurations passed. Unity 6000.7 painting tests verified randomized and synchronized starts across save, reload and Play Mode. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
 
 ## Build from source
 

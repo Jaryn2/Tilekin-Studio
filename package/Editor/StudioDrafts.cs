@@ -9,8 +9,8 @@ namespace Tilekin.Editor
     internal sealed class WorkspaceState
     {
         public int format;
-        public bool workshop;
-        public int workPage,link,priorTab;
+        public bool workshop,unapplied;
+        public int workPage,link,priorTab,selectedFrame;
         public bool hasClassic, hasStudio, classicGrid, classicPaused, grid, paused, keepStyle;
         public int classicLayer, classicView, layer, tab, view, cell, shelf, page, step, stylePage;
         public string classic, studio;
@@ -35,9 +35,9 @@ namespace Tilekin.Editor
         {
             return new WorkspaceState
             {
-                format=1, workshop=workshop, workPage=workPage, priorTab=priorTab, link=link, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
+                format=1, workshop=workshop, workPage=workPage, priorTab=priorTab, selectedFrame=frame, link=link, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
                 view=view, grid=grid, paused=paused, cell=cell, shelf=shelf, page=shelfPage,
-                step=guidedPage, canvas=canvas, keepStyle=keepStyle, stylePage=stylePage,
+                step=guidedPage, unapplied=unsavedCanvas, canvas=canvas, keepStyle=keepStyle, stylePage=stylePage,
                 season=season, light=light, studio=EditorJsonUtility.ToJson(draft)
             };
         }
@@ -52,8 +52,10 @@ namespace Tilekin.Editor
             hasDraft=state.hasStudio; workshop=state.workshop;workPage=Mathf.Clamp(state.workPage,0,11);link=Mathf.Clamp(state.link,0,11);
             active=Mathf.Clamp(state.layer,0,D.parts.Count-1); tab=Mathf.Clamp(state.tab,0,6);
             view=Mathf.Clamp(state.view,0,2); grid=state.grid; paused=state.paused;
+            frame=Mathf.Clamp(state.selectedFrame,0,D.Frames-1);
             cell=Mathf.Clamp(state.cell,0,63); shelf=Mathf.Clamp(state.shelf,0,2);
             shelfPage=Mathf.Clamp(state.page,0,2); guidedPage=Mathf.Clamp(state.step,0,3);
+            unsavedCanvas=state.unapplied;
             canvas=state.canvas?.Valid==true ? state.canvas : null;
             keepStyle=state.keepStyle; stylePage=Mathf.Clamp(state.stylePage,0,2);
             season=state.season; light=state.light; stackScroll.y=Math.Max(0,active-1)*LayerHeight;

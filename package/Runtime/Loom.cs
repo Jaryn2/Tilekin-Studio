@@ -78,7 +78,7 @@ namespace Tilekin
             if (data[i] < 0) { if (Hash(i, 73, 8) % 100 < opacity) data[i] = c; }
             else data[i] = opacity >= 100 ? c : Palette.Mix(data[i], c, opacity * .01f);
         }
-        double Phase(int frame) => Math.PI * 2 * frame / d.Frames;
+        double Phase(int frame) => Math.PI * 2 * frame / d.Phases;
         int Wrap(int x) => ((x % n) + n) % n;
         static int Clamp(int i, int lo, int hi) => Math.Max(lo, Math.Min(hi, i));
         int Period(int target)
@@ -120,7 +120,7 @@ namespace Tilekin
             if (d.animate && (family == 13 || family == 2 || family == 6))
             {
                 double angle = d.direction * Math.PI / 180;
-                int shift = frame * n / d.Frames;
+                int shift = frame * n / d.Phases;
                 x = Wrap(x - (int)Math.Round(Math.Cos(angle) * shift));
                 y = Wrap(y - (int)Math.Round(Math.Sin(angle) * shift));
             }
@@ -242,7 +242,7 @@ namespace Tilekin
             if (!d.animate || c < 0 || (classicForge != null && d.originalMotion)) return c;
             int effect = d.effect / 3, strength = d.effect % 3 + 1;
             double angle = d.direction * Math.PI / 180, phase = Phase(time) * strength;
-            int travel = time * n * strength / d.Frames;
+            int travel = time * n * strength / d.Phases;
             int u = Wrap(x - (int)Math.Round(Math.Cos(angle) * travel)), v = Wrap(y - (int)Math.Round(Math.Sin(angle) * travel));
             int h = Hash(u, v, d.seed), q = Hash(x, Wrap(y - travel), d.seed);
             float alpha = 0; int tint = 0xffffff;
@@ -267,6 +267,13 @@ namespace Tilekin
         }
         public int[] Tile(int cell, int frame)
         {
+            int outputFrame=frame;
+            if(d.frozen!=null&&d.frozen.Count!=0)
+            {
+                var locked=d.frozen.Find(b=>b.cell==cell&&b.frame==outputFrame)??d.frozen.Find(b=>b.cell==cell);
+                if(locked!=null)return SingleTile.Resize(locked,n).pixels;
+            }
+            frame=d.SourceFrame(outputFrame);
             int mask = Mask(cell); bool baseOnly = cell >= Background;
             int[] dest = Enumerable.Repeat(-1, n * n).ToArray();
             // Render the same cell and animation phase as Classic. Scale its logical
@@ -396,7 +403,7 @@ namespace Tilekin
                         }
                         if (tone >= 0) c = r[tone];
                         if(p.type==Texture || p.type==Overlay) alpha=alpha*settings.detail/100;
-                        Blend(dest, i, c, alpha);
+                        Blend(dest, i, StudioEditing.Composite(dest[i],c,p.blend), alpha);
                     }
                     if (land && corner != null && corner.tint > 0 && distance < corner.width && dest[i] >= 0)
                         Blend(dest, i, ramps[corner][3], corner.tint);
@@ -409,7 +416,7 @@ namespace Tilekin
                     int f=WrapFrame(p,frame);
                     if(p.type==Decoration)
                     {
-                        var before=p.mask?.Valid==true || settings.detail!=100 || p.travelX!=0 || p.travelY!=0 || settings.gust ? dest : null;
+                        var before=p.blend!=LayerBlend.Normal || p.mask?.Valid==true || settings.detail!=100 || p.travelX!=0 || p.travelY!=0 || settings.gust ? dest : null;
                         if(before!=null)dest=Enumerable.Repeat(-1,n*n).ToArray();
                         Scatter(dest,p,ramps[p],key,mask,f);
                         if(before!=null)
@@ -418,14 +425,14 @@ namespace Tilekin
                             int wave=settings.gust?(int)Math.Round(2*Math.Sin(Phase(f))):0;
                             for(int i=0;i<dest.Length;i++) if(painted[i]>=0 && Hash(i,cell,p.seed)%100<settings.detail)
                             {
-                                int x=Wrap(i%n+wave+p.travelX*f/d.Frames), y=Wrap(i/n+p.travelY*f/d.Frames);
-                                if(Allowed(p,x,y,n))dest[y*n+x]=painted[i];
+                                int x=Wrap(i%n+wave+p.travelX*f/d.Phases), y=Wrap(i/n+p.travelY*f/d.Phases);
+                                if(Allowed(p,x,y,n))dest[y*n+x]=StudioEditing.Composite(dest[y*n+x],painted[i],p.blend);
                             }
                         }
                     }
                     if (p.type == Artwork && p.art.Valid)
                         for (int i = 0; i < dest.Length; i++) if(Allowed(p,i%n,i/n,n))
-                            Blend(dest,i,ArtworkPixel(p,Wrap(i%n-p.travelX*f/d.Frames),Wrap(i/n-p.travelY*f/d.Frames)),p.opacity);
+                            Blend(dest,i,StudioEditing.Composite(dest[i],ArtworkPixel(p,Wrap(i%n-p.travelX*f/d.Phases),Wrap(i/n-p.travelY*f/d.Phases)),p.blend),p.opacity);
                 }
             if (art != null) PrintStyle(dest);
             // The interior and base libraries can be tiled with one another. Keep the border strip deterministic.
@@ -446,15 +453,15 @@ namespace Tilekin
             }
             if (d.view == View.Isometric) dest = Project(dest, baseOnly ? 0 : Math.Min(n / 4, d.elevation));
             foreach (var edit in d.edits)
-                if ((edit.cell < 0 || edit.cell == cell) && (edit.frame < 0 || edit.frame == frame))
+                if ((edit.cell < 0 || edit.cell == cell) && (edit.frame < 0 || edit.frame == outputFrame))
                     for (int i = 0; i < dest.Length; i++) dest[i] = edit.Sample(i % n, i / n, n);
             for (int i = 0; i < dest.Length; i++) dest[i] = Finish(dest[i]);
             if(settings.replace || settings.repair || settings.block>1 || settings.levels>=2 || settings.outline>0 ||
-                settings.adjustments.Count>0 || settings.motionMask?.Valid==true || settings.locks.Count>0) FinishWorkshop(dest,cell,frame);
+                settings.adjustments.Count>0 || settings.motionMask?.Valid==true || settings.locks.Count>0) FinishWorkshop(dest,cell,outputFrame);
             return dest;
         }
 
-        int WrapFrame(Part p,int frame) => frame*Math.Max(0,Math.Min(8,p.cycles))%d.Frames;
+        int WrapFrame(Part p,int frame) => frame*Math.Max(0,Math.Min(8,p.cycles))%d.Phases;
 
         int[] Project(int[] pixels, int height)
         {

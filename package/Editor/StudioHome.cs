@@ -20,7 +20,7 @@ namespace Tilekin.Editor
 
         internal void GoHome()
         {
-            SaveWorkspace(); FreeCards();
+            BackToDesign();lesson=-1;SaveWorkspace(); FreeCards();
             home=true; classicMode=creating=false; startScroll=Vector2.zero;
             painting=sourceDrag=dragging=false;
             Repaint();
@@ -28,7 +28,7 @@ namespace Tilekin.Editor
 
         void ResumeClassic()
         {
-            SaveWorkspace(); FreeCards();
+            BackToDesign();lesson=-1;SaveWorkspace(); FreeCards();
             classicMode=classicStarted=true; home=creating=false;
             QueueSave(); Repaint();
         }
@@ -85,7 +85,7 @@ namespace Tilekin.Editor
             Label(new Rect(x+55,y+4,217,20),"Tilekin Studio",13,Aqua,true);
             Label(new Rect(x+55,y+21,220,32),"Your workspaces",23,Chalk,true);
             float bar=narrow?w:417, start=x+w-bar, line=y+(narrow?62:12);
-            if (NavButton(new Rect(start,line,bar*.36f-5,32),bar<400?"History":"Draft history",ClockGlyph,false,"Restore an earlier Advanced draft")) Run(ShowHistory);
+            if (NavButton(new Rect(start,line,bar*.36f-5,32),"Projects",FolderGlyph,false,"Recent designs, checkpoints and history"))NavigateDesk(Projects);
             if (NavButton(new Rect(start+bar*.36f,line,bar*.28f-5,32),bar<400?"Guide":"User guide",Book,false,"Open the offline handbook")) OpenGuide();
             if (KeyButton(new Rect(start+bar*.64f,line,bar*.36f,32),bar<400?"Versions":"Version Manager",false,"",null,narrow?11:12)) VersionManager.Open();
 
@@ -107,7 +107,8 @@ namespace Tilekin.Editor
             bool left=WorkspaceCard(first,false,classicCard,classicStarted,classic.Draft.title,classic.Draft.recipe.Size,narrow);
             bool right=WorkspaceCard(second,true,studioCard,hasDraft,D.title,D.size,narrow);
 
-            Label(new Rect(x,row,w,18),"Create or open a tileset",14,Honey,true);
+            Label(new Rect(x,row,w-110,18),narrow?"Create or open":"Create or open a tileset",14,Honey,true);
+            if(KeyButton(new Rect(x+w-107,row-6,107,24),"Tutorial",false,"Learn with your current draft",null,11))BeginLesson();
             row+=23;
             Rect ButtonAt(int i)
             {
@@ -125,7 +126,7 @@ namespace Tilekin.Editor
             GUI.EndScrollView();
             if (creating) startScroll=Vector2.zero;
             if (left) ResumeClassic();
-            if (right) ResumeAdvanced();
+            if (right){if(easy)EnterGuide();else ResumeAdvanced();}
         }
 
         void OpenSavedAsset()

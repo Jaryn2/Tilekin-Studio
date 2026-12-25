@@ -40,15 +40,15 @@ namespace Tilekin.Editor
             }
         }
 
-        float LayerHeight => TabWidth<455 ? 54 : 30;
+        float LayerHeight => TabWidth<490||TabWidth>=SplitWidth&&(TabWidth-16)*(1-editorSplit)<545 ? 54 : 30;
 
         void LayerTable()
         {
             Row();
-            Title("Layers");
+            if(Btn("Shuffle unlocked",Width(113))){D.Shuffle(Environment.TickCount);Invalidate();}
             GUILayout.FlexibleSpace();
-            if(Btn("All colors",Width(85))) { gradeAll=true; GoTab(1); }
-            if(Btn("Layer color",Width(96))) { gradeAll=false; GoTab(1); }
+            if(Btn("All colors",Width(80))) { gradeAll=true; GoTab(1); }
+            if(Btn("Layer color",Width(90))) { gradeAll=false; GoTab(1); }
             End();
             float rows=Mathf.Min(D.parts.Count,position.height<650?4:position.height<850?5:7);
             float rowHeight=LayerHeight;
@@ -70,13 +70,14 @@ namespace Tilekin.Editor
                 float tag=inside<455?72:88;
                 string name=p.classic && p.type==PartType.Decoration ? "Accent" : p.type.ToString();
                 if(CurrentLayout==2 && p.type==PartType.Surface) name="Top";
-                var label=new Rect(24,y+1,tag,26);
+                LayerHandle(p,i,new Rect(24,y,inside-24,27));
+                var label=new Rect(50,y+1,tag-10,26);
                 Label(label,name,inside<455?10:11,selected?Aqua:p.visible?Chalk:Faint,true);
                 if(GUI.Button(label,new GUIContent("","Select "+p.type),GUIStyle.none))
                 { active=i; gradeAll=false; browserLayer=-1; }
                 float colorsWidth=stacked?inside-12:Mathf.Clamp(inside-280,88,Mathf.Min(204,inside*.31f));
                 float start=stacked?inside-92:inside-colorsWidth-92;
-                var selector=new Rect(tag+25,y+5,start-tag-31,19);
+                var selector=new Rect(tag+41,y+5,Math.Max(30,start-tag-47),19);
                 var options=ClassicTransfer.Options(p);
                 if(options.Length>0 && !p.flat && !p.art.Valid)
                 {
@@ -114,6 +115,7 @@ namespace Tilekin.Editor
                     if(KeyButton(new Rect(inside-44,y+3,41,22),"Roll",false,"Randomize only "+p.type,null,10))
                     { p.Shuffle(new System.Random(Environment.TickCount));active=i;browserLayer=-1;Invalidate(); }
             }
+            LayerDrop(inside,rowHeight);
             GUI.EndScrollView();
             Row();
             newType=(PartType)EditorGUILayout.EnumPopup(newType);

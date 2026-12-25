@@ -54,7 +54,7 @@ namespace Tilekin.Editor
             ResumeAdvanced();
             FocusLayer(1);
             SaveWorkspace();
-            if (archived) ShowNotification(new GUIContent("Previous draft saved in Home → Advanced history"));
+            if (archived) ShowNotification(new GUIContent("Previous draft saved in Home → Projects → History"));
         });
 
         void ArchiveAdvanced()

@@ -61,18 +61,33 @@ namespace Tilekin.Editor
         {
             GUILayout.Space(5);
             var style = new GUIStyle(EditorStyles.boldLabel) { fontSize = 13 };
-            style.normal.textColor = EditorGUIUtility.isProSkin ? (advanced ? Honey : Mint) : (Color)ColorOf(0x156148);
+            style.normal.textColor = EditorGUIUtility.isProSkin ? (advanced ? (Color)ColorOf(0xffd28a) : Mint) : (Color)ColorOf(0x156148);
             GUILayout.Label(title, style); GUILayout.Space(2);
         }
         static void Note(string text)
         {
             var style=new GUIStyle(EditorStyles.wordWrappedLabel){fontSize=12};
-            style.normal.textColor=EditorGUIUtility.isProSkin?Faint:Ink;
+            style.normal.textColor=EditorGUIUtility.isProSkin?ColorOf(0xbccad5):Ink;
             GUILayout.Label(text,style);
         }
-        static int Slide(string label, int value, int min, int max) => EditorGUILayout.IntSlider(label, value, min, max,Height(22));
-        static int Choose(string label, int value, string[] names) => EditorGUILayout.Popup(label, value, names,Height(22));
-        static bool Toggle(string label, bool value) => EditorGUILayout.Toggle(label, value,Height(22));
+        int Slide(string label,int value,int min,int max)
+        {
+            var rect=EditorGUILayout.GetControlRect(false,22);
+            int v=FieldMenu(label,value,ref rect);
+            return EditorGUI.IntSlider(rect,label,Mathf.Clamp(v,min,max),min,max);
+        }
+        int Choose(string label,int value,string[] names)
+        {
+            var rect=EditorGUILayout.GetControlRect(false,22);
+            int v=FieldMenu(label,value,ref rect);
+            return EditorGUI.Popup(rect,label,v>=0&&v<names.Length?v:value,names);
+        }
+        bool Toggle(string label,bool value)
+        {
+            var rect=EditorGUILayout.GetControlRect(false,22);
+            bool v=FieldMenu(label,value,ref rect);
+            return EditorGUI.Toggle(rect,label,v);
+        }
         static int Pick(int c)
         {
             Color32 rgb = EditorGUILayout.ColorField(GUIContent.none, ColorOf(c), false, false, false, GUILayout.MinWidth(21));
@@ -101,12 +116,14 @@ namespace Tilekin.Editor
         {
             var window = GetWindow<StudioWindow>("Tilekin Studio");
             window.Show();
+            window.Checkpoint("Before open");window.BackToDesign();
             Undo.RegisterCompleteObjectUndo(window.draft, "Open design");
             EditorJsonUtility.FromJsonOverwrite(EditorJsonUtility.ToJson(asset), window.draft);
             window.draft.hideFlags = HideFlags.HideAndDontSave; window.ResetPanels(); window.EnterGuide();
         }
         void OnEnable()
         {
+            LoadComfort();
             SceneView.duringSceneGui+=SceneCard;
             minSize = MinimumSize;
             classic.Attach(this);
@@ -125,6 +142,7 @@ namespace Tilekin.Editor
         void RefreshUndo() { QueueSave(); classic.Changed(); FreeCards(); sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
         void OnDisable()
         {
+            ClearThumbs();DisposeTexture(ref referenceMap);
             SceneView.duringSceneGui-=SceneCard; SceneView.RepaintAll();
             Undo.undoRedoPerformed -= RefreshUndo;
             SaveWorkspace(); classic.Release(); FreeCards();
@@ -142,9 +160,10 @@ namespace Tilekin.Editor
             if (sheets != null) foreach (var t in sheets) if (t) DestroyImmediate(t);
             maps = sheets = null; loom = null; rawFrames = null; mapTicks = null;
         }
-        void Invalidate() { exampleDirty=true; onionKey=null; dirty = true; Repaint(); }
+        void Invalidate() { revision++; exampleDirty=true; onionKey=null; dirty = true; Repaint(); }
         void ResetPanels()
         {
+            originals.Clear();unsavedCanvas=false;
             workshop=false;filterText="";targetSetting=null;reveal=false;priorTab=0;options.Clear();ClearMiniatures();junctionKey=null;
             browserLayer = -1; canvas = null; selected = false;
             active = 1; frame = 0; epoch = EditorApplication.timeSinceStartup; rightScroll = Vector2.zero;
@@ -152,6 +171,9 @@ namespace Tilekin.Editor
         }
         void Set(Blueprint next)
         {
+            if(hasDraft)Checkpoint("Before preset");
+            originals.Clear();
+            if(D.frozen!=null)next.frozen=D.frozen.Select(t=>t.Copy()).ToList();
             if (keepStyle) next.look = D.look;
             next.Accept(); draft.design = next;
             if (!keepStyle) draft.map.Reset(next.road ? 1 : 0);
@@ -163,12 +185,14 @@ namespace Tilekin.Editor
             if(highlightUntil>0&&EditorApplication.timeSinceStartup>=highlightUntil)
             {highlightUntil=0;targetSetting=null;Repaint();}
             if(showLive && !home && !classicMode && EditorApplication.timeSinceStartup>=sceneAt){sceneAt=EditorApplication.timeSinceStartup+.08;SceneView.RepaintAll();}
-            if (saveAt > 0 && EditorApplication.timeSinceStartup >= saveAt) SaveWorkspace();
+            if (saveAt > 0 && EditorApplication.timeSinceStartup >= saveAt){RememberStep();SaveWorkspace();}
+            if(!paused&&(desk==AnimationDesk||mapActor&&desk==Sandbox)&&EditorApplication.timeSinceStartup>nextPaint)
+            {nextPaint=EditorApplication.timeSinceStartup+.033;Repaint();}
             if (classicMode) { classic.Tick(); return; }
-            if (!draft || home || paused || dirty || times == null || times.Length < 2 || (advanced && tab == 3)) return;
+            if (!draft || home || paused || dirty || times == null || times.Length < 2 || (advanced && tab == 3&&desk<0)) return;
             double elapsed = EditorApplication.timeSinceStartup - epoch;
             if (view == 0 && varied != null && varied.Advance(elapsed)) Repaint();
-            int k = (int)(elapsed * D.fps) % times.Length;
+            int k = (int)(elapsed * D.fps*(desk==AnimationDesk?playRate:1)) % times.Length;
             if (k >= 0 && (tick != k || frame != times[k])) { tick = k; frame = times[k]; Repaint(); }
         }
         void Cache()
@@ -222,21 +246,28 @@ namespace Tilekin.Editor
             return controls;
         }
 
-        internal float TabWidth => Mathf.Max(MinimumSize.x,position.width);
-        internal float TabHeight => Mathf.Max(MinimumSize.y,position.height);
+        internal float TabWidth => Mathf.Max(MinimumSize.x,position.width/uiScale);
+        internal float TabHeight => Mathf.Max(MinimumSize.y,position.height/uiScale-(lesson>=0?42:0));
 
         void OnGUI()
         {
-            // Unity can dock a tab below its floating minimum. Preserve access
-            // to every control even in a collapsed dock.
-            if(position.width>=MinimumSize.x && position.height>=MinimumSize.y)
+            if(!draft)return;
+            Shortcuts();
+            if(home||classicMode||!advanced)lesson=-1;
+            var old=GUI.matrix;
+            GUI.matrix=Matrix4x4.Scale(new Vector3(uiScale,uiScale,1))*old;
+            float top=lesson>=0?42:0;
+            try
             {
-                DrawWorkspace();
-                return;
+                if(lesson>=0)LessonBar();
+                var box=new Rect(0,top,position.width/uiScale,Math.Max(1,position.height/uiScale-top));
+                bool scroll=box.width<MinimumSize.x||box.height<MinimumSize.y;
+                if(scroll)mainScroll=GUI.BeginScrollView(box,mainScroll,new Rect(0,0,TabWidth,TabHeight));
+                else GUI.BeginGroup(box);
+                try{if(desk>=0)DrawDesk();else DrawWorkspace();}
+                finally{if(scroll)GUI.EndScrollView();else GUI.EndGroup();}
             }
-            var viewport = new Rect(0,0,position.width,position.height);
-            mainScroll=GUI.BeginScrollView(viewport,mainScroll,new Rect(0,0,TabWidth,TabHeight));
-            try { DrawWorkspace(); } finally { GUI.EndScrollView(); }
+            finally{GUI.matrix=old;}
         }
 
         void DrawWorkspace()
@@ -285,7 +316,7 @@ namespace Tilekin.Editor
                 int id=Layout.Cell((int)(u*Layout.Columns),(int)(v*8));
                 if(id<0 || (id>=Connections.Background && !D.HasBackground)) return;
                 hoverMessage=PieceName(id);
-                if(e.type==EventType.MouseDown && e.button==0) { cell=id; view=2; e.Use(); }
+                if(e.type==EventType.MouseDown && e.button==0) { if(e.shift)EditCel(id,frame);cell=id; view=2; e.Use(); }
                 return;
             }
             int x = (int)(u * 12), y = (int)(v * 9);

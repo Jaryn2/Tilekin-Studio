@@ -29,6 +29,7 @@ namespace Tilekin
     public class Part
     {
         public PartType type;
+        public LayerBlend blend;
         public bool classic;
         public bool visible = true, locked, lockColor, flip, internalLines;
         public int tint;
@@ -88,6 +89,11 @@ namespace Tilekin
         public int[] customPalette = new int[0];
         public List<Part> parts = new List<Part>();
         public List<Bitmap> edits = new List<Bitmap>(), library = new List<Bitmap>();
+        public List<Bitmap> frozen=new List<Bitmap>();
+        public int sourceFrames;
+        public int[] order=Array.Empty<int>();
+        public int Phases => sourceFrames>0&&order?.Length==frames?sourceFrames:Frames;
+        public int SourceFrame(int slot)=>sourceFrames>0&&order?.Length==frames&&slot>=0&&slot<frames?order[slot]:slot;
         public bool syncStart;
         public int speedVariation;
         public RuleSettings rules = new RuleSettings();
@@ -109,6 +115,10 @@ namespace Tilekin
         public void Shuffle(int key) { var rng = new Random(key); foreach (var part in parts) part.Shuffle(rng); }
         public void Accept()
         {
+            frozen ??= new List<Bitmap>();
+            if(sourceFrames<0||sourceFrames>16||frozen.Count>1024||frozen.Any(b=>b==null||!b.Valid||(uint)b.cell>=64||(uint)b.frame>=16)||
+               sourceFrames>0&&(order==null||order.Length>16||order.Any(i=>i<0||i>=sourceFrames)))
+                throw new ArgumentException("Invalid timeline or locked artwork.");
             (tools ??= new Workshop()).Check();
             (rules ??= new RuleSettings()).Validate();
             if (single != null && single.enabled) single.Validate();

@@ -1,4 +1,8 @@
-# Tilekin 6.0 compatibility checks for Unity 6000.3
+# Tilekin 7.0 compatibility checks for Unity 6000.3
+
+[Studio tools walkthrough](StudioTools.md)
+
+The 7.0 checks add 2,654 assertions for editing, frame mapping, blending, rule patterns and test grids. In a disposable Unity project, qa/StudioToolsCheck.cs exercises multi-frame locks, duplicated frames, variations, saved checkpoints, GIF output, rule coverage, palette creation and re-export backups. Three GIFs decoded independently at 8, 16 and 64 pixels. The Editor walkthrough included click-to-edit, drawing, frame and layer dragging, hold changes, map painting and rule ordering. The seam hint compares opposing fill edges. The square layout sandbox helps inspect artwork and does not simulate Unity physics.
 
 [Workshop guide and feature inventory](Workshop.md)
 
@@ -83,4 +87,4 @@ The Unity 6.7 test selected Classic from Home, painted, switched directly to Adv
 | Animation library | 14 effects × 3 intensities | 42 |
 | Perspectives | Top down, side view and isometric | 3 |
 
-These totals count procedural variants. The 18,955 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.
+These totals count procedural variants. The 21,609 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.

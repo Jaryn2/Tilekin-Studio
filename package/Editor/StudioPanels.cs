@@ -17,6 +17,7 @@ namespace Tilekin.Editor
         {
             LayerTable();
             var part=P;
+            Materials(part);
             var options=ClassicTransfer.Options(part);
             if (part.classic && (part.type == PartType.Surface || part.type == PartType.Base))
                 ClassicMaterials(part);
@@ -217,6 +218,7 @@ namespace Tilekin.Editor
 
         void Motion()
         {
+            DeskButton("Open visual timeline",AnimationDesk);
             Title("Animation");
             D.animate = Toggle("Animate", D.animate);
             if (D.parts[0].classic) D.originalMotion = Toggle("Classic only", D.originalMotion);
@@ -239,7 +241,7 @@ namespace Tilekin.Editor
                 D.holds[i] = EditorGUILayout.IntSlider(D.holds[i], 1, 8); End();
             }
             GUILayout.Label((D.Timeline().Length / (float)D.fps).ToString("0.00") + " seconds per cycle");
-            if (Btn("Edit selected frame")) { paused = true; GoTab(3); LoadTile(); }
+            if (Btn("Edit selected frame"))EditCel(cell,frame);
             Note("Holds repeat each frame for the selected number of ticks. Exported PNGs store unique frame slots. Unity brushes apply the timing.");
         }
 

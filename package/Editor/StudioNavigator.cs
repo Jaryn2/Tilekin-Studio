@@ -33,11 +33,11 @@ namespace Tilekin.Editor
             "Replace|Find|Replace with|Tolerance|Grade|Hue|Saturation|Lightness|Contrast|Warmth|Add adjustment",
             "Use weights|Avoid repeats|Patch size|Pattern seed|Diagonal bands|Hide unused|Fill|Hue ±|Saturation ±|Light ±|Equal|Reverse|Rare details|Shuffle slots|Normalize|Paint a full test patch",
             "Material|Label|Neighbor|Third tile|Transition|Strength %|Depth|Use diagonals|Foam FPS|Foam frame|Quarter turns|Coastal starter|Build transition palette|Add current fill|Add PNG",
-            "Animate|Frames|Speed|Reverse|Start offset|Rest ticks|Extra rest ≤|Repeat %|Active %|Playback|Wind gusts|Flow wave|Ticks right|Ticks up|Layer|Loops|Travel X|Travel Y|Random starts|Speed variation ±%|Draw motion mask|Apply canvas|Invert motion mask|Import animated PNG strip or grid",
+            "Timeline and GIF export|Animate|Frames|Speed|Reverse|Start offset|Rest ticks|Extra rest ≤|Repeat %|Active %|Playback|Wind gusts|Flow wave|Ticks right|Ticks up|Layer|Loops|Travel X|Travel Y|Random starts|Speed variation ±%|Draw motion mask|Apply canvas|Invert motion mask|Import animated PNG strip or grid",
             "Enable|Rain|Wetness|Snow|Snow % / s|Ice|Wind|Wind speed|New grass|Moss|Corruption|Spread|Footprints|Ripples|Bend grass|Glints|Glow ink|Blend seconds|Effect|Color|Coverage %",
-            "Feature|Shape|Link canvas|Lock ink here|Lock on all|Rotate|Mirror X|Mirror Y|Cut painted pixels|Draw center|Edit canvas|Import Compact or Hollow PNG|Unpack arbitrary grid to library",
-            "Default|Trace alpha|Shape|Override|Use friction|Friction|Material|Move factor|Step damage|Surface name|Step sound|Step effect|Place prefab|Frequency %|Min gap|Top only|Mirror props",
-            "Rule Tile|Connections|Interior fills|Rule animation|Test neighbors|Custom rules|Separate maps|Lighting PNGs|Emission min|Settings JSON|Live preview|Width|Existing brush|Painted map|Build Unity set|Tile Palette|Check match|Update existing artwork…",
+            "Inspect all tiles|Feature|Shape|Link canvas|Lock ink here|Lock on all|Rotate|Mirror X|Mirror Y|Cut painted pixels|Draw center|Edit canvas|Import Compact or Hollow PNG|Unpack arbitrary grid to library",
+            "Inspect collisions on map|Default|Trace alpha|Shape|Override|Use friction|Friction|Material|Move factor|Step damage|Surface name|Step sound|Step effect|Place prefab|Frequency %|Min gap|Top only|Mirror props",
+            "Test rules|Export preview|Rule Tile|Connections|Interior fills|Rule animation|Test neighbors|Custom rules|Separate maps|Lighting PNGs|Emission min|Settings JSON|Live preview|Width|Existing brush|Painted map|Build Unity set|Tile Palette|Check match|Update existing artwork…",
             "Category|Notes|First layer|Last layer|Search|Favorites only|Saved|Compare tile|Mark changes|Change|Roll seed|Save snapshot|Save group|Compare three variations"
         };
 
@@ -113,6 +113,11 @@ namespace Tilekin.Editor
             if(index<0||index>=matches.Count)return;
             var hit=matches[index];
             ClearSearch();
+            if(hit.key=="Timeline and GIF export"){NavigateDesk(AnimationDesk);return;}
+            if(hit.key=="Inspect all tiles"){NavigateDesk(Gallery);return;}
+            if(hit.key=="Test rules"){NavigateDesk(RuleDesk);return;}
+            if(hit.key=="Export preview"){NavigateDesk(Publish);return;}
+            if(hit.key=="Inspect collisions on map"){NavigateDesk(Sandbox);return;}
             Jump(hit.page);
             if(hit.key!="")
             {
@@ -204,12 +209,12 @@ namespace Tilekin.Editor
                     }
                 }
             }
-            PaintBox(r,Back,focused?Aqua:Rule);
+            PaintBox(r,TilesetExport.ColorOf(0x121820),focused?Aqua:Rule);
             GUI.DrawTexture(new Rect(r.x+8,r.center.y-8,16,16),Glyph(Lens));
             var field=new Rect(r.x+28,r.y+3,r.width-54,r.height-6);
             var style=new GUIStyle(EditorStyles.textField){fontSize=12,alignment=TextAnchor.MiddleLeft,padding=new RectOffset(2,2,0,0)};
             foreach(var state in new[]{style.normal,style.focused,style.hover,style.active})
-            {state.textColor=Chalk;state.background=null;state.scaledBackgrounds=Array.Empty<Texture2D>();}
+            {state.textColor=TilesetExport.ColorOf(0xf5f6ed);state.background=null;state.scaledBackgrounds=Array.Empty<Texture2D>();}
             bool changed=GUI.changed,hadResults=filterText.Trim().Length>0;
             GUI.SetNextControlName(SearchName);
             filterText=EditorGUI.TextField(field,filterText,style);
@@ -221,7 +226,7 @@ namespace Tilekin.Editor
                 focusSearch=false;Repaint();
             }
             if(filterText.Length==0&&!focused)Label(new Rect(field.x+2,field.y,r.width-34,field.height),
-                r.width>182?"Search Workshop":"Search",12,Faint);
+                r.width>182?"Search Workshop":"Search",12,TilesetExport.ColorOf(0xb1c1cd));
             if(filterText.Length>0&&KeyButton(new Rect(r.xMax-27,r.center.y-12,24,24),"×",false,"Clear search"))ClearSearch();
             GUI.changed=changed;
             FindSettings(filterText);
@@ -370,10 +375,11 @@ namespace Tilekin.Editor
                 if(!workshop)Jump(workPage);
                 GUIUtility.ExitGUI();
             }
-            float layout=workshop?38:0;
+            float layout=workshop?70:0;
             SearchBox(new Rect(x+left+8,top,w-left-layout-8,31));
             if(workshop)
             {
+                if(KeyButton(new Rect(x+w-66,top,30,31),"★",false,"Favorite settings"))StarMenu();
                 var button=new Rect(x+w-32,top,32,31);
                 if(NavButton(button,"",LayoutGlyph,false,"Workshop layout"))NavMenu(button,true);
             }

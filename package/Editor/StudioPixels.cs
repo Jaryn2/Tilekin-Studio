@@ -19,7 +19,8 @@ namespace Tilekin.Editor
         bool selected;
         void Canvas(Bitmap b)
         {
-            canvas = b; selected = false; paintDirty = true; Repaint();
+            if(!ConfirmCanvas())return;
+            canvas = b;unsavedCanvas=false; selected = false; paintDirty = true; Repaint();
         }
         void LoadTile()
         {
@@ -36,22 +37,23 @@ namespace Tilekin.Editor
                 if (pixelTex) DestroyImmediate(pixelTex);
                 pixelTex = Texture(canvas.pixels, canvas.size); paintDirty = false;
             }
-            Title("Pixel canvas   /   " + canvas.size + " px");
-            tool = (Tool)GUILayout.SelectionGrid((int)tool, Enum.GetNames(typeof(Tool)), 4, Height(48));
+            CanvasBar();
             float w = Mathf.Max(180, Mathf.Min(pixelWidth,pixelHeight));
             Row(); GUILayout.FlexibleSpace();
             Rect r = GUILayoutUtility.GetRect(w, w, Width(w), Height(w)); GUILayout.FlexibleSpace(); End();
-            Checker(r); GUI.DrawTexture(r, pixelTex); Onions(r);
-            if (grid) Lines(r, canvas.size, canvas.size);
-            PixelEvent(r);
+            CanvasStage(r);
+            Row();if(Btn("Apply pixels"))ApplyCel();
+            if(Btn("All tiles"))NavigateDesk(Gallery);
+            if(Btn("Timeline"))NavigateDesk(AnimationDesk);End();
+            Row();repeatView=GUILayout.Toggle(repeatView,"Neighbors","Button");radial=GUILayout.Toggle(radial,"4-way rotation","Button");End();
             Row(); grid = GUILayout.Toggle(grid, "Grid", "Button"); wrap = GUILayout.Toggle(wrap, "Wrap", "Button");
             mx = GUILayout.Toggle(mx, "Mirror X", "Button"); my = GUILayout.Toggle(my, "Mirror Y", "Button"); End();
             Row(); if (Btn("Rotate 90°")) TransformPixels(false, false, true);
             if (Btn("Flip X")) TransformPixels(true, false, false); if (Btn("Flip Y")) TransformPixels(false, true, false); End();
-            Note("Right-click samples a color. Drag a selection, then drag it with Move. Wrap paints across opposite edges.");
+            Note("Scroll to zoom. Alt-drag to pan. Right-click to sample. Drag selection corners to resize or use Move.");
             Note("The canvas is a scratch copy. Apply it or save a component before loading another tile.");
         }
-        void TransformPixels(bool x, bool y, bool r) { PixelTools.Transform(canvas, x, y, r); selected = false; paintDirty = true; Repaint(); }
+        void TransformPixels(bool x, bool y, bool r) { PixelTools.Transform(canvas, x, y, r);unsavedCanvas=true; selected = false; paintDirty = true; Repaint(); }
         void PixelEvent(Rect r)
         {
             int n = canvas.size;
@@ -66,20 +68,23 @@ namespace Tilekin.Editor
                 if (tool == Tool.Move && dragging) sel.position += (Vector2)(pos - anchor) * unit;
                 EditorGUI.DrawRect(sel, new Color(.4f, 1, .75f, .25f));
                 GUI.Box(sel, "");
+                if(tool==Tool.Move||tool==Tool.Select)SizeHandles(r,pos,left,top,right,bottom);
+                if(resizing)return;
             }
             if (e.rawType == EventType.MouseUp && dragging)
             {
                 if (tool == Tool.Move && selected)
                 {
                     PixelTools.Move(canvas, left, top, right, bottom, x - anchor.x, y - anchor.y, wrap);
-                    selected = false; paintDirty = true;
+                    selected = false; unsavedCanvas=paintDirty = true;
                 }
                 dragging = false; Repaint();
             }
-            if (!r.Contains(e.mousePosition)) return;
+            if (!r.Contains(e.mousePosition)||e.alt||e.button==2) return;
             if (e.type == EventType.MouseDown)
             {
-                if (e.button == 1 || tool == Tool.Pick) { color = canvas.pixels[x + n * y]; if (color < 0) { tool = Tool.Erase; color = 0; } e.Use(); Repaint(); return; }
+                if (e.button == 1 || tool == Tool.Pick) { color = canvas.pixels[x + n * y]; RememberInk(color);if (color < 0) { tool = Tool.Erase; color = 0; } e.Use(); Repaint(); return; }
+                if(tool!=Tool.Select&&tool!=Tool.Move&&tool!=Tool.Erase)RememberInk(color);
                 dragging = true; previous = anchor = pos;
                 if (tool == Tool.Select) { selected = true; start = end = pos; }
             }
@@ -99,14 +104,22 @@ namespace Tilekin.Editor
                 }
                 int steps = Math.Max(1, Math.Max(Math.Abs(x - previous.x), Math.Abs(y - previous.y)));
                 for (int i = 1; i <= steps; i++)
-                    PixelTools.Dab(canvas, Mathf.RoundToInt(Mathf.Lerp(previous.x, x, i / (float)steps)),
-                        Mathf.RoundToInt(Mathf.Lerp(previous.y, y, i / (float)steps)), tool == Tool.Erase ? -1 : color, brushSize, wrap, mx, my, stamp);
+                {
+                    int u=Mathf.RoundToInt(Mathf.Lerp(previous.x,x,i/(float)steps)),v=Mathf.RoundToInt(Mathf.Lerp(previous.y,y,i/(float)steps));
+                    for(int turn=0;turn<(radial?4:1);turn++)
+                    {
+                        PixelTools.Dab(canvas,u,v,tool==Tool.Erase?-1:color,brushSize,wrap,mx,my,stamp);
+                        (u,v)=(n-1-v,u);
+                    }
+                }
             }
+            if(tool!=Tool.Select&&tool!=Tool.Move)unsavedCanvas=true;
             previous = pos; paintDirty = true; e.Use(); Repaint();
         }
         void PixelControls()
         {
             if (canvas == null || !canvas.Valid) LoadTile();
+            Title(PieceName(cell)+"   ·   Frame "+(frame+1));
             OnionPanel();
             Title("Scratch bitmap");
             Row(); if (Btn("Blank")) Canvas(PixelTools.Blank(D.size));
@@ -118,6 +131,7 @@ namespace Tilekin.Editor
             }); End();
             brushSize = Slide("Brush size", brushSize, 1, Math.Max(1, canvas.size));
             Row(); GUILayout.Label("Ink", Width(54)); color = Pick(color); End();
+            InkHistory();
             active = Choose("Sample layer", active, LayerNames());
             Row(); foreach (int c in P.colors)
             {
@@ -132,29 +146,23 @@ namespace Tilekin.Editor
                 if(surface==null || surface.classic)ShowNotification(new GUIContent("Select a Studio surface first"));
                 else if(Array.Exists(canvas.pixels,c=>c>=0))
                 {
-                    surface.art=Scratch();surface.flat=false;surface.visible=true;D.single.enabled=true;
+                    unsavedCanvas=false;surface.art=Scratch();surface.flat=false;surface.visible=true;D.single.enabled=true;
                     D.single.Suggest(surface.art);surface.colors=SingleTile.PaletteOf(surface.art);D.tools.sequence.Clear();Jump(8);
                 }
             }
             Note("Uses this artwork as a new fill, keeping the preview map. Undo restores the previous design.");
             Title("Frame overrides");
-            cell = Slide("Cell", cell, 0, 63); frame = Slide("Frame", frame, 0, D.Frames - 1);
+            cell = Slide("Cell", cell, 0, 63); frame = Slide("Frame", frame+1, 1, D.Frames)-1;
             allFrames = Toggle("Every frame", allFrames);
             if (Btn("Load chosen tile into canvas")) LoadTile();
             Row();
-            if (Btn("Apply canvas"))
-            {
-                int f = allFrames ? -1 : frame;
-                D.edits.RemoveAll(e => e.cell == cell && (allFrames || e.frame == f));
-                var b = canvas.Copy(); b.cell = cell; b.frame = f; D.edits.Add(b); Invalidate();
-                ShowNotification(new GUIContent("Applied to cell " + cell));
-            }
+            if (Btn("Apply canvas"))ApplyCel();
             if (Btn("Clear override")) { D.edits.RemoveAll(b => b.cell == cell && (allFrames || b.frame == frame || b.frame < 0)); Invalidate(); }
             End();
             Note(D.edits.Count + " overrides. Edits are stored before whole-set grading. Change the frame and apply again to copy a cel.");
             Title("Components & custom brushes");
             canvas.name = EditorGUILayout.TextField("Name", canvas.name);
-            if (Btn("Save copy to design")) { D.library.Add(canvas.Copy()); selectedArt = D.library.Count - 1; }
+            if (Btn("Save copy to design")) { unsavedCanvas=false;D.library.Add(canvas.Copy()); selectedArt = D.library.Count - 1; }
             if (D.library.Count > 0)
             {
                 ArtChoice(); Row();

@@ -27,10 +27,10 @@ namespace Tilekin.Editor
             float w=TabWidth,h=TabHeight;
             bool narrow=w<SplitWidth;
             float top=narrow?115:51;
-            if(EditorGUIUtility.isProSkin)EditorGUI.DrawRect(new Rect(0,0,w,h),Panel);
+            EditorGUI.DrawRect(new Rect(0,0,w,h),InspectorSurface);
             if(narrow)
             {
-                EditorGUI.DrawRect(new Rect(0,0,w,h),Ink);
+                EditorGUI.DrawRect(new Rect(0,0,w,top),Back);
                 GUI.BeginGroup(new Rect(8,0,w-16,top));
                 CompactToolbar(w-16,false);
                 guidedControls=PaneSwitch(0,80,w-16,guidedControls);
@@ -38,7 +38,7 @@ namespace Tilekin.Editor
             }
             else
             {
-                EditorGUI.DrawRect(new Rect(0,0,w,51),Ink);
+                EditorGUI.DrawRect(new Rect(0,0,w,51),Back);
                 if (ActionButton(new Rect(9,9,72,32),"‹ Home")) GoHome();
                 D.title=EditorGUI.TextField(new Rect(95,14,w-578,23),D.title);
                 Label(new Rect(w-471,9,79,31),D.size+" px",12,Muted,true);
@@ -127,7 +127,7 @@ namespace Tilekin.Editor
             {
                 var r=new Rect(x+w/5*i,foot+82,w/5-4,48);
                 int k=slots[i];
-                EditorGUI.DrawRect(r,view==2 && cell==k?Sea:Ink);
+                EditorGUI.DrawRect(r,view==2 && cell==k?Sea:Back);
                 var tile=new Rect(r.center.x-15,r.y+1,30,30);
                 GUI.DrawTextureWithTexCoords(tile,sheets[frame],SheetUV(k));
                 Label(new Rect(r.x,r.y+30,r.width,17),names[i],10,Muted,false,TextAnchor.MiddleCenter);
@@ -260,6 +260,7 @@ namespace Tilekin.Editor
             int type=D.road?1:D.view==View.Isometric?3:D.view==View.Platformer?2:0;
             var patch=draft.map;
             var next=SingleTile.Create(b,D.size,type,edgeChoice);
+            next.frozen=D.frozen?.Select(t=>t.Copy()).ToList()??new System.Collections.Generic.List<Bitmap>();
             NewDesign(next); draft.map=patch; EnterGuide(1);
         }
         void DrawEdges()

@@ -19,6 +19,7 @@ namespace Tilekin.Editor
         static readonly string[] Slots={"Top","Right","Bottom","Left","Outer NE","Outer SE","Outer SW","Outer NW","Inner NE","Inner SE","Inner SW","Inner NW"};
         void Jump(int index)
         {
+            focusCanvas=false;
             if(!workshop)priorTab=tab;
             scrollToPage=true;
             hiddenGroups&=~(1<<Family(index));
@@ -31,6 +32,10 @@ namespace Tilekin.Editor
             EditorGUILayout.BeginHorizontal();
             GUILayout.Space(30);
             EditorGUILayout.BeginVertical();
+            if(workPage==6)DeskButton("Timeline and GIF export",AnimationDesk);
+            if(workPage==8)DeskButton("Inspect all tiles",Gallery);
+            if(workPage==9)DeskButton("Inspect collisions on map",Sandbox);
+            if(workPage==10){Row();DeskButton("Test rules",RuleDesk);DeskButton("Export preview",Publish);End();}
             switch(workPage)
             {
                 case 0: MixPanel(); break;

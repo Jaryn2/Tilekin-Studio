@@ -523,3 +523,49 @@ Console.WriteLine((checks-beforeMotion)+" motion checks including offsets and pr
     Check(rejected52,"conflicting rule masks");
     Console.WriteLine("Rule Tiles • "+(checks-start)+" assertions. "+checks+" total.");
 }
+{
+    int baseline=checks;
+    foreach(int size in Library.Sizes)
+    {
+        var design=Library.Preset(0);design.size=size;design.animate=true;design.frames=4;
+        design.edits.Add(new Bitmap(1,new[]{0x112233}){frame=3,cell=46});
+        design.holds[3]=5;
+        var before=new Loom(design);
+        int[][] original=Enumerable.Range(0,4).Select(i=>before.Sheet(i)).ToArray();
+        StudioEditing.Remap(design,new[]{3,1,3,0,2});
+        design.Accept();
+        Check(design.holds[0]==5&&design.holds[2]==5,"duplicate duration");
+        var after=new Loom(design);
+        for(int j=0;j<5;j++)Check(after.Sheet(j).SequenceEqual(original[new[]{3,1,3,0,2}[j]]),"non-destructive reorder");
+        StudioEditing.Remap(design,new[]{0,1,3,4});
+        StudioEditing.Remap(design,new[]{0,-1,1,2,3});
+        Check(new Loom(design).Sheet(1).All(c=>c<0),"insert blank");
+        var keepFrames=Enumerable.Range(0,design.Frames).Select(i=>new Loom(design).Tile(6,i)).ToArray();
+        StudioEditing.Freeze(design,6);
+        for(int j=0;j<design.Frames;j++)Check(new Loom(design).Tile(6,j).SequenceEqual(keepFrames[j]),"retain each locked cel");
+        var frozen=new Loom(design).Tile(6,2);
+        design.brightness=-70;
+        Check(new Loom(design).Tile(6,2).SequenceEqual(frozen),"render lock");
+        StudioEditing.Freeze(design,6);
+        Check(!new Loom(design).Tile(6,2).SequenceEqual(frozen),"unlock");
+        Check(StudioEditing.SeamPixels(Enumerable.Repeat(0,size*size).ToArray(),size)==0);
+    }
+    var bits=new bool[108];StudioEditing.Paint(bits,12,9,0,107,2,true);
+    Check(bits.All(b=>b));StudioEditing.Paint(bits,12,9,0,0,3,false);Check(bits.All(b=>!b));
+    StudioEditing.Paint(bits,12,9,0,11,1,true);Check(bits.Count(b=>b)==12);
+    for(int mask=0;mask<256;mask++)
+    {
+        Array.Clear(bits);
+        for(int i=0;i<8;i++)bits[13+Connections.Dx[i]-12*Connections.Dy[i]]=(mask&(1<<i))!=0;
+        Check(StudioEditing.Neighbors(bits,12,9,1,1)==mask,"sandbox neighbors");
+    }
+    var b7=PixelTools.Blank(8);b7.pixels[0]=23;StudioEditing.ResizeSelection(b7,0,0,0,0,1,1,3,3);
+    Check(b7.pixels.Count(x=>x==23)==9&&b7.pixels[0]==-1);
+    foreach(var mode in Enum.GetValues<LayerBlend>())
+    for(int i=0;i<256;i++)
+    {
+        int rgb=StudioEditing.Composite(i*65793,0x7f00ff,mode);
+        Check(rgb>=0&&rgb<=0xffffff,"blend "+mode);
+    }
+    Console.WriteLine("Studio editing • "+(checks-baseline)+" assertions. "+checks+" total.");
+}
