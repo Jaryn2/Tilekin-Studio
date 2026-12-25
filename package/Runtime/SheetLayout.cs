@@ -5,6 +5,9 @@ namespace Tilekin
 {
     // Rendering, overrides, animation and brush logic always use the original
     // 64 cell IDs. Only presentation and slicing use physical sheet positions.
+#if UNITY_6000_7_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public sealed class SheetLayout
     {
         public const int Rows = 8;

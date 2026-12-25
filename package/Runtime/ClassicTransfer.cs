@@ -11,7 +11,7 @@ namespace Tilekin
         {
             var result = new Blueprint {
                 title = title, size = source.Size, seed = source.seed, seamless = false,
-                fps = source.speed, frames = source.Frames, animate = source.animate,
+                fps = source.speed, frames = source.Frames, animate = source.animate, syncStart = source.syncStart,
                 collision = source.solid ? Collision.Grid : Collision.None,
                 originalMotion = true
             };

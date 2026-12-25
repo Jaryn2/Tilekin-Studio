@@ -53,7 +53,7 @@ namespace Tilekin
         {
             var tile = ScriptableObject.CreateInstance<TerrainBrush>();
             tile.name = d.title + (background ? " Base" : " Brush");
-            tile.cells = cells; tile.seed = d.seed; tile.background = background; tile.framesPerSecond = d.fps;
+            tile.cells = cells; tile.seed = d.seed; tile.syncStart = d.syncStart; tile.background = background; tile.framesPerSecond = d.fps;
             tile.randomFill = d.randomFill; tile.footstep = d.footstep; tile.movement = d.movement;
             tile.physicsMaterial = material; tile.level = d.elevation;
             tile.sprite = cells[background ? 56 : 0].frames[0];

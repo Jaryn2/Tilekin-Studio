@@ -350,3 +350,45 @@ foreach(var layout49 in new[]{SheetLayout.Hollow,SheetLayout.Compact})
 Check(SheetLayout.Hollow.Cell(3,3)==0 && SheetLayout.Hollow.Cell(0,0)==Connections.Index(28,0,0,0),"Hollow orientation");
 Check(SheetLayout.Hollow.Cell(1,1)==Connections.Index(247,0,0,0),"Inside bend");
 Console.WriteLine((checks-beforeLayout)+" layout checks. "+checks+" total.");
+
+int beforeMotion=checks;
+for(int preset=0;preset<12;preset++)
+{
+    var recipe=Recipe.Preset(preset);
+    var renderer410=new PixelForge(recipe);
+    var changes=new int[64];
+    int[] frame0=renderer410.Sheet(0);
+    for(int i=1;i<recipe.Frames;i++) MotionCells.Compare(frame0,renderer410.Sheet(i),16,changes);
+    var moving=MotionCells.Moving(changes);
+    for(int id=0;id<64;id++)
+        Check(moving.Contains(id)==Enumerable.Range(1,recipe.Frames-1)
+            .Any(f=>!renderer410.Tile(id,f).SequenceEqual(renderer410.Tile(id,0))),"Visible motion detection");
+    if(preset==0) Check(moving[0]>=56,"Clover Cay should offer moving water");
+    if(preset==6) Check(moving[0]>=46 && moving[0]<56,"Moon Marsh should offer a moving interior");
+    if(recipe.Frames==1) Check(moving.Length==0,"Static terrain");
+}
+{
+    const int seed410=237;
+    var offsets=Enumerable.Range(-128,256).Select(x=>MotionCells.Offset(x,-7,0,seed410,8)).ToArray();
+    Check(offsets.Distinct().Count()==8 && offsets.All(f=>f>=0 && f<8),"Use the full timeline");
+    Check(offsets.SequenceEqual(Enumerable.Range(-128,256).Select(x=>MotionCells.Offset(x,-7,0,seed410,8))),"Stable after repaint");
+    Check(!offsets.SequenceEqual(Enumerable.Range(-128,256).Select(x=>MotionCells.Offset(x,-7,0,seed410+1,8))),"Seed changes starting frames");
+    Check(MotionCells.Offset(int.MinValue,int.MaxValue,-1,-53,1)==0,"Single frame");
+    var original=Recipe.Preset(0);
+    var motionDesign=ClassicTransfer.Create(original,"Motion");
+    Check(!motionDesign.syncStart,"Random starts by default");
+    original.syncStart=true;
+    Check(ClassicTransfer.Create(original,"Motion").syncStart,"Keep synchronized starts in Advanced");
+    var patch410=new Patch();
+    var colored=Enumerable.Range(0,4).Select(f=>Enumerable.Repeat(f,128*128).ToArray()).ToArray();
+    int[] FrameAt(int x,int y)=>colored[MotionCells.Offset(x,y,0,seed410,4)];
+    motionDesign.size=16;
+    int[] classicMap=patch410.Render(colored[0],seed410,FrameAt);
+    int[] studioMap=Loom.Preview(motionDesign,patch410,colored[0],out int mapWidth,FrameAt);
+    for(int x=0;x<12;x++) for(int row=0;row<9;row++)
+    {
+        int i=(row*mapWidth+x)*16, expected=MotionCells.Offset(x,8-row,0,seed410,4);
+        Check(classicMap[i]==expected && studioMap[i]==expected,"Map preview uses Unity cell coordinates");
+    }
+}
+Console.WriteLine((checks-beforeMotion)+" motion checks including offsets and previews. "+checks+" total.");

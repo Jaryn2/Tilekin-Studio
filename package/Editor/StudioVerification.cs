@@ -58,7 +58,10 @@ namespace Tilekin.Editor
                 var rule = AssetDatabase.LoadAssetAtPath<RuleTile>(prefix + " Rules.asset");
                 var animated = AssetDatabase.LoadAssetAtPath<AnimatedTile>(prefix + " Animation.asset");
                 Require(brush && brush.colliderType == Tile.ColliderType.Sprite && brush.cells.Length == 64, "Brush settings.");
-                Require(animated && animated.m_AnimatedSprites.Length == 8, "Timeline and holds.");
+                Require(rule is TilekinRuleTile rt && rt.source==brush && animated is TilekinAnimatedTile at && at.source==brush,
+                    "Palette animation settings.");
+                Require(brush.movingCells.Length>0 && animated && animated.m_AnimatedSprites.Length==8 &&
+                    animated.m_AnimatedSprites.SequenceEqual(brush.cells[brush.movingCells[0]].frames), "Motion shortcut or timing.");
                 Require(rule && rule.m_TilingRules.Count == 47, "Missing rules.");
                 for (int m = 0; m < 256; m++)
                 {
@@ -83,8 +86,10 @@ namespace Tilekin.Editor
                 var layout=SheetLayout.Hollow;
                 for(int k=0;k<Connections.Cells;k++)
                 {
-                    var fixedTile=palette.GetTile(new Vector3Int(layout.Column(k),-2-layout.Row(k))) as AnimatedTile;
-                    Require(fixedTile && fixedTile.m_AnimatedSprites.SequenceEqual(brush.cells[k].frames),"Manual tile or timing "+k);
+                    var fixedTile=palette.GetTile(new Vector3Int(layout.Column(k),-2-layout.Row(k)));
+                    if(brush.movingCells.Contains(k))
+                        Require(fixedTile is TilekinAnimatedTile moving && moving.source==brush && moving.m_AnimatedSprites.SequenceEqual(brush.cells[k].frames),"Animated piece "+k);
+                    else Require(fixedTile is Tile still && still.sprite==brush.cells[k].frames[0],"Static piece "+k);
                     for(int f=0;f<d.Frames;f++)
                     {
                         var rect=new Rect(layout.Column(k)*d.size,((d.Frames-f)*8-1-layout.Row(k))*d.size,d.size,d.size);

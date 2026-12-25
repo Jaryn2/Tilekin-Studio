@@ -217,6 +217,9 @@ namespace Tilekin.Editor
             }
             else Note("Classic motion uses four frames for water, foam and glimmer. Turn off Classic only to add an effect.");
             D.pingPong = Toggle("Ping-pong", D.pingPong);
+            D.syncStart = !Toggle("Random starts", !D.syncStart);
+            Note(D.Frames>1 ? "Use Add to Tile Palette. Moving tiles play as you paint in the Scene view and in Play Mode." :
+                "Enable Animate and choose at least two frames to export motion.");
             Title("Frame timing");
             for (int i = 0; i < D.Frames; i++)
             {

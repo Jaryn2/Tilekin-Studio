@@ -436,7 +436,7 @@ namespace Tilekin
             }
             return data;
         }
-        public static int[] Preview(Blueprint d, Patch map, int[] sheet, out int width)
+        public static int[] Preview(Blueprint d, Patch map, int[] sheet, out int width, Func<int,int,int[]> frameAt = null)
         {
             int n = d.size; bool iso = d.view == View.Isometric;
             width = iso ? 11 * n : 12 * n;
@@ -445,10 +445,11 @@ namespace Tilekin
             {
                 int x = 11 - row % 12, y = row / 12, k = map.Index(x, y, d.seed);
                 if (!d.randomFill && k >= 46) k = k < 56 ? 46 : 56;
+                var source = frameAt == null ? sheet : frameAt(x, Patch.Height - 1 - y);
                 int ox = iso ? (x + y) * n / 2 : x * n, oy = iso ? (11 - x + y) * n / 4 : y * n;
                 for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)
                     {
-                        int c = sheet[(k / 8 * n + j) * 8 * n + k % 8 * n + i]; if (c >= 0) data[(oy + j) * width + ox + i] = c;
+                        int c = source[(k / 8 * n + j) * 8 * n + k % 8 * n + i]; if (c >= 0) data[(oy + j) * width + ox + i] = c;
                     }
             }
             return data;

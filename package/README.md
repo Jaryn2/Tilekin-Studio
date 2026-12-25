@@ -1,4 +1,4 @@
-# Tilekin Studio 4.9.0 for Unity 6000.3
+# Tilekin Studio 4.10.0 for Unity 6000.3
 
 Open **Tools → Tilekin → Studio** after the package finishes compiling. Select **User guide** on Home or choose **Tools → Tilekin → User Guide**. The [illustrated handbook](Documentation~/StartHere.html) works offline.
 
@@ -26,6 +26,18 @@ In Package Manager, select Tilekin, open **Samples** and import **First terrain*
 4. Select a scene Tilemap as the active target and paint. Appended sets go below the existing tiles. Zoom out if they are outside the current view.
 
 Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
+
+### Paint animated tiles
+
+1. Try **Classic → Clover Cay**. Leave **Animation on** and **Random starts** enabled. Choose **Add to Tile Palette → Create new palette**.
+2. In Unity's Tile Palette, select the second cell in the top row (Base) and paint a patch of water on your scene Tilemap. The fourth slot is a shortcut to a single moving piece when the design has visible motion. The first slot connects terrain. You can also paint individual shapes below the gap.
+3. Watch the water move in Scene view and in Play Mode. No Animator, extra script or animation clip is needed. An unchanged grass fill stays still even when its shoreline moves.
+
+**Random starts** uses the cell coordinates and design seed to pick a starting point in the loop. Tiles keep their speed, holds and ping-pong order. Repainting the same spot keeps its offset. Some neighbors can share a frame. For a wave that should move as one, switch **Random starts** to **Start together** in Classic, or clear **Random starts** under **Advanced → Motion** or **Guided → Export** before building. The map preview shows the timing. Sheet view keeps the authored frames in order.
+
+**Tools → Tilekin → Preview animations in Scene** is on by default. Turn it off to pause editor previews without changing gameplay. If a tile stays still, check that the Tilemap's Animation Frame Rate is above zero and use a generated palette tile. A PNG contains the artwork alone.
+
+**Upgrading from 4.9** — Existing connected brushes pick up the new timing automatically. Export a fresh palette for the moving shortcut and randomized starts on individual pieces and Rule Tiles. Existing scenes keep their asset references. Repaint older fixed or rule-based tiles with the new assets to use their randomized starts.
 
 ### Resize the Studio tab
 
@@ -63,9 +75,9 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 ## Install from a download
 
-For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.9.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.10.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
 
-If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.9.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
+If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.10.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
 ## Update an existing project
 

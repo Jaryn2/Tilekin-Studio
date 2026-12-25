@@ -28,18 +28,29 @@ namespace Tilekin.Editor
             return tex;
         }
 
-        public static byte[] Png(Recipe r,SheetLayout layout=null)
+        public static byte[] Png(Recipe r,SheetLayout layout=null) => ClassicFrames(r,layout,null);
+
+        static byte[] ClassicFrames(Recipe r,SheetLayout layout,int[] changes)
         {
             var forge=new PixelForge(r);
-            return EncodeFrames(forge.Sheet,16,r.scale,r.Frames,layout??SheetLayout.Hollow);
+            return EncodeFrames(forge.Sheet,16,r.scale,r.Frames,layout??SheetLayout.Hollow,changes);
         }
 
-        static byte[] EncodeFrames(Func<int,int[]> render,int size,int scale,int count,SheetLayout layout)
+        static byte[] EncodeFrames(Func<int,int[]> render,int size,int scale,int count,SheetLayout layout,int[] changes)
         {
             int width=layout.Columns*size, stride=width*size*SheetLayout.Rows;
             var data=new int[stride*count];
+            int[] first=null;
             for(int f=0;f<count;f++)
-                Array.Copy(layout.Arrange(render(f),size),0,data,f*stride,stride);
+            {
+                var pixels=render(f);
+                if(changes!=null)
+                {
+                    if(f==0) first=pixels;
+                    else MotionCells.Compare(first,pixels,size,changes);
+                }
+                Array.Copy(layout.Arrange(pixels,size),0,data,f*stride,stride);
+            }
             var tex=Texture(data,width,scale);
             try { return tex.EncodeToPNG(); }
             finally { Object.DestroyImmediate(tex); }
@@ -129,6 +140,7 @@ namespace Tilekin.Editor
             var tile = ScriptableObject.CreateInstance<TerrainBrush>();
             tile.cells = cells;
             tile.seed = r.seed;
+            tile.syncStart = r.syncStart;
             tile.background = background;
             tile.sprite = cells[background ? 56 : 0].frames[0];
             tile.framesPerSecond = r.speed;
@@ -213,12 +225,14 @@ namespace Tilekin.Editor
             Snapshot(source, prefix + " Design.asset");
             string path = prefix + ".png";
             var r=source.recipe;
-            File.WriteAllBytes(path, Png(r,layout));
+            var changes=new int[Connections.Cells];
+            File.WriteAllBytes(path,ClassicFrames(r,layout,changes));
             var cells = Slice(path,r.Size,r.Frames,r.backdrop,r.Size,null,layout);
             var terrain = Brush(prefix + " Brush.asset", source.recipe, cells, false);
             var ground = source.recipe.backdrop ? Brush(prefix + " Base.asset", source.recipe, cells, true) : null;
+            var motion=PaintAnimation(prefix,terrain,changes);
             MakePrefab(prefix + " Sample.prefab", source.patch, terrain, ground, false);
-            WritePalette(prefix,palettePath,layout,terrain,ground,null,null,null);
+            WritePalette(prefix,palettePath,layout,terrain,ground,null,null,motion);
             AssetDatabase.SaveAssets();
             return dir;
         }

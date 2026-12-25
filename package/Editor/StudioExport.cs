@@ -10,11 +10,13 @@ namespace Tilekin.Editor
 {
     public static partial class TilesetExport
     {
-        public static byte[] StudioPng(Blueprint d, SheetLayout layout=null)
+        public static byte[] StudioPng(Blueprint d, SheetLayout layout=null) => StudioFrames(d,layout,null);
+
+        static byte[] StudioFrames(Blueprint d, SheetLayout layout,int[] changes)
         {
             d.Accept();
             var loom=new Loom(d);
-            return EncodeFrames(loom.Sheet,d.size,1,d.Frames,layout??SheetLayout.Hollow);
+            return EncodeFrames(loom.Sheet,d.size,1,d.Frames,layout??SheetLayout.Hollow,changes);
         }
         public static string Folder(string parent, string name)
         {
@@ -26,7 +28,8 @@ namespace Tilekin.Editor
         }
         public static RuleTile Rules(Blueprint d, TerrainBrush tile)
         {
-            var asset = ScriptableObject.CreateInstance<RuleTile>();
+            var asset = ScriptableObject.CreateInstance<TilekinRuleTile>();
+            asset.source = tile;
             asset.m_DefaultSprite = tile.sprite; asset.m_DefaultColliderType = tile.colliderType;
             for (int k = 0; k <= 46; k++)
             {
@@ -65,7 +68,8 @@ namespace Tilekin.Editor
             string dir = Folder(parent, d.title), prefix = dir + "/" + Path.GetFileName(dir);
             var copy = Object.Instantiate(source); copy.hideFlags = HideFlags.None;
             AssetDatabase.CreateAsset(copy, prefix + " Design.asset");
-            File.WriteAllBytes(prefix + ".png", StudioPng(d,layout));
+            var changes=new int[Connections.Cells];
+            File.WriteAllBytes(prefix + ".png", StudioFrames(d,layout,changes));
             bool hasBase = d.HasBackground;
             var raw = Slice(prefix + ".png", d.size, d.Frames, hasBase, d.Ppu, d, layout);
             var cells = SeasonPlayer.Order(d, raw.Select(c => c.frames).ToArray());
@@ -74,14 +78,7 @@ namespace Tilekin.Editor
             var bg = hasBase ? SeasonPlayer.Create(d, true, cells) : null;
             if (bg) AssetDatabase.CreateAsset(bg, prefix + " Base.asset");
             var rule = Rules(d, tile); AssetDatabase.CreateAsset(rule, prefix + " Rules.asset");
-            AnimatedTile motion = null;
-            if (d.Frames > 1)
-            {
-                motion = ScriptableObject.CreateInstance<AnimatedTile>();
-                motion.m_AnimatedSprites = cells[46].frames; motion.m_MaxSpeed = motion.m_MinSpeed = d.fps;
-                motion.m_TileColliderType = tile.colliderType;
-                AssetDatabase.CreateAsset(motion, prefix + " Animation.asset");
-            }
+            var motion=PaintAnimation(prefix,tile,changes);
             MakePrefab(prefix + " Sample.prefab", source.map, tile, bg, false, copy);
             WritePalette(prefix,palettePath,layout,tile,bg,copy,rule,motion);
             AssetDatabase.SaveAssets(); return dir;

@@ -27,6 +27,18 @@ In Package Manager, select Tilekin, open **Samples** and import **First terrain*
 
 Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
 
+### Paint animated tiles
+
+1. Try **Classic → Clover Cay**. Leave **Animation on** and **Random starts** enabled. Choose **Add to Tile Palette → Create new palette**.
+2. In Unity's Tile Palette, select the second cell in the top row (Base) and paint a patch of water on your scene Tilemap. The fourth slot is a shortcut to a single moving piece when the design has visible motion. The first slot connects terrain. You can also paint individual shapes below the gap.
+3. Watch the water move in Scene view and in Play Mode. No Animator, extra script or animation clip is needed. An unchanged grass fill stays still even when its shoreline moves.
+
+**Random starts** uses the cell coordinates and design seed to pick a starting point in the loop. Tiles keep their speed, holds and ping-pong order. Repainting the same spot keeps its offset. Some neighbors can share a frame. For a wave that should move as one, switch **Random starts** to **Start together** in Classic, or clear **Random starts** under **Advanced → Motion** or **Guided → Export** before building. The map preview shows the timing. Sheet view keeps the authored frames in order.
+
+**Tools → Tilekin → Preview animations in Scene** is on by default. Turn it off to pause editor previews without changing gameplay. If a tile stays still, check that the Tilemap's Animation Frame Rate is above zero and use a generated palette tile. A PNG contains the artwork alone.
+
+**Upgrading from 4.9** — Existing connected brushes pick up the new timing automatically. Export a fresh palette for the moving shortcut and randomized starts on individual pieces and Rule Tiles. Existing scenes keep their asset references. Repaint older fixed or rule-based tiles with the new assets to use their randomized starts.
+
 ### Resize the Studio tab
 
 Drag the edge of the window or a dock divider. In a wide tab the preview and controls sit side by side. Below 784 Unity UI points, use **Preview** and **Customize** to switch between them. For pixel editing choose **Customize → Pixels**, then **Pixel canvas**. Resizing keeps the design, map and scratch pixels intact.
@@ -144,7 +156,7 @@ The standard sizes are 8, 16, 24, 32, 48 and 64 logical pixels. The procedural r
 
 Hollow uses 20 columns and eight rows per frame. Compact uses eight columns and eight rows. Frames stack vertically. Logical IDs follow the Compact order, counted from the top left. Use SheetLayout.Hollow.Column(id) and Row(id) for the physical sprite location. Slots 0–45 are exposed masks. Slots 46–55 are ten interiors. Slots 56–63 contain the base and remain unsliced with Base off. Eight input bits run clockwise from north. Diagonal bits count only where both adjacent sides touch. The result is 47 canonical masks for all 256 inputs. The isometric grid uses a 2:1 diamond within a square sprite. Its map preview supports painting without the rectangular grid overlay.
 
-The connected brush supports animation and position-based fill variation together. The native Rule Tile uses random interiors on static output and the first interior sequence for animated output. The Animated Tile asset plays that sequence without adjacency rules. Pick one type of brush per connected region.
+The connected brush supports animation and position-based fill variation together. The Tilekin Rule Tile uses random interiors on static output and the first interior sequence for animated output. The Animation shortcut plays a visibly changing fill, base or edge without adjacency rules. Keep Tilekin and Tilemap Extras installed for these assets. Pick one type of brush per connected region.
 
 Collision can be None, Grid or a custom polygon. Enter a simple perimeter with 3–16 vertices in normalized coordinates, starting at the bottom left. Shape presets include a diamond, a platform and a box. The physics shape is shared across foreground cells, including corners. PhysicsMaterial2D belongs to the sample TilemapCollider2D. For differing physical materials use separate Tilemaps. Movement and footstep settings are metadata for your own player controller or sound library.
 

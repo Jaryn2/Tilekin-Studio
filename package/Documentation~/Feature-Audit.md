@@ -1,4 +1,6 @@
-# Tilekin 4.9 compatibility checks for Unity 6000.3
+# Tilekin 4.10 compatibility checks for Unity 6000.3
+
+Motion tests include 889 generator checks and a Unity 6000.7 painting test. The test used 11 palette picks across Classic and Advanced, including a held and reversed sequence. It compared 21 identical water tiles with randomized starts against 21 synchronized tiles at double the normal Tilemap rate. Offsets matched in Scene view, after saving and reopening the scene, in Play Mode and after returning to edit mode. Preview frames left the saved scene clean.
 
 Sheet checks include 1,474 assertions on both layouts, slot placement, orientation and blank cells. Unity 6000.7 checks cover direct palette creation and selection, appending below existing content, fixed animated pieces, reload, and preserving the original compact PNG.
 
@@ -69,4 +71,4 @@ The Unity 6.7 test selected Classic from Home, painted, switched directly to Adv
 | Animation library | 14 effects × 3 intensities | 42 |
 | Perspectives | Top down, side view and isometric | 3 |
 
-These totals count procedural variants. The 13,300 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.
+These totals count procedural variants. The 14,189 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.

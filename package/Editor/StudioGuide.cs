@@ -327,6 +327,7 @@ namespace Tilekin.Editor
             D.ppu=Mathf.Clamp(EditorGUILayout.IntField("Pixels per unit",D.ppu),0,4096);
             Note("Leave at zero for one tile per grid unit.");
             D.collision=(Collision)EditorGUILayout.EnumPopup("Collision",D.collision);
+            if(D.Frames>1) D.syncStart=!Toggle("Random starts",!D.syncStart);
             bool empty=FromTile && InputPart.art.pixels.All(c=>c<0);
             if(empty) EditorGUILayout.HelpBox("Draw or import a tile on the Source tab first.",MessageType.Warning);
             using(new EditorGUI.DisabledScope(empty))

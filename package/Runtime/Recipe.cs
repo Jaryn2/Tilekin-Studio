@@ -19,6 +19,7 @@ namespace Tilekin
         public int darkness, saturation, hue;
         public bool trim = true, decorate = true, backdrop = true, animate = true, solid;
         public Ink[] ink = { new Ink(), new Ink(), new Ink(), new Ink() };
+        public bool syncStart;
         public int Frames => animate && ((surface >= 18) || (backdrop && ground >= 18) ||
             (decorate && detail == 7) || (trim && border == 2)) ? 4 : 1;
         public int Size => 16 * scale;

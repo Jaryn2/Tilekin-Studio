@@ -29,14 +29,15 @@ namespace Tilekin
             }
             return Connections.Index(m, x, Height - 1 - y, seed, !paint[x + y * Width]);
         }
-        public int[] Render(int[] sheet, int seed)
+        public int[] Render(int[] sheet, int seed, Func<int,int,int[]> frameAt = null)
         {
             var pixels = new int[Width * Height * 256];
             for (int i = 0; i < paint.Length; ++i)
             {
                 int x = i % Width, y = i / Width, k = Index(x, y, seed);
+                var source = frameAt == null ? sheet : frameAt(x, Height - 1 - y);
                 for (int j = 0; j < 16; j++)
-                    Array.Copy(sheet, (k / 8 * 16 + j) * 128 + k % 8 * 16, pixels, ((y * 16 + j) * Width + x) * 16, 16);
+                    Array.Copy(source, (k / 8 * 16 + j) * 128 + k % 8 * 16, pixels, ((y * 16 + j) * Width + x) * 16, 16);
             }
             return pixels;
         }

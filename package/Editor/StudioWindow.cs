@@ -33,6 +33,9 @@ namespace Tilekin.Editor
         Blueprint D => draft.design;
         Part P => D.parts[Mathf.Clamp(active, 0, D.parts.Count - 1)];
         Texture2D[] maps, sheets;
+        int tick;
+        int[][] rawFrames;
+        int[] mapTicks;
         readonly Dictionary<int, Texture2D> tiles = new Dictionary<int, Texture2D>();
         Loom loom;
         bool dirty = true, painting;
@@ -124,7 +127,7 @@ namespace Tilekin.Editor
         {
             if (maps != null) foreach (var t in maps) if (t) DestroyImmediate(t);
             if (sheets != null) foreach (var t in sheets) if (t) DestroyImmediate(t);
-            maps = sheets = null; loom = null;
+            maps = sheets = null; loom = null; rawFrames = null; mapTicks = null;
         }
         void Invalidate() { dirty = true; Repaint(); }
         void ResetPanels()
@@ -146,20 +149,30 @@ namespace Tilekin.Editor
             if (classicMode) { classic.Tick(); return; }
             if (!draft || home || paused || dirty || times == null || times.Length < 2 || (advanced && tab == 3)) return;
             int k = (int)((EditorApplication.timeSinceStartup - epoch) * D.fps) % times.Length;
-            if (k >= 0 && frame != times[k]) { frame = times[k]; Repaint(); }
+            if (k >= 0 && (tick != k || frame != times[k])) { tick = k; frame = times[k]; Repaint(); }
         }
         void Cache()
         {
             if (dirty || maps == null)
             {
                 Release(); loom = new Loom(D, season, light); maps = new Texture2D[D.Frames]; sheets = new Texture2D[D.Frames];
+                rawFrames = new int[D.Frames][];
+                mapTicks = Enumerable.Repeat(-1,D.Frames).ToArray();
                 times = D.Timeline(); dirty = false;
             }
             frame = Mathf.Clamp(frame, 0, D.Frames - 1);
-            if (maps[frame]) return;
-            int[] sheet = loom.Sheet(frame);
-            int[] map = Loom.Preview(D, draft.map, sheet, out int w);
-            sheets[frame] = Texture(Layout.Arrange(sheet,D.size),D.size*Layout.Columns); maps[frame] = Texture(map, w);
+            // A held or reversed frame can have different neighbours on each tick.
+            if (tick >= times.Length || times[tick] != frame) tick = Math.Max(0, Array.IndexOf(times, frame));
+            int phase = D.syncStart ? frame : tick;
+            if (maps[frame] && mapTicks[frame] == phase) return;
+            int[] FrameAt(int f) => rawFrames[f] ?? (rawFrames[f] = loom.Sheet(f));
+            int[] sheet = FrameAt(frame);
+            int[] map = Loom.Preview(D, draft.map, sheet, out int w, (x,y) => D.syncStart ? sheet :
+                FrameAt(times[(tick + MotionCells.Offset(x,y,0,D.seed,times.Length)) % times.Length]));
+            if (!sheets[frame]) sheets[frame] = Texture(Layout.Arrange(sheet,D.size),D.size*Layout.Columns);
+            if (maps[frame]) DestroyImmediate(maps[frame]);
+            maps[frame] = Texture(map, w);
+            mapTicks[frame] = phase;
         }
         Texture2D Icon(int index, bool biome)
         {

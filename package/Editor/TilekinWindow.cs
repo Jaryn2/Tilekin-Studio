@@ -139,11 +139,14 @@ namespace Tilekin.Editor
             DestroyTextures(atlas); DestroyTextures(maps);
             var pixels = new PixelForge(R);
             atlas = new Texture2D[R.Frames]; maps = new Texture2D[R.Frames];
-            for (int f = 0; f < R.Frames; f++)
+            var frames = new int[R.Frames][];
+            for (int f = 0; f < frames.Length; f++) frames[f] = pixels.Sheet(f);
+            for (int f = 0; f < frames.Length; f++)
             {
-                var sheet = pixels.Sheet(f);
+                var sheet = frames[f];
                 atlas[f] = Texture(host.Layout.Arrange(sheet,16),host.Layout.Columns*16);
-                maps[f] = Texture(draft.patch.Render(sheet, R.seed), 192);
+                maps[f] = Texture(draft.patch.Render(sheet, R.seed, (x,y) => R.syncStart ? sheet :
+                    frames[(f + MotionCells.Offset(x,y,0,R.seed,frames.Length)) % frames.Length]), 192);
             }
             dirty = false;
         }
@@ -491,11 +494,18 @@ namespace Tilekin.Editor
             R.seed=EditorGUI.IntField(Box(x+64,output+1,half-64,19),R.seed);
             Text(Box(right,output,62,20),"Tile size",Muted);
             R.scale=1+EditorGUI.Popup(Box(right+64,output+1,half-64,20),R.scale-1,Sizes);
-            if(Button(Box(x,output+31,half,27),R.animate?"Animation on":"Animation off",Card,"Bake movement for liquids or glimmer",R.animate))
+            if(Button(Box(x,output+31,half,27),R.animate?"Animation on":"Animation off",Card,"Moving tiles play automatically in Unity. Use Add to Tile Palette.",R.animate))
             { R.animate=!R.animate; Changed(); }
             if(Button(Box(right,output+31,half,27),R.solid?"Grid collider on":"Grid collider off",Card,"Solid terrain cells in the sample",R.solid))
             { R.solid=!R.solid; Changed(); }
-            Text(Box(x,output+63,w,21),"Turn off Base for transparent edges.",Muted,small);
+            if(R.Frames>1)
+            {
+                Text(Box(x,output+63,w-135,21),"Auto-play in Scene",Muted,small);
+                if(Button(Box(x+w-132,output+61,132,23),R.syncStart?"Start together":"Random starts",Card,
+                    "Switch between a different start per grid cell and a shared start for the whole map.",!R.syncStart))
+                { R.syncStart=!R.syncStart; Changed(); }
+            }
+            else Text(Box(x,output+63,w,21),R.animate ? "Use water, foam or glimmer for motion." : "Turn off Base for transparent edges.",Muted,small);
         }
 
         void Layer(float x, float y, float w, int index, ref int value, string[] options, ref bool visible)

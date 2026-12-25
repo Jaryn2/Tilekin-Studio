@@ -1,4 +1,5 @@
 {
   "name": "Tilekin.Runtime",
-  "rootNamespace": "Tilekin"
+  "rootNamespace": "Tilekin",
+  "references": ["Unity.2D.Tilemap.Extras"]
 }

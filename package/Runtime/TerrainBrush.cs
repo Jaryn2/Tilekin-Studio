@@ -9,14 +9,18 @@ namespace Tilekin
     {
         [Serializable] public sealed class Cell { public Sprite[] frames; }
         [HideInInspector] public Cell[] cells;
+        // Logical cells with visible movement, in paint shortcut order.
+        [HideInInspector] public int[] movingCells;
         [HideInInspector] public int seed;
         [HideInInspector] public bool background;
+        [Tooltip("Use the same animation start for every cell instead of staggering them by position.")]
+        public bool syncStart;
         public bool randomFill = true;
         public string footstep = "Ground";
         public float movement = 1;
         public int level;
         public PhysicsMaterial2D physicsMaterial;
-        [Range(0, 16)] public float framesPerSecond = 5;
+        [Range(0, 60)] public float framesPerSecond = 5;
 
         int Resolve(Vector3Int p, ITilemap map)
         {
@@ -46,6 +50,19 @@ namespace Tilekin
             if (frames != null && frames.Length > 0) data.sprite = frames[0];
         }
 
+        public int StartFrame(Vector3Int position, int count) => syncStart ? 0 :
+            MotionCells.Offset(position.x, position.y, position.z, seed, count);
+
+        public float StartTime(Vector3Int position, ITilemap tilemap, int count)
+        {
+            int offset = StartFrame(position, count);
+            if (offset == 0) return 0;
+            // Unity applies the Tilemap's rate to the starting offset too.
+            var map = tilemap?.GetComponent<Tilemap>();
+            float rate = map ? map.animationFrameRate : 1;
+            return rate > 0 ? offset / rate : 0;
+        }
+
         public override bool GetTileAnimationData(Vector3Int position, ITilemap tilemap, ref TileAnimationData data)
         {
             if (framesPerSecond <= 0 || cells == null || cells.Length != Connections.Cells) return false;
@@ -53,7 +70,7 @@ namespace Tilekin
             if (frames == null || frames.Length < 2) return false;
             data.animatedSprites = frames;
             data.animationSpeed = framesPerSecond;
-            data.animationStartTime = 0;
+            data.animationStartTime = StartTime(position, tilemap, frames.Length);
             return true;
         }
     }

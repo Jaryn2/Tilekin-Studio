@@ -10,6 +10,22 @@ namespace Tilekin.Editor
 {
     public static partial class TilesetExport
     {
+        static AnimatedTile PaintAnimation(string prefix,TerrainBrush brush,int[] changes)
+        {
+            brush.movingCells=MotionCells.Moving(changes)
+                .Where(k=>brush.cells[k].frames.Length>1).ToArray();
+            EditorUtility.SetDirty(brush);
+            if(brush.movingCells.Length==0) return null;
+            int id=brush.movingCells[0];
+            var tile=ScriptableObject.CreateInstance<TilekinAnimatedTile>();
+            tile.source=brush;
+            tile.m_AnimatedSprites=brush.cells[id].frames;
+            tile.m_MinSpeed=tile.m_MaxSpeed=brush.framesPerSecond;
+            tile.m_TileColliderType=id>=Connections.Background ? Tile.ColliderType.None : brush.colliderType;
+            AssetDatabase.CreateAsset(tile,prefix+" Animation.asset");
+            return tile;
+        }
+
         internal static string[] ProjectPalettes() => AssetDatabase.FindAssets("t:GridPalette",new[]{"Assets"})
             .Select(AssetDatabase.GUIDToAssetPath).Where(path=>path.EndsWith(".prefab",StringComparison.OrdinalIgnoreCase))
             .Distinct().OrderBy(path=>path).ToArray();
@@ -65,9 +81,10 @@ namespace Tilekin.Editor
                 var frames=brush.cells[k].frames;
                 if(frames.Length==0) continue;
                 var collider=k>=Connections.Background ? Tile.ColliderType.None : brush.colliderType;
-                if(frames.Length>1)
+                if(frames.Length>1 && Array.IndexOf(brush.movingCells,k)>=0)
                 {
-                    var animated=ScriptableObject.CreateInstance<AnimatedTile>();
+                    var animated=ScriptableObject.CreateInstance<TilekinAnimatedTile>();
+                    animated.source=brush;
                     animated.m_AnimatedSprites=frames;
                     animated.m_MinSpeed=animated.m_MaxSpeed=brush.framesPerSecond;
                     animated.m_TileColliderType=collider;

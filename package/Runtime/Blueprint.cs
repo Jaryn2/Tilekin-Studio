@@ -85,6 +85,7 @@ namespace Tilekin
         public int[] customPalette = new int[0];
         public List<Part> parts = new List<Part>();
         public List<Bitmap> edits = new List<Bitmap>(), library = new List<Bitmap>();
+        public bool syncStart;
         public int Frames => animate ? Math.Max(1, Math.Min(16, frames)) : 1;
         public bool HasBackground => parts.Any(p => p.visible && p.type == PartType.Base) ||
             (look != null && look.enabled && look.layers != null && look.layers.Any(p => p.visible && p.opacity > 0 &&
