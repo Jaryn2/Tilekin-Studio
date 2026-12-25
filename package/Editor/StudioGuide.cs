@@ -212,13 +212,17 @@ namespace Tilekin.Editor
             {
                 using(new EditorGUI.DisabledScope(p.locked))
                 {
-                    int family=Choose("Surface",p.choice/6,Library.Families);
-                    if(family!=p.choice/6)
+                    if (p.classic) ApplyVariant(p,Choose("Surface",p.choice,Recipe.Surfaces));
+                    else
                     {
-                        p.choice=family*6; p.flat=false;p.art=new Bitmap();
-                        if(!p.lockColor) p.colors=Pigment.Ramp(Library.MaterialColor(p.choice));
+                        int family=Choose("Surface",p.choice/6,Library.Families);
+                        if(family!=p.choice/6)
+                        {
+                            p.choice=family*6; p.flat=false;p.art=new Bitmap();
+                            if(!p.lockColor) p.colors=Pigment.Ramp(Library.MaterialColor(p.choice));
+                        }
+                        p.flat=Toggle("Flat color",p.flat);
                     }
-                    p.flat=Toggle("Flat color",p.flat);
                     Row();GUILayout.Label("Main color",Width(108)); p.colors[3]=Pick(p.colors[3]);End();
                 }
             }
@@ -271,7 +275,7 @@ namespace Tilekin.Editor
             {
                 var corner=D.Find(PartType.Corners);var edge=D.Find(PartType.Edge);
                 if(corner!=null && !corner.locked) { corner.radius=Slide("Round corners",corner.radius,0,D.size/2);corner.erosion=Slide("Erosion",corner.erosion,0,100); }
-                if(edge!=null && !edge.locked) { edge.width=Slide("Rim width",edge.width,1,D.size/2);edge.roughness=Slide("Roughness",edge.roughness,0,100); }
+                if(edge!=null && !edge.locked) { edge.width=Slide("Rim width",edge.width,1,edge.classic?5:D.size/2);edge.roughness=Slide("Roughness",edge.roughness,0,100); }
                 Note("For automatic borders, choose Turn fill into source on the Source tab.");
             }
             if(D.road) D.roadWidth=Slide("Path width %",D.roadWidth,15,100);

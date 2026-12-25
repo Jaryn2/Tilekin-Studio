@@ -15,7 +15,7 @@ namespace Tilekin.Editor
         {
             if(part.locked || id<0 || id==part.choice) return;
             part.choice=id; part.visible=true;
-            if(!part.lockColor) part.colors=Library.New(part.type,id).colors;
+            if(!part.lockColor) part.colors=ClassicTransfer.DefaultColors(part);
             if(part.type==PartType.Base || part.type==PartType.Surface) { part.art=new Bitmap(); part.flat=false; }
             Invalidate();
         }
@@ -65,7 +65,7 @@ namespace Tilekin.Editor
                     if(visible!=p.visible){p.visible=visible;Invalidate();}
                 }
                 float tag=inside<455?72:88;
-                string name=p.type.ToString();
+                string name=p.classic && p.type==PartType.Decoration ? "Accent" : p.type.ToString();
                 if(CurrentLayout==2 && p.type==PartType.Surface) name="Top";
                 var label=new Rect(24,y+1,tag,26);
                 Label(label,name,inside<455?10:11,selected?Aqua:p.visible?Chalk:Faint,true);
@@ -73,7 +73,7 @@ namespace Tilekin.Editor
                 { active=i; gradeAll=false; browserLayer=-1; }
                 float colorsWidth=Mathf.Clamp(inside*.31f,91,204), start=inside-colorsWidth-92;
                 var selector=new Rect(tag+25,y+5,start-tag-31,19);
-                var options=Library.Options(p.type);
+                var options=ClassicTransfer.Options(p);
                 if(options.Length>0 && !p.flat && !p.art.Valid)
                 {
                     using(new EditorGUI.DisabledScope(p.locked))
@@ -114,7 +114,7 @@ namespace Tilekin.Editor
             Row();
             newType=(PartType)EditorGUILayout.EnumPopup(newType);
             if(Btn("+ Add",Width(58))) { D.parts.Add(Library.New(newType));FocusLayer(D.parts.Count-1);Invalidate(); }
-            using(new EditorGUI.DisabledScope(P.locked || D.parts.Count<=1))
+            using(new EditorGUI.DisabledScope(P.locked || P.classic || D.parts.Count<=1))
                 if(Btn("Remove",Width(73))) { D.parts.RemoveAt(active);FocusLayer(Math.Max(0,active-1)); Invalidate(); }
             End();
         }

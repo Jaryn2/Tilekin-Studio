@@ -285,3 +285,41 @@ for(int m=0;m<256;m++)
     if((m&16)!=0) Check(pixels[15*16+8]==src.pixels[8],"South seam");
 }
 Console.WriteLine((checks-previousChecks)+" source checks including seams. "+checks+" total.");
+
+// Classic's export enlarges every logical pixel. Compare complete sheets, not
+// just a fill, so concave edges, background slots and stamp frames are covered.
+int beforeTransfer=checks;
+for(int index=0;index<Recipe.Presets.Length;index++)
+for(int scale=1;scale<=4;scale++)
+for(int flags=0;flags<8;flags++)
+{
+    var r=Recipe.Preset(index);
+    r.scale=scale; r.seed+=flags*473; r.trim=(flags&1)!=0; r.decorate=(flags&2)!=0;
+    r.backdrop=(flags&4)!=0; r.solid=(index%2)==0; r.speed=1+index;
+    r.surface=(index*2+flags)%24; r.border=flags; r.detail=(index+flags)%12;
+    r.hue+=20; r.saturation=-10; r.darkness-=12;
+    r.ink[0].hue=35; r.ink[1].dye=0x117356; r.ink[2].custom[4]=0;
+    r.ink[3].custom[3]=0x7a9e03; r.density=84;
+    var bp47=ClassicTransfer.Create(r,"From Classic");
+    Check(bp47.size==r.Size && bp47.seed==r.seed && bp47.Frames==r.Frames && bp47.fps==r.speed &&
+        bp47.HasBackground==r.backdrop && (bp47.collision==Collision.Grid)==r.solid,"Classic settings");
+    var pf=new PixelForge(r); var loom47=new Loom(bp47); int width47=128*scale;
+    for(int f=0; f<r.Frames; f++)
+    {
+        var old=pf.Sheet(f); var next=loom47.Sheet(f);
+        for(int y=0;y<width47;y++)for(int x=0;x<width47;x++)
+            if(old[x/scale+y/scale*128]!=next[x+y*width47])
+                throw new Exception($"Transfer mismatch at {index}, {scale}, {flags}, {f}, {x}, {y}");
+        Check(next.Length==width47*width47);
+    }
+}
+var editable=ClassicTransfer.Create(Recipe.Preset(0),"Edit");
+var initial=new Loom(editable).Sheet(0);
+editable.Find(Surface).colors[3]=0xff00ff;
+var changed=new Loom(editable).Sheet(0);
+Check(!initial.SequenceEqual(changed),"Transferred surface editable");
+editable.parts.Add(Library.New(Outline));
+Check(!changed.SequenceEqual(new Loom(editable).Sheet(0)),"Added layers visible");
+editable.edits.Add(new Bitmap(16,Enumerable.Repeat(123,256).ToArray()){cell=0});
+Check(new Loom(editable).Tile(0,0).All(v=>v==123),"Pixel overrides");
+Console.WriteLine((checks-beforeTransfer)+" Classic transfer checks. "+checks+" total.");

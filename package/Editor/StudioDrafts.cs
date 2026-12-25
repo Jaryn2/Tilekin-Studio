@@ -29,19 +29,40 @@ namespace Tilekin.Editor
         void QueueSave() => saveAt = EditorApplication.timeSinceStartup + .8;
         void OnLostFocus() => SaveWorkspace();
 
+        WorkspaceState AdvancedSnapshot()
+        {
+            return new WorkspaceState
+            {
+                format=1, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
+                view=view, grid=grid, paused=paused, cell=cell, shelf=shelf, page=shelfPage,
+                step=guidedPage, canvas=canvas, keepStyle=keepStyle, stylePage=stylePage,
+                season=season, light=light, studio=EditorJsonUtility.ToJson(draft)
+            };
+        }
+
+        void ApplySnapshot(WorkspaceState state)
+        {
+            EditorJsonUtility.FromJsonOverwrite(state.studio,draft);
+            if (draft.map?.paint?.Length != 108 || D?.parts == null || D.parts.Count==0)
+                throw new InvalidDataException("Invalid Advanced draft.");
+            draft.hideFlags=HideFlags.HideAndDontSave;
+            hasDraft=state.hasStudio;
+            active=Mathf.Clamp(state.layer,0,D.parts.Count-1); tab=Mathf.Clamp(state.tab,0,6);
+            view=Mathf.Clamp(state.view,0,2); grid=state.grid; paused=state.paused;
+            cell=Mathf.Clamp(state.cell,0,63); shelf=Mathf.Clamp(state.shelf,0,2);
+            shelfPage=Mathf.Clamp(state.page,0,2); guidedPage=Mathf.Clamp(state.step,0,3);
+            canvas=state.canvas?.Valid==true ? state.canvas : null;
+            keepStyle=state.keepStyle; stylePage=Mathf.Clamp(state.stylePage,0,2);
+            season=state.season; light=state.light; stackScroll.y=Math.Max(0,active-1)*30;
+        }
+
         void SaveWorkspace()
         {
             saveAt = 0;
             if (!draft || classic?.Draft == null || (!hasDraft && !classicStarted)) return;
             try
             {
-                var state = new WorkspaceState
-                {
-                    format=1, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
-                    view=view, grid=grid, paused=paused, cell=cell, shelf=shelf, page=shelfPage,
-                    step=guidedPage, canvas=canvas, keepStyle=keepStyle, stylePage=stylePage,
-                    season=season, light=light, studio=EditorJsonUtility.ToJson(draft)
-                };
+                var state = AdvancedSnapshot();
                 classic.WriteState(state);
                 string json=JsonUtility.ToJson(state);
                 if (json == lastSnapshot && File.Exists(DraftPath)) return;
@@ -74,19 +95,9 @@ namespace Tilekin.Editor
                     var state=JsonUtility.FromJson<WorkspaceState>(json);
                     if (state?.format!=1 || string.IsNullOrEmpty(state.classic) || string.IsNullOrEmpty(state.studio))
                         throw new InvalidDataException("Incomplete checkpoint.");
-                    EditorJsonUtility.FromJsonOverwrite(state.studio,draft);
-                    if (draft.map?.paint?.Length != 108 || D?.parts == null || D.parts.Count==0)
-                        throw new InvalidDataException("Invalid Advanced draft.");
+                    ApplySnapshot(state);
                     classic.ReadState(state);
-                    draft.hideFlags=HideFlags.HideAndDontSave;
-                    classicStarted=state.hasClassic; hasDraft=state.hasStudio;
-                    active=Mathf.Clamp(state.layer,0,D.parts.Count-1); tab=Mathf.Clamp(state.tab,0,6);
-                    view=Mathf.Clamp(state.view,0,2); grid=state.grid; paused=state.paused;
-                    cell=Mathf.Clamp(state.cell,0,63); shelf=Mathf.Clamp(state.shelf,0,2);
-                    shelfPage=Mathf.Clamp(state.page,0,2); guidedPage=Mathf.Clamp(state.step,0,3);
-                    canvas=state.canvas?.Valid==true ? state.canvas : null;
-                    keepStyle=state.keepStyle; stylePage=Mathf.Clamp(state.stylePage,0,2);
-                    season=state.season; light=state.light; stackScroll.y=Math.Max(0,active-1)*30;
+                    classicStarted=state.hasClassic;
                     if (file==path) lastSnapshot=json;
                     else saveNotice="Recovered the previous autosave. Save a design to keep a copy.";
                     return;

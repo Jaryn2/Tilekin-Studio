@@ -4,11 +4,11 @@ Draw or import one tile to create a connected tileset with automatic sides, oute
 
 ![Home with Classic and Advanced workspace previews](Home.png)
 
-[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.6.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
 
 ## Choose a workspace
 
-Open **Tools → Tilekin → Studio**. Click either card or switch directly from the editor header.
+Open **Tools → Tilekin → Studio**. Choose either card to resume that workspace. To bring an existing Classic set across, use **Continue in Advanced** inside Classic.
 
 | I want to… | Choose | First step |
 | --- | --- | --- |
@@ -24,9 +24,19 @@ Open **Tools → Tilekin → Studio**. Click either card or switch directly from
 
 In Package Manager, select Tilekin, open **Samples** and import **First terrain**. For an editable custom package use **Assets/Tilekin/Samples/FirstTerrain**. Open **Start.md** in the sample folder. **Source.png** is a 16 px fill, **Grassland.json** and **Star meadow design.json** are Studio designs, and **Woodcut.json** is a reusable style. Load designs from **Home → Open JSON** and styles from **Advanced → Style → Load style**.
 
+### Continue a Classic set in Advanced
+
+1. In **Classic**, click **Continue in Advanced** next to Home. Your map, title, colors, tile size, seed, animation and collider settings come across. The original remains editable in Classic.
+2. In **Layers**, select **Base**, **Surface**, **Edge** or **Accent**. The four source layers keep their original order and 16 px logical grid at every export size. Their six swatches include your Classic color adjustments. Advanced sliders start at zero so you can add new adjustments. Use **+ Add** to layer on decorations, effects or artwork. In **Motion**, turn off **Classic only** to add an effect.
+3. Choose **Save** to keep a permanent Studio design. To return to it later, open **Home → Resume Advanced**. Clicking **Continue in Advanced** again with the same unchanged Classic source resumes the current transferred draft.
+
+Changing Classic after a transfer leaves your Advanced edits alone. Continuing from a changed source starts a fresh copy. Use **Home → Advanced history** to bring back a previous Advanced draft. Restoring one also archives the current draft. History lives in `UserSettings/Tilekin/History` on this computer. Save named assets for permanent copies.
+
+![The same tileset with editable Classic layers in Advanced](Transfer.png)
+
 ### What gets saved
 
-Classic and Advanced each have **one local draft per project**. Guided shares Advanced. Home shows both maps. Switch freely to pick up your last edits. The two formats keep separate artwork and settings. Changes in one do not convert or update the other.
+Classic and Advanced each have **one local draft per project**. Guided shares Advanced. Home shows both maps. Use Home to resume either draft. After the transfer, editing one copy leaves the other unchanged.
 
 After a short pause in editing, when switching workspaces and on window close, Tilekin writes the drafts to `UserSettings/Tilekin/Workspace.json`. It keeps the previous checkpoint as `Workspace.json.bak`. Local drafts can disappear when cleaning project settings. Before changing a preset, opening another file or sharing a project, use **Save design** in Classic or **Save** in Advanced or Guided. These create independent assets. Use **Apply canvas** or **Save copy to design** before saving pixel work to an asset.
 
@@ -48,11 +58,11 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |
-| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.6.0/com.tilekin.pixel-tileset-maker-4.6.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.6.0/Tilekin-4.6.0-6000.7.unitypackage) | 10.0.2 | 4.6.0 |
-| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.6.0/com.tilekin.pixel-tileset-maker-4.6.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.6.0/Tilekin-4.6.0-6000.3.unitypackage) | 6.0.3 | 4.6.0 |
+| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/com.tilekin.pixel-tileset-maker-4.7.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/Tilekin-4.7.0-6000.7.unitypackage) | 10.0.2 | 4.7.0 |
+| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/com.tilekin.pixel-tileset-maker-4.7.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/Tilekin-4.7.0-6000.3.unitypackage) | 6.0.3 | 4.7.0 |
 | **2022.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/com.tilekin.pixel-tileset-maker-4.0.0.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/Tilekin-4.0.0.unitypackage) | 3.1.3 | 4.0.0 |
 
-[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.6.0/Tilekin-Studio-4.6-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.7.0/Tilekin-Studio-4.7-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
 
 ## Create a set from one tile
 
@@ -116,7 +126,7 @@ For Unity 2022.3 use the [original installation guide](https://github.com/Jaryn2
 
 ## Verification
 
-10,551 Studio checks and 384 Classic configurations passed. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
+11,826 Studio checks and 384 Classic configurations passed. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
 
 ## Build from source
 

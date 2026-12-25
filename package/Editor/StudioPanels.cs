@@ -17,7 +17,9 @@ namespace Tilekin.Editor
         {
             LayerTable();
             var part=P;
-            var options=Library.Options(part.type);
+            var options=ClassicTransfer.Options(part);
+            if (part.classic && (part.type == PartType.Surface || part.type == PartType.Base))
+                ClassicMaterials(part);
             if(options.Length>32 && !part.flat)
             {
                 using(new EditorGUI.DisabledScope(part.locked))
@@ -59,11 +61,16 @@ namespace Tilekin.Editor
             }
             if(!part.visible) Note("This layer is hidden. Enable its checkbox to see your edits.");
             if(part.locked) Note("Unlock this layer to edit it.");
+            if (part.classic)
+            {
+                ClassicSettings(part,options);
+                return;
+            }
             Title("Edit   /   " + part.type);
             using (new EditorGUI.DisabledScope(part.locked))
             {
                 Row();
-                if (Btn("Earlier") && active > 0 && !D.parts[active - 1].locked) { D.parts.RemoveAt(active); D.parts.Insert(--active, part); Invalidate(); }
+                if (Btn("Earlier") && active > 0 && !D.parts[active - 1].classic && !D.parts[active - 1].locked) { D.parts.RemoveAt(active); D.parts.Insert(--active, part); Invalidate(); }
                 if (Btn("Later") && active < D.parts.Count - 1 && !D.parts[active + 1].locked) { D.parts.RemoveAt(active); D.parts.Insert(++active, part); Invalidate(); }
                 if (Btn("Duplicate")) { D.parts.Insert(++active, JsonUtility.FromJson<Part>(JsonUtility.ToJson(part))); Invalidate(); }
                 End();
@@ -153,7 +160,7 @@ namespace Tilekin.Editor
                     Row(); for (int i = 0; i < 6; i++) p.colors[i] = Pick(p.colors[i]); End();
                     Row();
                     if (Btn("Shade from midtone")) { p.colors = Pigment.Ramp(p.colors[3]); Invalidate(); }
-                    if (Btn("Reset layer")) { p.colors = Library.New(p.type, p.choice).colors; p.hue = p.saturation = p.brightness = p.contrast = p.temperature = 0; Invalidate(); }
+                    if (Btn("Reset layer")) { p.colors = ClassicTransfer.DefaultColors(p); p.hue = p.saturation = p.brightness = p.contrast = p.temperature = 0; Invalidate(); }
                     End();
                     Note("Stop 4 sets the midtone. Artwork uses its own pixels with the layer grade.");
                 }
@@ -200,9 +207,15 @@ namespace Tilekin.Editor
         {
             Title("Animation");
             D.animate = Toggle("Animate", D.animate);
-            D.effect = Choose("42 motions", D.effect, Library.Effects);
+            if (D.parts[0].classic) D.originalMotion = Toggle("Classic only", D.originalMotion);
+            if (!D.parts[0].classic || !D.originalMotion)
+                D.effect = Choose("42 motions", D.effect, Library.Effects);
             D.frames = Slide("Frames", D.frames, 1, 16); D.fps = Slide("Speed", D.fps, 1, 16);
-            D.direction = Slide("Flow angle", D.direction, 0, 359); D.amplitude = Slide("Amplitude", D.amplitude, 1, 8);
+            if (!D.parts[0].classic || !D.originalMotion)
+            {
+                D.direction = Slide("Flow angle", D.direction, 0, 359); D.amplitude = Slide("Amplitude", D.amplitude, 1, 8);
+            }
+            else Note("Classic motion uses four frames for water, foam and glimmer. Turn off Classic only to add an effect.");
             D.pingPong = Toggle("Ping-pong", D.pingPong);
             Title("Frame timing");
             for (int i = 0; i < D.Frames; i++)

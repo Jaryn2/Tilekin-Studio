@@ -91,7 +91,8 @@ namespace Tilekin.Editor
                     using (new EditorGUI.DisabledScope(layer.locked))
                     {
                         Row(); layer.visible = GUILayout.Toggle(layer.visible, layer.type.ToString(), Width(85));
-                        layer.flat = GUILayout.Toggle(layer.flat, "Flat", Width(55)); layer.colors[3] = Pick(layer.colors[3]); End();
+                        if (!layer.classic) layer.flat = GUILayout.Toggle(layer.flat, "Flat", Width(55));
+                        layer.colors[3] = Pick(layer.colors[3]); End();
                     }
                 }
                 Note("Layers controls materials, imported images and decorations. Style patterns sit above materials and below decorations.");

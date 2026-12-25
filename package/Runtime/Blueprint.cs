@@ -29,6 +29,7 @@ namespace Tilekin
     public class Part
     {
         public PartType type;
+        public bool classic;
         public bool visible = true, locked, lockColor, flip, internalLines;
         public int tint;
         public bool flat;
@@ -54,7 +55,7 @@ namespace Tilekin
                 if (type == PartType.Artwork || type == PartType.Corners || art.Valid) tint = random.Next(15, 70);
             }
             if (type == PartType.Artwork) flip = !flip;
-            int options = Library.Options(type).Length;
+            int options = ClassicTransfer.Options(this).Length;
             if (options > 0) choice = random.Next(options);
             density = random.Next(20, 81); roughness = random.Next(5, 76); width = random.Next(1, 5);
             angle = random.Next(8) * 45; scale = random.Next(30, 85); radius = random.Next(1, 7);
@@ -77,6 +78,8 @@ namespace Tilekin
         public int size = 16, ppu, seed = 104, biome, elevation = 1;
         public int hue, saturation, brightness, darkness, temperature, contrast, limit;
         public bool seamless = true, road, randomFill = true, animate = true, pingPong;
+        public bool originalMotion;
+        public string classicOrigin = "";
         public int effect = 0, frames = 4, fps = 5, direction, amplitude = 2, roadWidth = 55;
         public int[] holds = Enumerable.Repeat(1, 16).ToArray();
         public int[] customPalette = new int[0];
@@ -108,10 +111,11 @@ namespace Tilekin
             foreach (var p in parts)
             {
                 if (p == null || p.colors == null || p.colors.Length != 6 || p.art == null || !Enum.IsDefined(typeof(PartType), p.type) ||
-                    p.choice < 0 || p.choice >= Math.Max(1, Library.Options(p.type).Length) || p.cluster < 1 || p.noise < 1 || p.stone < 1 ||
+                    p.choice < 0 || p.choice >= Math.Max(1, ClassicTransfer.Options(p).Length) || p.cluster < 1 || p.noise < 1 || p.stone < 1 ||
                     p.brickW < 1 || p.brickH < 1 || p.count < 0 || p.count > 32 || p.spacing < 0 || p.scale < 1 || p.scale > 150 || p.width < 1 || p.grass < 1)
                     throw new ArgumentException("Invalid layer in design.");
             }
+            ClassicTransfer.Validate(this);
             if (collision == Collision.Polygon)
             {
                 float area = 0;

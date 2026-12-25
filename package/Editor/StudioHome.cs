@@ -82,6 +82,7 @@ namespace Tilekin.Editor
             GUI.DrawTexture(new Rect(x,y+5,43,43),Icon(0,true));
             Label(new Rect(x+55,y+4,260,20),"T I L E K I N     /     S T U D I O",11,Aqua,true);
             Label(new Rect(x+55,y+21,330,32),"Your workspaces",23,Chalk,true);
+            if (KeyButton(new Rect(x+w-417,y+12,147,32),"Advanced history",false,"Restore a draft saved before a Classic transfer")) Run(ShowHistory);
             if (KeyButton(new Rect(x+w-262,y+12,116,32),"User guide",false,"Open the offline handbook")) OpenGuide();
             if (KeyButton(new Rect(x+w-138,y+12,138,32),"Version Manager")) VersionManager.Open();
 
@@ -108,7 +109,7 @@ namespace Tilekin.Editor
             if (KeyButton(new Rect(x+unit*2,row,unit-8,34),"Guided",false,"Step through the Advanced draft")) EnterGuide(guidedPage);
             if (KeyButton(new Rect(x+unit*3,row,unit-8,34),"Open JSON")) Run(ImportDesign);
             if (KeyButton(new Rect(x+unit*4,row,unit-8,34),"Open design")) Run(OpenSavedAsset);
-            Label(new Rect(x,row+43,w,23),saveNotice ?? "Classic and Advanced autosave separately in this project. Guided shares the Advanced draft.",
+            Label(new Rect(x,row+43,w,23),saveNotice ?? "Use Continue in Advanced inside Classic to bring your tiles across. Both drafts autosave here.",
                 12,saveNotice == null ? Faint : Honey);
             GUI.EndScrollView();
             if (left) ResumeClassic();

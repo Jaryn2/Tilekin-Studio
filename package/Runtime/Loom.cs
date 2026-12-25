@@ -13,6 +13,8 @@ namespace Tilekin
         readonly int n;
         readonly Part texture, corner, wall;
         readonly bool wet;
+        readonly PixelForge classicForge;
+        readonly bool hideClassicSurface;
         readonly Dictionary<Part, int[]> ramps = new Dictionary<Part, int[]>();
         readonly Dictionary<int, int> cache = new Dictionary<int, int>();
         readonly int[] limit;
@@ -35,6 +37,17 @@ namespace Tilekin
             phaseWarm = new[] { 4, 0, 32, -45 }[(int)season] + new[] { 0, 32, -38, 10 }[(int)phase];
             phaseLight = new[] { 6, 0, -4, 18 }[(int)season] + new[] { 0, -20, -52, -9 }[(int)phase];
             foreach (var p in d.parts) ramps[p] = p.colors.Select(c => Local(p, c)).ToArray();
+            if (d.parts.Count >= 4 && d.parts[0].classic)
+            {
+                var bg = d.parts[0]; var top = d.parts[1]; var rim = d.parts[2]; var stamp = d.parts[3];
+                var recipe = new Recipe {
+                    seed=d.seed, ground=bg.choice, backdrop=bg.visible, surface=top.choice,
+                    border=rim.choice, trim=rim.visible, depth=rim.width, roughness=rim.roughness,
+                    detail=stamp.choice, decorate=stamp.visible, density=stamp.density
+                };
+                classicForge = new PixelForge(recipe, ramps[top], ramps[rim], ramps[stamp], ramps[bg]);
+                hideClassicSurface = !top.visible;
+            }
             if (d.limit > 0)
             {
                 var source = d.customPalette.Length > 0 ? d.customPalette :
@@ -219,7 +232,7 @@ namespace Tilekin
         }
         int Motion(int x, int y, int time, int c, int mask, float dist, bool onLand)
         {
-            if (!d.animate || c < 0) return c;
+            if (!d.animate || c < 0 || (classicForge != null && d.originalMotion)) return c;
             int effect = d.effect / 3, strength = d.effect % 3 + 1;
             double angle = d.direction * Math.PI / 180, phase = Phase(time) * strength;
             int travel = time * n * strength / d.Frames;
@@ -249,6 +262,11 @@ namespace Tilekin
         {
             int mask = Mask(cell); bool baseOnly = cell >= Background;
             int[] dest = Enumerable.Repeat(-1, n * n).ToArray();
+            // Render the same cell and animation phase as Classic. Scale its logical
+            // 16 px grid before compositing new layers, motion and pixel overrides.
+            int[] original = classicForge?.Tile(cell,frame % 4);
+            int[] background = classicForge != null && !baseOnly && (hideClassicSurface || d.road || art != null || corner != null)
+                ? classicForge.BackgroundTile(cell,frame % 4) : null;
             int key = Hash(cell, 77, d.seed);
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
@@ -271,9 +289,14 @@ namespace Tilekin
                     }
                     if (art != null) distance -= contourDepth[side == N || side == S ? x : y];
                     bool land = !baseOnly && distance >= 0;
+                    if (original != null)
+                    {
+                        var pixels = baseOnly || (land && !hideClassicSurface) ? original : background;
+                        if (pixels != null) dest[i] = pixels[x * 16 / n + y * 16 / n * 16];
+                    }
                     foreach (var p in d.parts)
                     {
-                        if (!p.visible || p.type == Decoration || p.type == Artwork || p.type == Corners) continue;
+                        if (p.classic || !p.visible || p.type == Decoration || p.type == Artwork || p.type == Corners) continue;
                         if (p.type != Base && !land) continue;
                         if (p.type == Base && land) continue;
                         if (p.type == Wall && distance < 1) continue;
@@ -365,7 +388,7 @@ namespace Tilekin
                 }
             if (!baseOnly) foreach (var p in d.parts)
                 {
-                    if (!p.visible) continue;
+                    if (!p.visible || p.classic) continue;
                     if (p.type == Decoration) Scatter(dest, p, ramps[p], key, mask, frame);
                     if (p.type == Artwork && p.art.Valid)
                         for (int i = 0; i < dest.Length; i++) Blend(dest, i, ArtworkPixel(p, i % n, i / n), p.opacity);

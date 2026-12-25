@@ -24,6 +24,12 @@ namespace Tilekin.Editor
                 Require(VersionManager.TestedExtras("6000.3.31f1") == "6.0.3" &&
                     VersionManager.TestedExtras("6000.7.1f1") == "10.0.2" &&
                     VersionManager.TestedExtras("6000.30.0f1") == null, "Editor version detection.");
+                var classic = Recipe.Preset(3);
+                classic.scale = 2; classic.ink[0].custom[3] = 0xe68a94; classic.solid = true;
+                var transferred = ClassicTransfer.Create(classic,"Rosewater");
+                var roundTrip = JsonUtility.FromJson<Blueprint>(JsonUtility.ToJson(transferred));
+                Require(TilesetExport.Png(classic).SequenceEqual(TilesetExport.StudioPng(roundTrip)),
+                    "Classic transfer changed the exported PNG.");
                 var source = new Bitmap(16, new Loom(Library.Preset(0)).Tile(46, 0));
                 var connected = SingleTile.Create(source, 16, 0, BorderStyle.Tufted);
                 var generated = new Loom(connected);

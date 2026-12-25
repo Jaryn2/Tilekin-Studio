@@ -1,8 +1,16 @@
 # Tilekin Classic guide
 
-Open **Tools → Tilekin → Studio → Classic**. Select **Home** to see your last two maps. **Advanced** resumes its own draft in this window. Use **Save design** for an editable asset before changing presets. For the illustrated walkthrough, open **Tools → Tilekin → User Guide**.
+Open **Tools → Tilekin → Studio → Classic**. Select **Home** to see your last two maps. **Continue in Advanced** creates an editable Studio copy of the Classic set. Use **Save design** for an editable asset before changing presets. For the illustrated walkthrough, open **Tools → Tilekin → User Guide**.
 
 For side-view platforms, open **Tools → Tilekin → Studio → Advanced → Platform**. Select **Wall** to change the cliff face. Classic Maker and Studio keep separate drafts.
+
+### Continue a Classic set in Advanced
+
+1. In **Classic**, click **Continue in Advanced** next to Home. Your map, title, colors, tile size, seed, animation and collider settings come across. The original remains editable in Classic.
+2. In **Layers**, select **Base**, **Surface**, **Edge** or **Accent**. The four source layers keep their original order and 16 px logical grid at every export size. Their six swatches include your Classic color adjustments. Advanced sliders start at zero so you can add new adjustments. Use **+ Add** to layer on decorations, effects or artwork. In **Motion**, turn off **Classic only** to add an effect.
+3. Choose **Save** to keep a permanent Studio design. To return to it later, open **Home → Resume Advanced**. Clicking **Continue in Advanced** again with the same unchanged Classic source resumes the current transferred draft.
+
+Changing Classic after a transfer leaves your Advanced edits alone. Continuing from a changed source starts a fresh copy. Use **Home → Advanced history** to bring back a previous Advanced draft. Restoring one also archives the current draft. History lives in `UserSettings/Tilekin/History` on this computer. Save named assets for permanent copies.
 
 ## Building terrain
 

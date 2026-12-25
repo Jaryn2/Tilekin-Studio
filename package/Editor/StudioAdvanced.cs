@@ -83,8 +83,8 @@ namespace Tilekin.Editor
                 var p=Library.New(type);
                 if(type==PartType.Wall) p.width=Math.Max(2,D.size*3/8);
                 // Keep lighting, detail and outline passes above the new face.
-                index=D.parts.FindIndex(l=>l.type==PartType.Highlight || l.type==PartType.Shadow ||
-                    l.type==PartType.Outline || l.type==PartType.Decoration || l.type==PartType.Artwork);
+                index=D.parts.FindIndex(l=>!l.classic && (l.type==PartType.Highlight || l.type==PartType.Shadow ||
+                    l.type==PartType.Outline || l.type==PartType.Decoration || l.type==PartType.Artwork));
                 if(index<0 || type==PartType.Decoration) index=D.parts.Count;
                 D.parts.Insert(index,p); Invalidate();
             }
@@ -197,7 +197,7 @@ namespace Tilekin.Editor
                 var r=new Rect(x+j%columns*cw,top+28+j/columns*rows,cw-4,rows-4);
                 if(shelf==0)
                 {
-                    if(Thumbnail(r,SetIcon(id,kind),Library.Biomes[id]+"   /   "+Layouts[kind],D.biome==id && !FromTile))
+                    if(Thumbnail(r,SetIcon(id,kind),Library.Biomes[id]+"   /   "+Layouts[kind],D.biome==id && !FromTile && !D.parts[0].classic))
                     {
                         var next=Library.Preset(id*4+kind); next.size=D.size;
                         Set(next);

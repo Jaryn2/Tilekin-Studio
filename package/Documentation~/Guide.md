@@ -4,7 +4,7 @@ Open **Tools → Tilekin → User Guide** for the [illustrated tutorial](StartHe
 
 ## Choose a workspace
 
-Open **Tools → Tilekin → Studio**. Click either card or switch directly from the editor header.
+Open **Tools → Tilekin → Studio**. Choose either card to resume that workspace. To bring an existing Classic set across, use **Continue in Advanced** inside Classic.
 
 | I want to… | Choose | First step |
 | --- | --- | --- |
@@ -18,9 +18,17 @@ Open **Tools → Tilekin → Studio**. Click either card or switch directly from
 
 In Package Manager, select Tilekin, open **Samples** and import **First terrain**. For an editable custom package use **Assets/Tilekin/Samples/FirstTerrain**. Open **Start.md** in the sample folder. **Source.png** is a 16 px fill, **Grassland.json** and **Star meadow design.json** are Studio designs, and **Woodcut.json** is a reusable style. Load designs from **Home → Open JSON** and styles from **Advanced → Style → Load style**.
 
+### Continue a Classic set in Advanced
+
+1. In **Classic**, click **Continue in Advanced** next to Home. Your map, title, colors, tile size, seed, animation and collider settings come across. The original remains editable in Classic.
+2. In **Layers**, select **Base**, **Surface**, **Edge** or **Accent**. The four source layers keep their original order and 16 px logical grid at every export size. Their six swatches include your Classic color adjustments. Advanced sliders start at zero so you can add new adjustments. Use **+ Add** to layer on decorations, effects or artwork. In **Motion**, turn off **Classic only** to add an effect.
+3. Choose **Save** to keep a permanent Studio design. To return to it later, open **Home → Resume Advanced**. Clicking **Continue in Advanced** again with the same unchanged Classic source resumes the current transferred draft.
+
+Changing Classic after a transfer leaves your Advanced edits alone. Continuing from a changed source starts a fresh copy. Use **Home → Advanced history** to bring back a previous Advanced draft. Restoring one also archives the current draft. History lives in `UserSettings/Tilekin/History` on this computer. Save named assets for permanent copies.
+
 ### What gets saved
 
-Classic and Advanced each have **one local draft per project**. Guided shares Advanced. Home shows both maps. Switch freely to pick up your last edits. The two formats keep separate artwork and settings. Changes in one do not convert or update the other.
+Classic and Advanced each have **one local draft per project**. Guided shares Advanced. Home shows both maps. Use Home to resume either draft. After the transfer, editing one copy leaves the other unchanged.
 
 After a short pause in editing, when switching workspaces and on window close, Tilekin writes the drafts to `UserSettings/Tilekin/Workspace.json`. It keeps the previous checkpoint as `Workspace.json.bak`. Local drafts can disappear when cleaning project settings. Before changing a preset, opening another file or sharing a project, use **Save design** in Classic or **Save** in Advanced or Guided. These create independent assets. Use **Apply canvas** or **Save copy to design** before saving pixel work to an asset.
 

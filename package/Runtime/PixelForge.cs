@@ -14,6 +14,14 @@ namespace Tilekin
             land = Palette.Ramp(r, 0); edge = Palette.Ramp(r, 1); detail = Palette.Ramp(r, 2); back = Palette.Ramp(r, 3);
         }
 
+        internal PixelForge(Recipe recipe, int[] surface, int[] border, int[] accent, int[] background)
+        {
+            r = recipe; land = surface; edge = border; detail = accent; back = background;
+        }
+
+        internal int[] BackgroundTile(int cell, int frame) =>
+            r.backdrop ? Texture(r.ground, back, Hash(cell, 91, r.seed), frame) : null;
+
         // Pattern primitives share a periodic 16x16 domain. Small marks stay inside the cell.
         static void Dot(int[] a, int x, int y, int c)
         {
@@ -216,7 +224,7 @@ namespace Tilekin
         public int[] Tile(int k, int frame)
         {
             int mask = Mask(k), seed = Hash(k, 36, r.seed);
-            var below = r.backdrop ? Texture(r.ground, back, Hash(k, 91, r.seed), frame) : null;
+            var below = BackgroundTile(k, frame);
             if (k >= Background)
             {
                 if (below != null) return below;

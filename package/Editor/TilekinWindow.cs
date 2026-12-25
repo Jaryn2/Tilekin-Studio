@@ -234,9 +234,9 @@ namespace Tilekin.Editor
             Text(Box(66, 6, 200, 28), "TILEKIN", White, large);
             Text(Box(67, 31, 80, 18), "CLASSIC", Mint, small);
             if (Button(Box(154, 14, 64, 32), "Home", Card)) host.GoHome();
-            if (Button(Box(224, 14, 86, 32), "Advanced", Card, "Resume your separate Advanced draft")) host.ResumeAdvanced();
-            Text(Box(323, 18, 49, 26), "Name", Muted);
-            draft.title = EditorGUI.TextField(Box(367, 20, w - 742, 22), draft.title);
+            if (Button(Box(224, 14, 164, 32), "Continue in Advanced", Teal, "Take this set and map into Advanced")) host.ContinueClassic();
+            Text(Box(398, 18, 49, 26), "Name", Muted);
+            draft.title = EditorGUI.TextField(Box(441, 20, w - 816, 22), draft.title);
             Text(Box(w - 356, 18, 42, 26), "Open", Muted);
             var item = (TilesetDesign)EditorGUI.ObjectField(Box(w - 315, 20, 170, 22), null, typeof(TilesetDesign), false);
             if (item) LoadCopy(item);
