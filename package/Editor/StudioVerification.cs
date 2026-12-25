@@ -46,9 +46,9 @@ namespace Tilekin.Editor
                 var dir = TilesetExport.StudioBuild(studio, "Assets");
                 string prefix = dir + "/" + Path.GetFileName(dir);
                 var sprites = AssetDatabase.LoadAllAssetsAtPath(prefix + ".png").OfType<Sprite>().ToArray();
-                Require(sprites.Length == 256, "Expected four 8 × 8 frames.");
-                var first = sprites.Single(s => s.name == "Mask_00_F0");
-                Require(first.rect == new Rect(0, 744, 24, 24) && first.pixelsPerUnit == 32, "Sheet orientation or PPU.");
+                Require(sprites.Length == 256, "Expected 64 unique sprites per frame.");
+                var first = sprites.Single(s => s.name == "Isolated_Mask_00_F0");
+                Require(first.rect == new Rect(72, 672, 24, 24) && first.pixelsPerUnit == 32, "Sheet orientation or PPU.");
 #if UNITY_6000_7_OR_NEWER
                 Require(first.GetPhysicsOutlineCount() > 0, "Missing physics polygon.");
 #else
@@ -78,6 +78,19 @@ namespace Tilekin.Editor
                 var sample = AssetDatabase.LoadAssetAtPath<GameObject>(prefix + " Sample.prefab");
                 Require(sample && sample.GetComponentInChildren<SeasonPlayer>() && sample.GetComponentInChildren<TilemapCollider2D>(), "Sample components.");
                 Require(AssetDatabase.LoadAllAssetsAtPath(prefix + " Palette.prefab").OfType<GridPalette>().Any(), "Palette settings.");
+                var palette=AssetDatabase.LoadAssetAtPath<GameObject>(prefix+" Palette.prefab").GetComponentInChildren<Tilemap>();
+                Require(palette.GetTile(Vector3Int.zero)==brush && palette.GetTile(new Vector3Int(2,0))==rule,"Automatic brushes.");
+                var layout=SheetLayout.Hollow;
+                for(int k=0;k<Connections.Cells;k++)
+                {
+                    var fixedTile=palette.GetTile(new Vector3Int(layout.Column(k),-2-layout.Row(k))) as AnimatedTile;
+                    Require(fixedTile && fixedTile.m_AnimatedSprites.SequenceEqual(brush.cells[k].frames),"Manual tile or timing "+k);
+                    for(int f=0;f<d.Frames;f++)
+                    {
+                        var rect=new Rect(layout.Column(k)*d.size,((d.Frames-f)*8-1-layout.Row(k))*d.size,d.size,d.size);
+                        Require(sprites.Any(s=>s.rect==rect && s.name.EndsWith("_F"+f,StringComparison.Ordinal)),"Wrong slice "+k);
+                    }
+                }
                 var root = new GameObject("Studio verification", typeof(Grid));
                 try
                 {

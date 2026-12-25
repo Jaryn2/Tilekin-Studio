@@ -1,4 +1,4 @@
-# Tilekin Studio 4.8.0 for Unity 6000.3
+# Tilekin Studio 4.9.0 for Unity 6000.3
 
 Open **Tools → Tilekin → Studio** after the package finishes compiling. Select **User guide** on Home or choose **Tools → Tilekin → User Guide**. The [illustrated handbook](Documentation~/StartHere.html) works offline.
 
@@ -17,6 +17,15 @@ Open **Tools → Tilekin → Studio**. Choose either card to resume that workspa
 ### Try the included examples
 
 In Package Manager, select Tilekin, open **Samples** and import **First terrain**. For an editable custom package use **Assets/Tilekin/Samples/FirstTerrain**. Open **Start.md** in the sample folder. **Source.png** is a 16 px fill, **Grassland.json** and **Star meadow design.json** are Studio designs, and **Woodcut.json** is a reusable style. Load designs from **Home → Open JSON** and styles from **Advanced → Style → Load style**.
+
+### Paint straight from a Unity Tile Palette
+
+1. In Classic or Advanced, select **Sheet** to preview the export. Use **Hollow** to see outer edges, inner corners and the isolated tile together. The small loop and cross show paths. Junctions sit below them and the ten fills are on the far right. Choose **Compact** for the original 8 × 8 order.
+2. Click **Add to Tile Palette** below the preview, or use **Guided → Export**. Choose **Create new palette** or **Append to** an existing writable palette in Assets with the same grid layout.
+3. In Unity's **Tile Palette**, pick the top-left brush to connect edges while painting. Pick a piece below the blank row to paint that exact shape. Fixed pieces keep their animation and do not adapt to neighbors.
+4. Select a scene Tilemap as the active target and paint. Appended sets go below the existing tiles. Zoom out if they are outside the current view.
+
+Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
 
 ### Resize the Studio tab
 
@@ -54,9 +63,9 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 ## Install from a download
 
-For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.8.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.9.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
 
-If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.8.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
+If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.9.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
 ## Update an existing project
 

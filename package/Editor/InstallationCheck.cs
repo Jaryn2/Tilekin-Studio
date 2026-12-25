@@ -33,8 +33,8 @@ namespace Tilekin.Editor
                     importer.spritePixelsPerUnit == 16, "Unexpected sprite settings.");
                 var sprites = AssetDatabase.LoadAllAssetsAtPath(png).OfType<Sprite>().ToArray();
                 Expect(sprites.Length == 256, "Expected 256 sliced sprites.");
-                Expect(sprites.Single(s => s.name == "Mask_00_F0").rect == new Rect(0, 496, 16, 16),
-                    "The first sprite was sliced upside down.");
+                Expect(sprites.Single(s => s.name == "Isolated_Mask_00_F0").rect == new Rect(48, 448, 16, 16),
+                    "Isolated sprite should be in the center of the hollow.");
                 var brush = AssetDatabase.LoadAssetAtPath<TerrainBrush>(prefix + " Brush.asset");
                 Expect(brush && brush.cells.Length == 64 && brush.cells.All(c => c.frames.Length == 4 &&
                     c.frames.All(s => s != null)), "Incomplete brush frames.");

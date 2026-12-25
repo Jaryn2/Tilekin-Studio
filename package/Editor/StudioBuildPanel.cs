@@ -39,7 +39,7 @@ namespace Tilekin.Editor
         void SavePng()
         {
             string path = EditorUtility.SaveFilePanel("Export sheet", "", SafeName(D.title), "png");
-            if (path.Length > 0) { File.WriteAllBytes(path, StudioPng(D)); if ((FileUtil.GetProjectRelativePath(path) ?? "").StartsWith("Assets/")) AssetDatabase.Refresh(); }
+            if (path.Length > 0) { File.WriteAllBytes(path, StudioPng(D,Layout)); if ((FileUtil.GetProjectRelativePath(path) ?? "").StartsWith("Assets/")) AssetDatabase.Refresh(); }
         }
         static string Parent()
         {
@@ -55,7 +55,7 @@ namespace Tilekin.Editor
             try
             {
                 EditorUtility.DisplayProgressBar("Tilekin", "Generating sprites and brush assets", .3f);
-                string result = StudioBuild(draft, parent);
+                string result = StudioBuild(draft, parent,Layout);
                 Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(result);
                 EditorGUIUtility.PingObject(Selection.activeObject);
                 ShowNotification(new GUIContent("Built " + result));
@@ -92,7 +92,9 @@ namespace Tilekin.Editor
                 if (Btn("Remove last") && D.polygon.Length > 6) Array.Resize(ref D.polygon, D.polygon.Length - 2); End();
             }
             Title("Export");
-            Note((8 * D.size) + " × " + (8 * D.size * D.Frames) + " sheet. Unity sets include brushes, Rule Tile, animated tile when applicable, palette, sample and design.");
+            SheetPicker(GUILayoutUtility.GetRect(1,24,GUILayout.ExpandWidth(true)));
+            if(Btn("Add to Tile Palette",Height(30))) PaletteMenu(false);
+            Note((Layout.Columns * D.size) + " × " + (8 * D.size * D.Frames) + " sheet. Unity sets include brushes, Rule Tile, animated tile when applicable, palette, sample and design.");
             if (Btn("Build Unity set", Height(30))) Run(Build);
             Title("Batch builder");
             batchMode = EditorGUILayout.Popup(batchMode, new[] { "Biome kit   /   37 sets", "Seed variations", "All 104 starting sets", "Selected Studio assets" });
@@ -137,13 +139,13 @@ namespace Tilekin.Editor
                     }
                     if (unityBatch)
                     {
-                        string path = StudioBuild(asset, dir);
+                        string path = StudioBuild(asset, dir,Layout);
                         if (batchMode == 0) kit.Add(AssetDatabase.LoadAssetAtPath<TerrainBrush>(path + "/" + Path.GetFileName(path) + " Brush.asset"));
                     }
                     else
                     {
                         string path = Path.Combine(dir, i.ToString("000") + " " + SafeName(asset.design.title));
-                        File.WriteAllBytes(path + ".png", StudioPng(asset.design));
+                        File.WriteAllBytes(path + ".png", StudioPng(asset.design,Layout));
                         File.WriteAllText(path + ".json", JsonUtility.ToJson(new Bundle { blueprint = asset.design, map = asset.map }));
                     }
                     done++;

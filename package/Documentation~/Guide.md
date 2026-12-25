@@ -18,6 +18,15 @@ Open **Tools → Tilekin → Studio**. Choose either card to resume that workspa
 
 In Package Manager, select Tilekin, open **Samples** and import **First terrain**. For an editable custom package use **Assets/Tilekin/Samples/FirstTerrain**. Open **Start.md** in the sample folder. **Source.png** is a 16 px fill, **Grassland.json** and **Star meadow design.json** are Studio designs, and **Woodcut.json** is a reusable style. Load designs from **Home → Open JSON** and styles from **Advanced → Style → Load style**.
 
+### Paint straight from a Unity Tile Palette
+
+1. In Classic or Advanced, select **Sheet** to preview the export. Use **Hollow** to see outer edges, inner corners and the isolated tile together. The small loop and cross show paths. Junctions sit below them and the ten fills are on the far right. Choose **Compact** for the original 8 × 8 order.
+2. Click **Add to Tile Palette** below the preview, or use **Guided → Export**. Choose **Create new palette** or **Append to** an existing writable palette in Assets with the same grid layout.
+3. In Unity's **Tile Palette**, pick the top-left brush to connect edges while painting. Pick a piece below the blank row to paint that exact shape. Fixed pieces keep their animation and do not adapt to neighbors.
+4. Select a scene Tilemap as the active target and paint. Appended sets go below the existing tiles. Zoom out if they are outside the current view.
+
+Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
+
 ### Resize the Studio tab
 
 Drag the edge of the window or a dock divider. In a wide tab the preview and controls sit side by side. Below 784 Unity UI points, use **Preview** and **Customize** to switch between them. For pixel editing choose **Customize → Pixels**, then **Pixel canvas**. Resizing keeps the design, map and scratch pixels intact.
@@ -131,9 +140,9 @@ Motion groups 14 effect families into three intensities. Pick 1–16 frames, 1�
 
 ## Unity assets and runtime
 
-The standard sizes are 8, 16, 24, 32, 48 and 64 logical pixels. The procedural renderer works at the selected resolution. Indexed prop silhouettes and imported bitmaps are resampled. PPU zero uses the resolution. The sample grid scales to tile size divided by PPU. Use a pixel-aligned camera with uncompressed point-filtered sprites. At the largest setting a full 16-frame sheet is 512 × 8192 with up to 1,024 sprites. Large sets can be slow to import or regenerate on the main thread.
+The standard sizes are 8, 16, 24, 32, 48 and 64 logical pixels. The procedural renderer works at the selected resolution. Indexed prop silhouettes and imported bitmaps are resampled. PPU zero uses the resolution. The sample grid scales to tile size divided by PPU. Use a pixel-aligned camera with uncompressed point-filtered sprites. At the largest setting a full 16-frame Hollow sheet is 1280 × 8192 with up to 1,024 sprites. Large sets can be slow to import or regenerate on the main thread.
 
-Each frame is an 8 × 8 grid counted from the top left. Frames stack vertically. Slots 0–45 are exposed masks. Slots 46–55 are ten interiors. Slots 56–63 contain the base and remain unsliced with Base off. Eight input bits run clockwise from north. Diagonal bits count only where both adjacent sides touch. The result is 47 canonical masks for all 256 inputs. The isometric grid uses a 2:1 diamond within a square sprite. Its map preview supports painting without the rectangular grid overlay.
+Hollow uses 20 columns and eight rows per frame. Compact uses eight columns and eight rows. Frames stack vertically. Logical IDs follow the Compact order, counted from the top left. Use SheetLayout.Hollow.Column(id) and Row(id) for the physical sprite location. Slots 0–45 are exposed masks. Slots 46–55 are ten interiors. Slots 56–63 contain the base and remain unsliced with Base off. Eight input bits run clockwise from north. Diagonal bits count only where both adjacent sides touch. The result is 47 canonical masks for all 256 inputs. The isometric grid uses a 2:1 diamond within a square sprite. Its map preview supports painting without the rectangular grid overlay.
 
 The connected brush supports animation and position-based fill variation together. The native Rule Tile uses random interiors on static output and the first interior sequence for animated output. The Animated Tile asset plays that sequence without adjacency rules. Pick one type of brush per connected region.
 

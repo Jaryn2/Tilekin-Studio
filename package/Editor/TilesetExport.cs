@@ -28,25 +28,33 @@ namespace Tilekin.Editor
             return tex;
         }
 
-        public static byte[] Png(Recipe r)
+        public static byte[] Png(Recipe r,SheetLayout layout=null)
         {
-            var forge = new PixelForge(r);
-            var data = new int[128 * 128 * r.Frames];
-            for (int f = 0; f < r.Frames; f++) Array.Copy(forge.Sheet(f), 0, data, f * 128 * 128, 128 * 128);
-            var tex = Texture(data, 128, r.scale);
+            var forge=new PixelForge(r);
+            return EncodeFrames(forge.Sheet,16,r.scale,r.Frames,layout??SheetLayout.Hollow);
+        }
+
+        static byte[] EncodeFrames(Func<int,int[]> render,int size,int scale,int count,SheetLayout layout)
+        {
+            int width=layout.Columns*size, stride=width*size*SheetLayout.Rows;
+            var data=new int[stride*count];
+            for(int f=0;f<count;f++)
+                Array.Copy(layout.Arrange(render(f),size),0,data,f*stride,stride);
+            var tex=Texture(data,width,scale);
             try { return tex.EncodeToPNG(); }
             finally { Object.DestroyImmediate(tex); }
         }
 
-        static string Label(int k, int f)
+        static string Label(int k, int f, SheetLayout layout)
         {
             string kind = k < 46 ? "Mask_" + Connections.Mask(k).ToString("X2") :
                 k < 56 ? "Fill_" + (k - 46) : "Base_" + (k - 56);
+            if(layout==SheetLayout.Hollow && k<Connections.Filled)
+                kind=PieceName(k).Replace(" · "," ").Replace(' ','_')+"_"+kind;
             return kind + "_F" + f;
         }
 
-        static TerrainBrush.Cell[] Slice(Recipe r, string path) => Slice(path, r.Size, r.Frames, r.backdrop, r.Size, null);
-        static TerrainBrush.Cell[] Slice(string path, int size, int framesCount, bool backdrop, int ppu, Blueprint studio)
+        static TerrainBrush.Cell[] Slice(string path, int size, int framesCount, bool backdrop, int ppu, Blueprint studio, SheetLayout layout)
         {
             const ImportAssetOptions sync = ImportAssetOptions.ForceSynchronousImport;
             AssetDatabase.ImportAsset(path, sync);
@@ -82,11 +90,11 @@ namespace Tilekin.Editor
                 {
                     var sr = new SpriteRect
                     {
-                        name = Label(k, f),
+                        name = Label(k, f, layout),
                         spriteID = GUID.Generate(),
                         pivot = new Vector2(.5f, .5f),
                         alignment = SpriteAlignment.Center,
-                        rect = new Rect(k % 8 * size, ((framesCount - f) * 8 - 1 - k / 8) * size, size, size)
+                        rect = new Rect(layout.Column(k) * size, ((framesCount - f) * SheetLayout.Rows - 1 - layout.Row(k)) * size, size, size)
                     };
                     rects.Add(sr);
                     pairs.Add(new SpriteNameFileIdPair(sr.name, sr.spriteID));
@@ -108,8 +116,8 @@ namespace Tilekin.Editor
                 var frames = new Sprite[k < count ? framesCount : 0];
                 for (int f = 0; f < frames.Length; f++)
                 {
-                    if (!sprites.TryGetValue(Label(k, f), out frames[f]))
-                        throw new InvalidDataException("Missing sprite " + Label(k, f) + " in " + path);
+                    if (!sprites.TryGetValue(Label(k, f, layout), out frames[f]))
+                        throw new InvalidDataException("Missing sprite " + Label(k, f, layout) + " in " + path);
                 }
                 cells[k] = new TerrainBrush.Cell { frames = frames };
             }
@@ -130,7 +138,7 @@ namespace Tilekin.Editor
             return tile;
         }
 
-        static void MakePrefab(string path, Patch patch, TerrainBrush terrain, TerrainBrush ground, bool palette, StudioDesign studio = null, TileBase rule = null, TileBase animated = null)
+        static void MakePrefab(string path, Patch patch, TerrainBrush terrain, TerrainBrush ground, bool palette, StudioDesign studio = null, TileBase rule = null, TileBase animated = null, SheetLayout layout = null)
         {
             var root = new GameObject(Path.GetFileNameWithoutExtension(path), typeof(Grid));
             try
@@ -149,10 +157,7 @@ namespace Tilekin.Editor
                 layer.AddComponent<TilemapRenderer>();
                 if (palette)
                 {
-                    map.SetTile(Vector3Int.zero, terrain);
-                    if (ground != null) map.SetTile(Vector3Int.right, ground);
-                    if (rule) map.SetTile(new Vector3Int(2, 0, 0), rule);
-                    if (animated) map.SetTile(new Vector3Int(3, 0, 0), animated);
+                    PlaceTiles(map,Vector3Int.zero,terrain,ground,rule,animated,layout);
                 }
                 else
                 {
@@ -195,10 +200,11 @@ namespace Tilekin.Editor
         }
 
         /// <summary>Creates a new folder. Existing exports and their references are never replaced.</summary>
-        public static string Build(TilesetDesign source, string parent = "Assets")
+        public static string Build(TilesetDesign source, string parent = "Assets", SheetLayout layout=null, string palettePath=null)
         {
             if (!(parent == "Assets" || parent.StartsWith("Assets/", StringComparison.Ordinal)) ||
                 !AssetDatabase.IsValidFolder(parent)) throw new ArgumentException("Choose a folder inside Assets.");
+            layout ??= SheetLayout.Hollow;
             string name = SafeName(source.title);
             string id = AssetDatabase.CreateFolder(parent, name);
             string dir = AssetDatabase.GUIDToAssetPath(id);
@@ -206,12 +212,13 @@ namespace Tilekin.Editor
             string prefix = dir + "/" + Path.GetFileName(dir);
             Snapshot(source, prefix + " Design.asset");
             string path = prefix + ".png";
-            File.WriteAllBytes(path, Png(source.recipe));
-            var cells = Slice(source.recipe, path);
+            var r=source.recipe;
+            File.WriteAllBytes(path, Png(r,layout));
+            var cells = Slice(path,r.Size,r.Frames,r.backdrop,r.Size,null,layout);
             var terrain = Brush(prefix + " Brush.asset", source.recipe, cells, false);
             var ground = source.recipe.backdrop ? Brush(prefix + " Base.asset", source.recipe, cells, true) : null;
             MakePrefab(prefix + " Sample.prefab", source.patch, terrain, ground, false);
-            MakePrefab(prefix + " Palette.prefab", source.patch, terrain, ground, true);
+            WritePalette(prefix,palettePath,layout,terrain,ground,null,null,null);
             AssetDatabase.SaveAssets();
             return dir;
         }

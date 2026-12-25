@@ -159,7 +159,7 @@ namespace Tilekin.Editor
             if (maps[frame]) return;
             int[] sheet = loom.Sheet(frame);
             int[] map = Loom.Preview(D, draft.map, sheet, out int w);
-            sheets[frame] = Texture(sheet, D.size * 8); maps[frame] = Texture(map, w);
+            sheets[frame] = Texture(Layout.Arrange(sheet,D.size),D.size*Layout.Columns); maps[frame] = Texture(map, w);
         }
         Texture2D Icon(int index, bool biome)
         {
@@ -243,7 +243,14 @@ namespace Tilekin.Editor
             var e = Event.current; if (e.rawType == EventType.MouseUp) { painting = false; last = -1; }
             if (!r.Contains(e.mousePosition) || view == 2) return;
             float u = (e.mousePosition.x - r.x) / r.width, v = (e.mousePosition.y - r.y) / r.height;
-            if (view == 1) { if (e.type == EventType.MouseDown) { cell = (int)(u * 8) + (int)(v * 8) * 8; view = 2; e.Use(); } return; }
+            if (view == 1)
+            {
+                int id=Layout.Cell((int)(u*Layout.Columns),(int)(v*8));
+                if(id<0 || (id>=Connections.Background && !D.HasBackground)) return;
+                hoverMessage=PieceName(id);
+                if(e.type==EventType.MouseDown && e.button==0) { cell=id; view=2; e.Use(); }
+                return;
+            }
             int x = (int)(u * 12), y = (int)(v * 9);
             if (D.view == View.Isometric)
             {

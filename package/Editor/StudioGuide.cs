@@ -90,15 +90,15 @@ namespace Tilekin.Editor
             view=Chips(x,17,w-66,view,new[]{"Map","Sheet","Tile"},3);
             if(ActionButton(new Rect(width-77,17,61,30),"Grid",grid)) grid=!grid;
             var texture=view==0?maps[frame]:sheets[frame];
-            float aspect=view==0?(float)texture.width/texture.height:1;
+            float aspect=view==2?1:(float)texture.width/texture.height;
             var box=new Rect(x,62,w,height-212);
             EditorGUI.DrawRect(box,Ink);
             float draw=Mathf.Min(w-8,(box.height-8)*aspect);
             var rect=new Rect(box.center.x-draw/2,box.center.y-draw/(2*aspect),draw,draw/aspect);
             Checker(rect);
-            if(view==2) GUI.DrawTextureWithTexCoords(rect,texture,new Rect(cell%8/8f,(7-cell/8)/8f,.125f,.125f));
+            if(view==2) GUI.DrawTextureWithTexCoords(rect,texture,SheetUV(cell));
             else GUI.DrawTexture(rect,texture);
-            if(grid && (view!=0||D.view!=View.Isometric)) Lines(rect,view==2?D.size:view==1?8:12,view==2?D.size:view==1?8:9);
+            if(grid && (view!=0||D.view!=View.Isometric)) Lines(rect,view==2?D.size:view==1?Layout.Columns:12,view==2?D.size:view==1?8:9);
             MapInput(rect);
             float foot=box.yMax+5;
             if(view==0)
@@ -107,7 +107,11 @@ namespace Tilekin.Editor
                 for(int i=0;i<5;i++) if(ActionButton(new Rect(x+i*w/5,foot+25,w/5-4,25),Patch.Names[i]))
                 { draft.map.Reset(i); Invalidate(); }
             }
-            else if(view==1) Label(new Rect(x,foot,w,36),"Select a cell to inspect its edges and corners.",12,Muted);
+            else if(view==1)
+            {
+                SheetPicker(new Rect(x,foot,w,22));
+                Label(new Rect(x,foot+24,w,20),"Select a tile to inspect it.",12,Muted);
+            }
             else
             {
                 Label(new Rect(x,foot,w,21),CellName(cell)+"   ·   Cell "+cell,12,Snow,true);
@@ -123,19 +127,12 @@ namespace Tilekin.Editor
                 int k=slots[i];
                 EditorGUI.DrawRect(r,view==2 && cell==k?Sea:Ink);
                 var tile=new Rect(r.center.x-15,r.y+1,30,30);
-                GUI.DrawTextureWithTexCoords(tile,sheets[frame],new Rect(k%8/8f,(7-k/8)/8f,.125f,.125f));
+                GUI.DrawTextureWithTexCoords(tile,sheets[frame],SheetUV(k));
                 Label(new Rect(r.x,r.y+30,r.width,17),names[i],10,Muted,false,TextAnchor.MiddleCenter);
                 if(GUI.Button(r,"",GUIStyle.none)) { view=2; cell=k; }
             }
         }
-        static string CellName(int k)
-        {
-            if(k>=56) return "Background";
-            if(k>=46) return "Interior";
-            if(k==0) return "Isolated tile";
-            int m=Connections.Mask(k);
-            return "Joins "+string.Join(" ",new[]{"N","NE","E","SE","S","SW","W","NW"}.Where((s,i)=>(m&(1<<i))!=0));
-        }
+        static string CellName(int k) => PieceName(k);
         void SourceChanged()
         {
             var p=InputPart;
@@ -334,9 +331,11 @@ namespace Tilekin.Editor
             if(empty) EditorGUILayout.HelpBox("Draw or import a tile on the Source tab first.",MessageType.Warning);
             using(new EditorGUI.DisabledScope(empty))
             {
+                SheetPicker(GUILayoutUtility.GetRect(1,24,GUILayout.ExpandWidth(true)));
+                if(Btn("Add to Tile Palette",Height(30))) PaletteMenu(false);
                 if(Btn("Build Unity set",Height(32))) Run(Build);
                 Title("Save files");
-                Note(8*D.size+" × "+(8*D.size*D.Frames)+" px  ·  47 shapes, 9 extra fills and 8 background slots.");
+                Note(Layout.Columns*D.size+" × "+(8*D.size*D.Frames)+" px  ·  47 shapes, 9 extra fills and 8 background slots.");
                 if(Btn("Export sheet PNG",Height(26))) Run(SavePng);
                 if(FromTile && Btn("Save source tile PNG")) Run(()=>
                 {

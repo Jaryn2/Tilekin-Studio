@@ -1,4 +1,6 @@
-# Tilekin 4.8 compatibility checks for Unity 6000.3
+# Tilekin 4.9 compatibility checks for Unity 6000.3
+
+Sheet checks include 1,474 assertions on both layouts, slot placement, orientation and blank cells. Unity 6000.7 checks cover direct palette creation and selection, appending below existing content, fixed animated pieces, reload, and preserving the original compact PNG.
 
 Resize checks in Unity 6000.7 covered docked and floating Studio, switching between split and compact layouts, painting and erasing opposite corners after a resize, and retaining the Advanced scratch canvas.
 
@@ -67,4 +69,4 @@ The Unity 6.7 test selected Classic from Home, painted, switched directly to Adv
 | Animation library | 14 effects × 3 intensities | 42 |
 | Perspectives | Top down, side view and isometric | 3 |
 
-These totals count procedural variants. The 11,826 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.
+These totals count procedural variants. The 13,300 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.

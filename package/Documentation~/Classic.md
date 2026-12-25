@@ -1,5 +1,14 @@
 # Tilekin Classic guide
 
+### Paint straight from a Unity Tile Palette
+
+1. In Classic or Advanced, select **Sheet** to preview the export. Use **Hollow** to see outer edges, inner corners and the isolated tile together. The small loop and cross show paths. Junctions sit below them and the ten fills are on the far right. Choose **Compact** for the original 8 × 8 order.
+2. Click **Add to Tile Palette** below the preview, or use **Guided → Export**. Choose **Create new palette** or **Append to** an existing writable palette in Assets with the same grid layout.
+3. In Unity's **Tile Palette**, pick the top-left brush to connect edges while painting. Pick a piece below the blank row to paint that exact shape. Fixed pieces keep their animation and do not adapt to neighbors.
+4. Select a scene Tilemap as the active target and paint. Appended sets go below the existing tiles. Zoom out if they are outside the current view.
+
+Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
+
 ### Resize the Studio tab
 
 Drag the edge of the window or a dock divider. In a wide tab the preview and controls sit side by side. Below 784 Unity UI points, use **Preview** and **Customize** to switch between them. For pixel editing choose **Customize → Pixels**, then **Pixel canvas**. Resizing keeps the design, map and scratch pixels intact.
@@ -32,7 +41,7 @@ Each design combines a connected foreground with an optional inset edge, scatter
 
 ## Sheet format
 
-Each frame is an 8 × 8 grid in row-major order from top left. With animation, four complete grids stack from top to bottom. A 16 px design produces 128 × 128 or 128 × 512. There is no padding. Sprite names end in the zero-based frame number.
+Hollow uses a 20 × 8 grid per frame. At 16 px that gives a 320 × 128 PNG or 320 × 512 for four frames. Frames stack from top to bottom. Repeated edges reuse a sprite in Unity. Blank space separates the groups. For manual slicing use the tile size with zero offset and padding. Compact keeps the original 8 × 8 layout and slot order listed below. Sprite names end in the zero-based frame number.
 
 | Slots | Contents |
 | --- | --- |

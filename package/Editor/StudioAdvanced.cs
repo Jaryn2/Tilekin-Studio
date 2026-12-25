@@ -295,13 +295,13 @@ namespace Tilekin.Editor
             Cache();
             var tex=view==0?maps[frame]:sheets[frame];
             var frameBox=new Rect(x,y,w,height-y-(shortTab?105:shortView?135:156));
-            float aspect=view==0?(float)tex.width/tex.height:1;
+            float aspect=view==2?1:(float)tex.width/tex.height;
             float imageWidth=Mathf.Min(frameBox.width,frameBox.height*aspect);
             Rect canvasBox=new Rect(frameBox.center.x-imageWidth/2,frameBox.center.y-imageWidth/aspect/2,imageWidth,imageWidth/aspect);
             EditorGUI.DrawRect(frameBox,Back); Checker(canvasBox);
-            if(view==2) GUI.DrawTextureWithTexCoords(canvasBox,tex,new Rect(cell%8/8f,(7-cell/8)/8f,.125f,.125f));
+            if(view==2) GUI.DrawTextureWithTexCoords(canvasBox,tex,SheetUV(cell));
             else GUI.DrawTexture(canvasBox,tex);
-            if(grid && (view!=0 || D.view!=View.Isometric)) Lines(canvasBox,view==2?D.size:view==1?8:12,view==2?D.size:view==1?8:9);
+            if(grid && (view!=0 || D.view!=View.Isometric)) Lines(canvasBox,view==2?D.size:view==1?Layout.Columns:12,view==2?D.size:view==1?8:9);
             MapInput(canvasBox);
             y=frameBox.yMax+5;
             if(view==0)
@@ -318,6 +318,7 @@ namespace Tilekin.Editor
                     }
                 }
             }
+            else if(view==1) SheetPicker(new Rect(x,y,w,22));
             else
             {
                 Label(new Rect(x,y,50,22),"Cell",11,Honey,true);
@@ -331,10 +332,13 @@ namespace Tilekin.Editor
             if(choice>=0 && D.size!=Library.Sizes[choice]) { D.size=Library.Sizes[choice]; Invalidate(); }
             season=(Season)EditorGUI.EnumPopup(new Rect(x+sw+5,y,sw,21),season);
             light=(LightPhase)EditorGUI.EnumPopup(new Rect(x+sw*2+10,y,w-2*sw-10,21),light);
-            if(!shortTab) Label(new Rect(x,height-74,w,20),(D.size*8)+" × "+(D.size*8*D.Frames)+" PNG    /    Frame "+(frame+1)+" of "+D.Frames+
+            if(!shortTab) Label(new Rect(x,height-74,w,20),(D.size*Layout.Columns)+" × "+(D.size*8*D.Frames)+" PNG    /    Frame "+(frame+1)+" of "+D.Frames+
                 (season!=Season.Summer || light!=LightPhase.Day?"    /    Preview only":""),11,Chalk,true);
-            if(KeyButton(new Rect(x,height-48,w*.38f-3,36),"Save PNG",false,"Save the full sprite sheet",Clay)) Run(SavePng);
-            if(KeyButton(new Rect(x+w*.38f+3,height-48,w*.62f-3,36),"Build Unity set",false,"Create a new palette, brushes and prefab",Jade)) Run(Build);
+            float png=w*.25f, build=w*.34f;
+            int font=w<385?11:12;
+            if(KeyButton(new Rect(x,height-48,png-3,36),"Save PNG",false,"Save the full sprite sheet",Clay,font)) Run(SavePng);
+            if(KeyButton(new Rect(x+png+2,height-48,build-4,36),"Build Unity set",false,"Create a new palette, brushes and prefab",Card,font)) Run(Build);
+            if(KeyButton(new Rect(x+png+build+3,height-48,w-png-build-3,36),"Add to Tile Palette",false,"Create or extend a Unity palette",Jade,font)) PaletteMenu(false);
         }
 
         void PixelPane(float width,float height)

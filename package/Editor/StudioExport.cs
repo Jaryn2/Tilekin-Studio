@@ -10,13 +10,11 @@ namespace Tilekin.Editor
 {
     public static partial class TilesetExport
     {
-        public static byte[] StudioPng(Blueprint d)
+        public static byte[] StudioPng(Blueprint d, SheetLayout layout=null)
         {
-            d.Accept(); var loom = new Loom(d); int w = d.size * 8;
-            var data = new int[w * w * d.Frames];
-            for (int f = 0; f < d.Frames; f++) Array.Copy(loom.Sheet(f), 0, data, f * w * w, w * w);
-            var tex = Texture(data, w);
-            try { return tex.EncodeToPNG(); } finally { Object.DestroyImmediate(tex); }
+            d.Accept();
+            var loom=new Loom(d);
+            return EncodeFrames(loom.Sheet,d.size,1,d.Frames,layout??SheetLayout.Hollow);
         }
         public static string Folder(string parent, string name)
         {
@@ -60,15 +58,16 @@ namespace Tilekin.Editor
             }
             asset.UpdateNeighborPositions(); return asset;
         }
-        public static string StudioBuild(StudioDesign source, string parent)
+        public static string StudioBuild(StudioDesign source, string parent, SheetLayout layout=null, string palettePath=null)
         {
+            layout ??= SheetLayout.Hollow;
             var d = source.design; d.Accept();
             string dir = Folder(parent, d.title), prefix = dir + "/" + Path.GetFileName(dir);
             var copy = Object.Instantiate(source); copy.hideFlags = HideFlags.None;
             AssetDatabase.CreateAsset(copy, prefix + " Design.asset");
-            File.WriteAllBytes(prefix + ".png", StudioPng(d));
+            File.WriteAllBytes(prefix + ".png", StudioPng(d,layout));
             bool hasBase = d.HasBackground;
-            var raw = Slice(prefix + ".png", d.size, d.Frames, hasBase, d.Ppu, d);
+            var raw = Slice(prefix + ".png", d.size, d.Frames, hasBase, d.Ppu, d, layout);
             var cells = SeasonPlayer.Order(d, raw.Select(c => c.frames).ToArray());
             var tile = SeasonPlayer.Create(d, false, cells, source.physicsMaterial);
             AssetDatabase.CreateAsset(tile, prefix + " Brush.asset");
@@ -84,7 +83,7 @@ namespace Tilekin.Editor
                 AssetDatabase.CreateAsset(motion, prefix + " Animation.asset");
             }
             MakePrefab(prefix + " Sample.prefab", source.map, tile, bg, false, copy);
-            MakePrefab(prefix + " Palette.prefab", source.map, tile, bg, true, copy, rule, motion);
+            WritePalette(prefix,palettePath,layout,tile,bg,copy,rule,motion);
             AssetDatabase.SaveAssets(); return dir;
         }
     }

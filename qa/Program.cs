@@ -323,3 +323,30 @@ Check(!changed.SequenceEqual(new Loom(editable).Sheet(0)),"Added layers visible"
 editable.edits.Add(new Bitmap(16,Enumerable.Repeat(123,256).ToArray()){cell=0});
 Check(new Loom(editable).Tile(0,0).All(v=>v==123),"Pixel overrides");
 Console.WriteLine((checks-beforeTransfer)+" Classic transfer checks. "+checks+" total.");
+
+int beforeLayout=checks;
+foreach(var layout49 in new[]{SheetLayout.Hollow,SheetLayout.Compact})
+{
+    for(int k=0;k<64;k++)
+        Check(layout49.Cell(layout49.Column(k),layout49.Row(k))==k,"Missing or aliased sheet cell");
+    foreach(int tileSize in Library.Sizes)
+    {
+        var logical=Enumerable.Range(0,64*tileSize*tileSize).ToArray();
+        var arranged=layout49.Arrange(logical,tileSize);
+        for(int y=0;y<8;y++) for(int x=0;x<layout49.Columns;x++)
+        {
+            int id=layout49.Cell(x,y);
+            bool exact=true;
+            for(int j=0;j<tileSize;j++)for(int i=0;i<tileSize;i++)
+            {
+                int actual=arranged[(y*tileSize+j)*layout49.Columns*tileSize+x*tileSize+i];
+                int expected=id<0?-1:(id/8*tileSize+j)*8*tileSize+(id%8)*tileSize+i;
+                if(actual!=expected) exact=false;
+            }
+            Check(exact,"Rotated or shifted tile");
+        }
+    }
+}
+Check(SheetLayout.Hollow.Cell(3,3)==0 && SheetLayout.Hollow.Cell(0,0)==Connections.Index(28,0,0,0),"Hollow orientation");
+Check(SheetLayout.Hollow.Cell(1,1)==Connections.Index(247,0,0,0),"Inside bend");
+Console.WriteLine((checks-beforeLayout)+" layout checks. "+checks+" total.");

@@ -142,7 +142,7 @@ namespace Tilekin.Editor
             for (int f = 0; f < R.Frames; f++)
             {
                 var sheet = pixels.Sheet(f);
-                atlas[f] = Texture(sheet, 128);
+                atlas[f] = Texture(host.Layout.Arrange(sheet,16),host.Layout.Columns*16);
                 maps[f] = Texture(draft.patch.Render(sheet, R.seed), 192);
             }
             dirty = false;
@@ -314,14 +314,14 @@ namespace Tilekin.Editor
             }
             float btn=(w-18)/4;
             if(Button(Box(x,y,btn,26),"Paint",Card,"Test the terrain brush",view==0)) view=0;
-            if(Button(Box(x+btn+5,y,btn,26),"Sheet",Card,"Inspect one 8 x 8 frame",view==1)) view=1;
+            if(Button(Box(x+btn+5,y,btn,26),"Sheet",Card,"See the export layout",view==1)) view=1;
             if(Button(Box(x+w-btn*2-5,y,btn,26),"Grid",Card,"Toggle tile boundaries",grid)) grid=!grid;
             if(Button(Box(x+w-btn,y,btn,26),paused?"Play":"Pause",Card,"Preview playback only",paused)) paused=!paused;
 
             y+=33;
             Rect area=Box(x,y,w,height-y-(shortTab?86:compact?121:174));
             Fill(area,Bg);
-            int columns=view==0?Patch.Width:8, rows=view==0?Patch.Height:8;
+            int columns=view==0?Patch.Width:host.Layout.Columns, rows=view==0?Patch.Height:8;
             float unit=Mathf.Floor(Mathf.Min(w/columns,area.height/rows));
             var picture=Box(Mathf.Round(area.center.x-unit*columns/2),Mathf.Round(area.center.y-unit*rows/2),unit*columns,unit*rows);
             GUI.DrawTexture(picture,checker,ScaleMode.StretchToFill);
@@ -348,18 +348,20 @@ namespace Tilekin.Editor
             }
             else
             {
-                Text(Box(x,y,w,20),"47 connections   +   9 extra fills   +   8 base slots",White,small);
+                host.SheetPicker(Box(x,y,w,22));
                 if(!compact) Text(Box(x,y+23,w,20),"Frame "+(lastFrame+1)+" of "+atlas.Length+"    /    Frames stack vertically.",Muted,small);
             }
             y=height-(shortTab?77:compact?78:105);
             if(!shortTab)
             {
                 Fill(Box(x,y,w,1),Line);
-                int pixels=R.Size*8;
-                Text(Box(x,y+4,w,22),R.Size+" px tiles    /    "+pixels+" × "+(pixels*R.Frames)+" PNG    /    "+R.Frames+" frame"+(R.Frames>1?"s":""),White,bold);
+                int pixels=R.Size*host.Layout.Columns;
+                Text(Box(x,y+4,w,22),R.Size+" px tiles    /    "+pixels+" × "+(R.Size*8*R.Frames)+" PNG    /    "+R.Frames+" frame"+(R.Frames>1?"s":""),White,bold);
             }
-            if(Button(Box(x,y+30,w*.38f-4,38),"Save PNG",Brown,"Write the full sheet to disk")) Export(false);
-            if(Button(Box(x+w*.38f+4,y+30,w*.62f-4,38),"Build Unity set",Teal,"New palette, brushes, prefab and PNG")) Export(true);
+            float png=w*.25f, build=w*.34f;
+            if(Button(Box(x,y+30,png-3,38),"Save PNG",Brown,"Write the full sheet to disk")) Export(false);
+            if(Button(Box(x+png+2,y+30,build-4,38),"Build Unity set",Card,"New palette, brushes, prefab and PNG")) Export(true);
+            if(Button(Box(x+png+build+3,y+30,w-png-build-3,38),"Add to Tile Palette",Teal,"Create or extend a Unity palette")) host.PaletteMenu(true);
             if(!compact) Text(Box(x,y+74,w,20),"Each build creates a new folder and editable design.",Muted,small);
         }
 
@@ -393,7 +395,7 @@ namespace Tilekin.Editor
                 {
                     string path = EditorUtility.SaveFilePanel("Export sheet", "", SafeName(draft.title), "png");
                     if (string.IsNullOrEmpty(path)) return;
-                    File.WriteAllBytes(path, Png(R));
+                    File.WriteAllBytes(path, Png(R,host.Layout));
                     if ((FileUtil.GetProjectRelativePath(path) ?? "").StartsWith("Assets/")) AssetDatabase.Refresh();
                     host.ShowNotification(new GUIContent("Saved " + Path.GetFileName(path)));
                     return;
@@ -402,7 +404,7 @@ namespace Tilekin.Editor
                 if (string.IsNullOrEmpty(folder)) return;
                 string parent = folder == Application.dataPath ? "Assets" : FileUtil.GetProjectRelativePath(folder);
                 EditorUtility.DisplayProgressBar("Tilekin", "Creating sprites and painting the sample...", .35f);
-                string dir = Build(draft, parent);
+                string dir = Build(draft, parent,host.Layout);
                 Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(dir);
                 EditorGUIUtility.PingObject(Selection.activeObject);
                 host.ShowNotification(new GUIContent("Created " + dir));
