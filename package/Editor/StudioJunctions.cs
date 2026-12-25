@@ -34,6 +34,7 @@ namespace Tilekin.Editor
         }
         void JoinPanel()
         {
+            ReliefControls();
 
             Note("Paint these brushes together on one rectangular Tilemap. The pair settings are shared in both directions.");
             Row();

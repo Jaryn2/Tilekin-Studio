@@ -122,6 +122,28 @@ namespace Tilekin.Editor
             EditorPrefs.SetString(Pref("pattern"),namePattern);
             EditorPrefs.SetBool(Pref("compact"),compactSheet);
         }
+        int targetPreset,spacing;
+        void ExchangeOptions()
+        {
+            targetPreset=Choose("Target",targetPreset,new[]{"All formats","Tiled","Godot 4","Aseprite","PNG files and GIF"});
+            spacing=Slide("Tile spacing",spacing,0,8);
+            int n=D.size+spacing;
+            string[] descriptions={"TSX, TRES, Aseprite, individual PNGs and one GIF.","TSX with timing on the first 64 cells.","Static TileSet with all frames. Keep Atlas.png next to Terrain.tres.","Editable RGBA layer with timed frames and no spacing.","One PNG per tile per frame. GIF uses the selected tile."};
+            string issue=ExportError();
+            EditorGUILayout.HelpBox((issue!=""?issue+"\n":"")+descriptions[targetPreset]+"\nCompact atlas   ·   "+(8*n-spacing)+" × "+(D.Frames*8*n-spacing)+" px   ·   JSON included",issue==""?MessageType.Info:MessageType.Warning);
+            if(unsavedCanvas)Note("Apply your drawing first to include it.");
+            using(new EditorGUI.DisabledScope(issue!=""))
+            if(Btn("Export to new folder…",Height(32)))Run(()=>{
+                var parent=EditorUtility.OpenFolderPanel("Choose a destination","","");
+                if(parent.Length==0)return;
+                string folder=Path.Combine(parent,OutputName+" Exchange");
+                int count=1;while(Directory.Exists(folder))folder=Path.Combine(parent,OutputName+" Exchange "+(++count));
+                try{ExchangeWriter.Write(draft,folder,spacing,targetPreset,cell,true);EditorUtility.RevealInFinder(folder);}
+                catch(OperationCanceledException){ShowNotification(new GUIContent("Export canceled"));}
+            });
+            Note("Spacing applies to Atlas.png. The preview shows the Unity sheet. Enable Lighting maps in Unity export for normals and emission.");
+        }
+        bool exchange;
         void ExportOptions()
         {
             if(completion!=null)
@@ -139,6 +161,8 @@ namespace Tilekin.Editor
                 if(Btn("New export"))completion=null;
                 return;
             }
+            exchange=GUILayout.Toolbar(exchange?1:0,new[]{"Unity","Other formats"},Height(28))==1;
+            if(exchange){ExchangeOptions();return;}
             Title("Destination");
             Row();GUILayout.Label(outputFolder,EditorStyles.wordWrappedLabel);
             if(Btn("Choose folder",Width(112)))Run(()=>{var next=Parent();if(next!=null){outputFolder=next;RememberOutput();}});End();
@@ -181,6 +205,7 @@ namespace Tilekin.Editor
             using(new EditorGUI.DisabledScope(!updateTarget))
             {
                 if(Btn("Re-export artwork with backup",Height(29)))Run(()=>{
+                    if(!EditorUtility.DisplayDialog("Update painted tiles?",UpdateSet(draft,updateTarget,false)+"\nA backup is saved before replacing generated artwork and rules.","Update","Cancel"))return;
                     string result=UpdateSet(draft,updateTarget,true);
                     completedFolder=Path.GetDirectoryName(AssetDatabase.GetAssetPath(updateTarget)).Replace('\\','/');
                     completedPalette=EditorPrefs.GetString(Pref("palette."+completedFolder),completedFolder+"/"+Path.GetFileName(completedFolder)+" Palette.prefab");

@@ -185,7 +185,7 @@ namespace Tilekin.Editor
         string lessonBaseline;
         void BeginLesson()
         {
-            if(hasDraft)Checkpoint("Before tutorial");
+            DismissWelcome();if(hasDraft)Checkpoint("Before tutorial");
             BackToDesign();ResumeAdvanced();GoTab(0);lesson=0;foldShelf=false;showStartingSets=true;
             advancedControls=false;view=0;LessonBaseline();Repaint();
         }

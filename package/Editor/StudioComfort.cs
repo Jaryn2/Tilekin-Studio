@@ -9,7 +9,7 @@ namespace Tilekin.Editor
 {
     public sealed partial class StudioWindow
     {
-        static readonly KeyCode[] DefaultKeys={KeyCode.B,KeyCode.E,KeyCode.G,KeyCode.R,KeyCode.I,KeyCode.S,KeyCode.M,KeyCode.T,KeyCode.F,KeyCode.Space};
+        static readonly KeyCode[] DefaultKeys={KeyCode.B,KeyCode.E,KeyCode.G,KeyCode.R,KeyCode.I,KeyCode.S,KeyCode.M,KeyCode.T,KeyCode.F,KeyCode.Space,KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4,KeyCode.Alpha5,KeyCode.Alpha6,KeyCode.Alpha7,KeyCode.Alpha8,KeyCode.Alpha9,KeyCode.K};
         KeyCode[] bindings;
         int listen=-1;
         int accent;
@@ -19,7 +19,7 @@ namespace Tilekin.Editor
         string resetId;
         void LoadComfort()
         {
-            uiScale=Mathf.Clamp(EditorPrefs.GetFloat(Pref("zoom"),1),.8f,1.5f);
+            LoadOptions();uiScale=Mathf.Clamp(EditorPrefs.GetFloat(Pref("zoom"),1),.8f,1.5f);
             editorSplit=EditorPrefs.GetFloat(Pref("split"),.45f);
             divider=EditorPrefs.GetFloat(Pref("deskSplit"),.54f);
             bright=EditorPrefs.GetBool(Pref("light"));
@@ -46,7 +46,7 @@ namespace Tilekin.Editor
             Aqua=bright?Color.Lerp(tint,Color.black,.62f):Color.Lerp(tint,Color.white,.24f);
             Selected=Color.Lerp(Panel,tint,bright?.18f:.16f);
             Jade=bright?Color.Lerp(Color.white,tint,.4f):Color.Lerp(Back,tint,.34f);
-            Clay=ColorOf(bright?0xffdfbf:0x66482e);
+            Clay=ColorOf(bright?0xffdfbf:0x66482e);AccessColors();
         }
         Color InspectorSurface=>EditorGUIUtility.isProSkin?ColorOf(0x202932):ColorOf(0xd6dadd);
         void Shortcuts()
@@ -65,10 +65,13 @@ namespace Tilekin.Editor
                 }
                 e.Use();Repaint();return;
             }
+            if(desk==Playtest&&HandlePlay(e))return;
+            if((e.command||e.control)&&e.keyCode==KeyCode.K&&!classicMode){e.Use();if(home||!advanced)ResumeAdvanced();NavigateDesk(Finder);}
             if(home||classicMode||!advanced||e.command||e.control||e.alt||e.shift)return;
             if(desk<0&&e.keyCode==KeyCode.Escape&&focusCanvas){focusCanvas=false;e.Use();Repaint();return;}
             int k=Array.IndexOf(bindings,e.keyCode);
             if(k<0)return;
+            if(k>=10){e.Use();NavigateDesk(k-10);}
             if(k<8&&tab==3&&desk<0)tool=(Tool)k;
             else if(k==8){focusCanvas=!focusCanvas;advancedControls=deskControls=false;}
             else if(k==9&&(bindings[k]!=KeyCode.Space||GUIUtility.keyboardControl==0||desk==AnimationDesk))paused=!paused;
@@ -122,7 +125,7 @@ namespace Tilekin.Editor
         }
         void OptionsPanel()
         {
-            Title("Appearance");
+            ExtraOptions();Title("Appearance");
             bool lightMode=Toggle("Light workspace",bright);
             int tint=InkField("Accent",accent);
             if(lightMode!=bright||tint!=accent)
@@ -140,15 +143,15 @@ namespace Tilekin.Editor
             Note("Choose a key, then press its replacement. Escape cancels. Reused keys swap places.");
             for(int i=0;i<bindings.Length;i++)
             {
-                Row();GUILayout.Label(i<8?ToolLabels[i]:i==8?"Maximize canvas":"Play or pause");
+                Row();GUILayout.Label(i<8?ToolLabels[i]:i==8?"Maximize canvas":i==9?"Play or pause":extraBindings[i-10]);
                 if(Btn(listen==i?"Press a key":bindings[i].ToString(),Width(112))){listen=i;GUI.FocusControl(null);}
                 End();
             }
             if(Btn("Restore interface defaults"))
             {
-                foreach(string key in new[]{"light","accent","easy","zoom","split","deskSplit"})EditorPrefs.DeleteKey(Pref(key));
+                foreach(string key in new[]{"light","accent","easy","zoom","split","deskSplit","contrast","reduce","performance","expert"})EditorPrefs.DeleteKey(Pref(key));
                 for(int i=0;i<bindings.Length;i++)EditorPrefs.DeleteKey(Pref("key"+i));
-                listen=-1;LoadComfort();Repaint();
+                listen=-1;hideExamples=false;LoadComfort();Repaint();
             }
         }
         T FieldMenu<T>(string name,T previous,ref Rect rect)
@@ -172,6 +175,11 @@ namespace Tilekin.Editor
                 if(e.type==EventType.ContextClick)
                 {
                     var menu=new GenericMenu();
+                    int page=workPage;bool isWorkshop=watching;
+                    menu.AddItem(new GUIContent("Explain "+name),false,()=>{
+                        definition=name+"\n"+(isWorkshop?ExampleTip(page,name):"Try a small change and use the reset arrow to compare.");
+                        ShowDesk(Finder);findQuery=name;deskControls=true;
+                    });
                     menu.AddItem(new GUIContent("Reset "+name+" to "+originals[key]),false,()=>{
                         Undo.RegisterCompleteObjectUndo(draft,"Reset "+name);resetId=key;Repaint();
                     });

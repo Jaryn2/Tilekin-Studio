@@ -188,6 +188,7 @@ namespace Tilekin.Editor
         }
         void MapOptions()
         {
+            if(desk==Sandbox)DeskButton("Play this map",Playtest);
             if(desk==RuleDesk)
             {
                 RulesLab();

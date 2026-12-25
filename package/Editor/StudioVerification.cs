@@ -15,7 +15,7 @@ namespace Tilekin.Editor
             if (!result) throw new InvalidOperationException("Studio verification failed. " + msg);
         }
 
-        [MenuItem("Tools/Tilekin/Verify Studio export", false, 2)]
+        [MenuItem("Tools/Tilekin/Diagnostics/Verify Studio export", false, 2)]
         public static void Verify()
         {
             var studio = ScriptableObject.CreateInstance<StudioDesign>();

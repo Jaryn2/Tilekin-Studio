@@ -20,7 +20,7 @@ namespace Tilekin.Editor
         void Canvas(Bitmap b)
         {
             if(!ConfirmCanvas())return;
-            canvas = b;unsavedCanvas=false; selected = false; paintDirty = true; Repaint();
+            ResetDrawing();canvas = b;originalImage=Texture(b.pixels,b.size);unsavedCanvas=false; selected = false; paintDirty = true; Repaint();
         }
         void LoadTile()
         {
@@ -35,7 +35,7 @@ namespace Tilekin.Editor
             if (paintDirty || !pixelTex)
             {
                 if (pixelTex) DestroyImmediate(pixelTex);
-                pixelTex = Texture(canvas.pixels, canvas.size); paintDirty = false;
+                pixelTex = Texture(Composite().pixels, canvas.size); paintDirty = false;
             }
             CanvasBar();
             float w = Mathf.Max(180, Mathf.Min(pixelWidth,pixelHeight));
@@ -85,7 +85,10 @@ namespace Tilekin.Editor
             {
                 if (e.button == 1 || tool == Tool.Pick) { color = canvas.pixels[x + n * y]; RememberInk(color);if (color < 0) { tool = Tool.Erase; color = 0; } e.Use(); Repaint(); return; }
                 if(tool!=Tool.Select&&tool!=Tool.Move&&tool!=Tool.Erase)RememberInk(color);
-                dragging = true; previous = anchor = pos;
+                if(tool==Tool.Pencil&&(stroke==Stroke.Wand||stroke==Stroke.SameColor))
+                {region=PixelStrokes.Select(canvas,x+n*y,stroke==Stroke.Wand,tolerance);e.Use();Repaint();return;}
+                strokeStart=(int[])canvas.pixels.Clone();
+                dragging = true; penultimate=previous = anchor = pos;
                 if (tool == Tool.Select) { selected = true; start = end = pos; }
             }
             if (!dragging || (e.type != EventType.MouseDown && e.type != EventType.MouseDrag)) return;
@@ -102,17 +105,10 @@ namespace Tilekin.Editor
                     if (D.library.Count == 0) { ShowNotification(new GUIContent("Save a component first")); dragging = false; return; }
                     stamp = D.library[Mathf.Clamp(selectedArt, 0, D.library.Count - 1)];
                 }
-                int steps = Math.Max(1, Math.Max(Math.Abs(x - previous.x), Math.Abs(y - previous.y)));
-                for (int i = 1; i <= steps; i++)
-                {
-                    int u=Mathf.RoundToInt(Mathf.Lerp(previous.x,x,i/(float)steps)),v=Mathf.RoundToInt(Mathf.Lerp(previous.y,y,i/(float)steps));
-                    for(int turn=0;turn<(radial?4:1);turn++)
-                    {
-                        PixelTools.Dab(canvas,u,v,tool==Tool.Erase?-1:color,brushSize,wrap,mx,my,stamp);
-                        (u,v)=(n-1-v,u);
-                    }
-                }
+                DrawStroke(pos,stamp);
             }
+            if(region?.Length==n*n&&strokeStart!=null)
+                for(int i=0;i<region.Length;i++)if(!region[i])canvas.pixels[i]=strokeStart[i];
             if(tool!=Tool.Select&&tool!=Tool.Move)unsavedCanvas=true;
             previous = pos; paintDirty = true; e.Use(); Repaint();
         }
@@ -120,14 +116,14 @@ namespace Tilekin.Editor
         {
             if (canvas == null || !canvas.Valid) LoadTile();
             Title(PieceName(cell)+"   ·   Frame "+(frame+1));
-            OnionPanel();
+            DrawingOptions();OnionPanel();
             Title("Scratch bitmap");
             Row(); if (Btn("Blank")) Canvas(PixelTools.Blank(D.size));
             if (Btn("Load PNG")) Run(() => { var b = ReadPng(false); if (b != null) Canvas(b); });
             if (Btn("Save PNG")) Run(() =>
             {
                 string path = EditorUtility.SaveFilePanel("Save bitmap", "", SafeName(canvas.name), "png"); if (path.Length == 0) return;
-                var t = Texture(canvas.pixels, canvas.size); try { File.WriteAllBytes(path, t.EncodeToPNG()); } finally { DestroyImmediate(t); }
+                var t = Texture(Composite().pixels, canvas.size); try { File.WriteAllBytes(path, t.EncodeToPNG()); } finally { DestroyImmediate(t); }
             }); End();
             brushSize = Slide("Brush size", brushSize, 1, Math.Max(1, canvas.size));
             Row(); GUILayout.Label("Ink", Width(54)); color = Pick(color); End();
@@ -139,7 +135,7 @@ namespace Tilekin.Editor
                 if (GUI.Button(r, "", GUIStyle.none)) color = c;
             }
             End();
-            if (Btn("Generate connected set from canvas", Height(27))) { MakeSource(canvas); return; }
+            if (Btn("Generate connected set from canvas", Height(27))) { MakeSource(Composite()); return; }
             if(Btn("Use as center and keep links"))
             {
                 var surface=D.Find(PartType.Surface);
@@ -162,7 +158,7 @@ namespace Tilekin.Editor
             Note(D.edits.Count + " overrides. Edits are stored before whole-set grading. Change the frame and apply again to copy a cel.");
             Title("Components & custom brushes");
             canvas.name = EditorGUILayout.TextField("Name", canvas.name);
-            if (Btn("Save copy to design")) { unsavedCanvas=false;D.library.Add(canvas.Copy()); selectedArt = D.library.Count - 1; }
+            if (Btn("Save copy to design")) { unsavedCanvas=false;D.library.Add(Composite().Copy()); selectedArt = D.library.Count - 1; }
             if (D.library.Count > 0)
             {
                 ArtChoice(); Row();

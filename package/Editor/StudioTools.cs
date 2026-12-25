@@ -11,8 +11,8 @@ namespace Tilekin.Editor
     public sealed partial class StudioWindow
     {
         const int Gallery=0, AnimationDesk=1, Sandbox=2, RuleDesk=3, Publish=4, Projects=5, Preferences=6;
-        static readonly string[] Desks={"Tiles","Timeline","Map","Rules","Export","Projects","Settings"};
-        static readonly int[] DeskIcons={GridGlyph,6,0,4,10,11,LayoutGlyph};
+        static readonly string[] Desks={"Tiles","Timeline","Map","Rules","Export","Projects","Settings","Playtest","Examples","Find"};
+        static readonly int[] DeskIcons={GridGlyph,6,0,4,10,11,LayoutGlyph,21,22,Lens};
         int desk=-1,revision;
         bool pausedBeforeTools;
         internal static string ToolHint(string text)
@@ -74,9 +74,12 @@ namespace Tilekin.Editor
         void ShowDesk(int next)
         {
             if(desk<0)pausedBeforeTools=paused;
+            if(next!=desk&&Event.current!=null)GUI.FocusControl(null);
             if(desk==Gallery&&next!=Gallery)paused=pausedBeforeTools;
             listen=-1;desk=next;deskScroll=panelScroll=Vector2.zero;deskControls=false;watching=false;
             focusCanvas=false;hoverMessage="";painting=dragging=false;
+            if(next==Finder){findQuery="";focusFind=true;commandRow=0;}
+            if(next==Playtest){InitMap(false);StartPlay();}
             if(next==Projects)RefreshProjects();
             if(next==Publish)StartExport();
             if(next==Sandbox||next==RuleDesk)InitMap(next==RuleDesk);
@@ -116,7 +119,7 @@ namespace Tilekin.Editor
             float w=TabWidth,h=TabHeight;
             bool narrow=w<820;
             var e=Event.current;
-            if(e.type==EventType.KeyDown&&e.keyCode==KeyCode.Escape&&!EditorGUIUtility.editingTextField)
+            if(e.type==EventType.KeyDown&&e.keyCode==KeyCode.Escape&&(!EditorGUIUtility.editingTextField||desk==Finder))
             {
                 e.Use();
                 if(focusCanvas){focusCanvas=false;GUIUtility.ExitGUI();}
@@ -125,14 +128,14 @@ namespace Tilekin.Editor
             hoverMessage="";watching=false;
             EditorGUI.DrawRect(new Rect(0,0,w,h),Back);
             if(KeyButton(new Rect(10,10,82,32),home?"‹ Home":"‹ Editor",false,"Return to your draft"))DeskHome();
-            if(narrow||home||w<960)
+            if(narrow||home||w<1120)
             {
                 if(NavButton(new Rect(98,10,w-202,32),Desks[desk]+(home?"":"   ▾"),DeskIcons[desk],true)&&!home)ToolsMenu();
             }
             else
             {
-                float unit=Mathf.Min((w-207)/7,132);
-                for(int i=0;i<7;i++)
+                float unit=Mathf.Min((w-207)/Desks.Length,132);
+                for(int i=0;i<Desks.Length;i++)
                     if(NavButton(new Rect(100+i*unit,10,unit-4,32),Desks[i],DeskIcons[i],i==desk,Desks[i]))NavigateDesk(i);
             }
             if(KeyButton(new Rect(w-99,10,88,32),focusCanvas?"Restore":"Maximize",focusCanvas,"Hide the controls. Esc restores them.")){focusCanvas=!focusCanvas;deskControls=false;}
@@ -145,7 +148,7 @@ namespace Tilekin.Editor
             {
                 if(e.type==EventType.MouseDown||e.type==EventType.MouseDrag||e.type==EventType.KeyDown)
                     Undo.RecordObject(draft,"Edit "+Desks[desk]);
-                if(desk<=Publish)Cache();
+                if(desk<=Publish||desk==Playtest)Cache();
             }
             using var changes=new EditorGUI.ChangeCheckScope();
             if(!one||!deskControls)
@@ -162,6 +165,9 @@ namespace Tilekin.Editor
                     case Publish:OutputPreview(area);break;
                     case Projects:ProjectStage(area);break;
                     case Preferences:AppearanceStage(area);break;
+                    case Playtest:PlayStage(area);break;
+                    case Showcase:ExampleStage(area);break;
+                    case Finder:FindStage(area);break;
                 }
                 GUI.EndGroup();
             }
@@ -184,12 +190,15 @@ namespace Tilekin.Editor
                         case Publish:ExportOptions();break;
                         case Projects:ProjectOptions();break;
                         case Preferences:OptionsPanel();break;
+                        case Playtest:PlayOptions();break;
+                        case Showcase:ShowcaseOptions();break;
+                        case Finder:FindOptions();break;
                     }
                 }
                 finally{EditorGUIUtility.labelWidth=old;}
                 EditorGUILayout.EndVertical();EditorGUILayout.EndScrollView();GUILayout.EndArea();
             }
-            if(changes.changed&&!home&&desk!=Publish&&desk!=Preferences&&desk!=Projects){Invalidate();QueueSave();}
+            if(changes.changed&&!home&&desk<Publish){Invalidate();QueueSave();}
             if(e.type==EventType.MouseMove)Repaint();
             if(e.type==EventType.Repaint&&!string.IsNullOrEmpty(hoverMessage))
             {

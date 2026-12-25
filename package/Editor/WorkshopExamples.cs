@@ -38,6 +38,23 @@ namespace Tilekin.Editor
         {
             var d=icon?Library.Preset(page==1||page==9?2:0):D;
             if(icon)d.size=16;
+            if(page==5&&Array.IndexOf("Shape and light|Grass cover|Snow caps|Erosion|Cliff depth|Sun strength|Sun angle|Blend with|Blend amount|End slopes".Split('|'),key)>=0)
+            {
+                var bp=key=="End slopes"?Library.Preset(2):Library.Preset(0);
+                var before=new Loom(bp).Tile(Connections.Index(4,0,0,0),0);
+                var r=bp.relief;r.enabled=true;
+                switch(key)
+                {
+                    case "Grass cover":r.turf=86;break;
+                    case "Snow caps":r.snow=93;break;
+                    case "Erosion":r.weathering=85;break;
+                    case "Cliff depth":r.depth=8;break;
+                    case "Blend with":case "Blend amount":r.biome=2;r.blend=97;break;
+                    case "End slopes":r.ramps=true;break;
+                    default:r.light=97;r.azimuth=key=="Sun angle"?70:230;break;
+                }
+                return new Comparison(before,new Loom(bp).Tile(Connections.Index(4,0,0,0),0),"Before","Example");
+            }
             if(page==10&&(key=="Rule Tile"||key=="Connections"||key=="Interior fills"||
                 key=="Rule animation"||key=="Test neighbors"||key=="Custom rules"))
             {

@@ -8,7 +8,7 @@ namespace Tilekin.Editor
     [Serializable]
     internal sealed class WorkspaceState
     {
-        public int format;
+        public int format; public string[] references; public DrawingStack inks;
         public bool workshop,unapplied;
         public int workPage,link,priorTab,selectedFrame;
         public bool hasClassic, hasStudio, classicGrid, classicPaused, grid, paused, keepStyle;
@@ -35,7 +35,7 @@ namespace Tilekin.Editor
         {
             return new WorkspaceState
             {
-                format=1, workshop=workshop, workPage=workPage, priorTab=priorTab, selectedFrame=frame, link=link, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
+                format=1, references=References(draft), inks=drawing, workshop=workshop, workPage=workPage, priorTab=priorTab, selectedFrame=frame, link=link, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
                 view=view, grid=grid, paused=paused, cell=cell, shelf=shelf, page=shelfPage,
                 step=guidedPage, unapplied=unsavedCanvas, canvas=canvas, keepStyle=keepStyle, stylePage=stylePage,
                 season=season, light=light, studio=EditorJsonUtility.ToJson(draft)
@@ -47,6 +47,12 @@ namespace Tilekin.Editor
             EditorJsonUtility.FromJsonOverwrite(state.studio,draft);
             if (draft.map?.paint?.Length != 108 || D?.parts == null || D.parts.Count==0)
                 throw new InvalidDataException("Invalid Advanced draft.");
+            D.Accept();Relink(draft,state.references);
+            ResetDrawing();drawing=state.inks??new DrawingStack();
+            if(drawing.layers==null||drawing.opacity==null||drawing.layers.Count!=drawing.opacity.Count||
+                drawing.layers.Count>12||drawing.layers.Count>0&&((uint)drawing.active>=drawing.layers.Count||
+                drawing.layers.Exists(t=>t==null||!t.Valid||t.size!=state.canvas?.size)))throw new InvalidDataException("Damaged drawing layers.");
+            testMap=null;mapUndo.Clear();
             draft.hideFlags=HideFlags.HideAndDontSave;
             priorTab=Mathf.Clamp(state.priorTab,0,6);
             hasDraft=state.hasStudio; workshop=state.workshop;workPage=Mathf.Clamp(state.workPage,0,11);link=Mathf.Clamp(state.link,0,11);
@@ -76,7 +82,7 @@ namespace Tilekin.Editor
                 File.WriteAllText(temp,json);
                 if (File.Exists(path)) File.Replace(temp,path,path+".bak");
                 else File.Move(temp,path);
-                lastSnapshot=json; saveNotice=null;
+                lastSnapshot=json; saveNotice=null;RotateBackup(json);
                 SessionState.EraseString(SessionKey);
                 SessionState.EraseString("Tilekin.draft.v1");
             }
@@ -91,7 +97,7 @@ namespace Tilekin.Editor
         void RestoreWorkspace()
         {
             var path=DraftPath;
-            foreach (string file in new[]{path,path+".bak"})
+            foreach (string file in RecoveryPaths())
             {
                 if (!File.Exists(file)) continue;
                 try

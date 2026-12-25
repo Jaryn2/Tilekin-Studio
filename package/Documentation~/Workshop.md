@@ -204,4 +204,4 @@ Choose one ambient pattern at a time. Color and coverage are editable.
 
 ## Verification
 
-Use **Tools → Tilekin → Verify Workshop export** in a test project to build sample assets, test a junction, validate an in-place update and inspect a traced platform. It creates a new folder under Assets. The main verification command covers the original Studio export separately. The source tests and Unity checks cover representative combinations. They do not individually test every interaction or game controller.
+Use **Tools → Tilekin → Diagnostics → Verify Workshop export** in a test project to build sample assets, test a junction, validate an in-place update and inspect a traced platform. It creates a new folder under Assets. The main verification command covers the original Studio export separately. The source tests and Unity checks cover representative combinations. They do not individually test every interaction or game controller.

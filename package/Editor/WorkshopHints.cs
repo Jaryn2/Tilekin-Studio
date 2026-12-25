@@ -6,6 +6,16 @@ namespace Tilekin.Editor
         {
             switch(key)
             {
+                case "Shape and light":return "Shade exposed edges without changing connected sides.";
+                case "Grass cover":return "Grow tufts on top edges. Compare a corner with an interior fill.";
+                case "Snow caps":return "Build up snow on exposed upper faces.";
+                case "Erosion":return "Weather exposed edges with small chips and dark grains.";
+                case "Cliff depth":return "Darken the exposed bottom of a tile to suggest height.";
+                case "Sun strength":return "Increase the light and shadow on opposite faces.";
+                case "Sun angle":return "Turn the light clockwise from the right.";
+                case "Blend with":return "Pick the neighboring material. Raise Blend amount to see the tint.";
+                case "Blend amount":return "Scatter the neighboring color near the boundary.";
+                case "End slopes":return "Cut ramps on exposed ends of a platform. Trace the slopes for collisions.";
                 case "Link canvas":return "Overlay painted pixels on every matching edge or corner.";
                 case "Mirror X":case "Mirror Y":case "Rotate":return "Transform the linked drawing. Matching pieces update together.";
                 case "Cut painted pixels":return "Turn the painted parts of this link into transparent holes.";

@@ -1,0 +1,51 @@
+# Studio 8 beta
+
+Start in **Tools → Tilekin → Studio**. Back up your project before changing versions. A public test build may write settings that a previous release does not understand. Use a copy of your project to test upgrades.
+
+## First launch
+
+Choose **Make my first set** for a five-step tour or **Examples** for an editable starting point. Dismiss the welcome strip with ×. The Tutorial button remains on Home. In Classic, choose **Continue in Advanced** to keep a separate copy. In Advanced, open **Tools** or use **More** on narrow tabs. Click **Editor** to return.
+
+## Examples and scenes
+
+Choose a thumbnail under **Examples**. Open an editable copy, or save your untitled Unity scene first and choose **Build Unity scene and palette**. The builder writes a new folder in Assets and leaves the current scene open. Open the generated scene to see its camera, terrain and palette assets. The separate Worlds download contains all ten scenes already built. Install Tilekin before importing it. Use either the download or the builder to avoid duplicates.
+
+Try Enchanted Forest for growth, Volcanic Caverns for hot edges, Frozen Kingdom for snow, Tropical Islands for foam, Underground Dungeon for walls, Cyberpunk City for neon, Autumn Village for a road, Desert Ruins for erosion, Floating Islands for platforms and Isometric Garden for diamonds.
+
+## Find and customize
+
+Press **Cmd+K** on macOS or **Ctrl+K** on Windows in Advanced. Type a tool or setting and press Enter. Find also offers a glossary and a suggestion based on your design. Right-click a Workshop setting and choose Explain. Press Escape to leave a tool. In compact mode use Customize to see the controls.
+
+In **Settings**, choose Beginner for Guided, Intermediate for visible tips or Expert for a sidebar and hidden previews. Drag a divider, collapse the starting sets or choose a Workshop layout and save one of three layouts. Select Blue and amber or High contrast, adjust scale, limit preview updates or reduce motion. Native fields follow Unity’s theme. Assign a key by pressing its current binding followed by a replacement. The initial number keys 1–9 open the first nine tools in order.
+
+## Drawing
+
+Click an unlocked piece in **Tiles**. Pick a stroke above Drawing layers. Drag from one corner to the opposite corner for a shape or gradient. Curve uses the Bend slider. The pixel-perfect option removes single-pixel elbows on thin freehand strokes without mirroring. Use Wand for adjacent areas or SameColor for all matching pixels, then choose the next stroke. Deselect before working outside the mask.
+
+**Drawing layers** holds up to 12 local layers. Select a layer before drawing. Lower opacity to mix ink over the layers beneath it. Empty areas use ordered dithering for partial coverage because tiles use binary transparency. Load a square PNG under **Reference and comparison** to trace it and sample six inks. The before view compares against the loaded canvas. The reference is temporary. Save a component to use it as a stamp. Local layers are in the draft and checkpoints. Apply pixels writes a merged cel into the design. Save the design asset before switching projects.
+
+## Exposed terrain
+
+In **Workshop → Transitions**, switch on **Shape and light**. Hover a setting for an example. Grass and snow collect on exposed tops. Erosion chips the rim. Cliff depth darkens the lower face. Set Sun strength above zero before rotating the light. Blend amount scatters a second color over the terrain. **Blend selected surfaces** adds two materials to the transition editor. Configure their shared edge, then build the transition palette. Matching decorations replaces the current unlocked decoration layer.
+
+On a platformer, **End slopes** cuts the exposed ends into ramps. Enable slope tracing to create Unity silhouettes when building a fresh set. Use **Inspect connections** for the visual neighbor editor. Locks keep their saved artwork.
+
+## Playtest
+
+Start in **Map → Play this map**. Click the game area. Use WASD or arrows, Space to jump in platform mode and R to respawn. In top-down mode walk on filled cells. In platformer mode stand on the tops of those cells. Use the moving platform to test a gap. Adjust size, speed, jump velocity, zoom, camera following, weather and light. Scroll to zoom or Alt-drag to pan.
+
+This is an editor simulation with local grid and ramp collisions. It does not execute your MonoBehaviours, scene physics or materials. Its lighting and weather are previews. Isometric designs use a square inspection grid. Check your final Tilemap in Unity. **Edit map** returns to the test layout. Use **Read current sample** to replace that layout with your design map.
+
+## Export for another tool
+
+**Export → Other formats** writes a new folder. Pick a preset or All formats. Every choice includes Atlas.png and Atlas.json with spacing, frame order, sample occupancy and masks. This atlas uses eight columns and eight rows per frame. Spacing applies between cells. The Unity preview continues to show the chosen Unity layout. The regular Unity build includes optional normal, emission, height, occlusion and alpha maps.
+
+**Tiled** opens Terrain.tsx with animation definitions on the first 64 cells. **Godot 4** loads Terrain.tres as a static TileSet containing every frame. Keep Atlas.png beside both resources. Assign playback and terrain rules inside the destination engine as needed. **Aseprite** opens a timed RGBA sheet with one merged layer and no padding. **PNG files and GIF** includes one file per piece per authored frame and a GIF for the selected tile. Exported engine files carry artwork, not Unity scripts or physics. A GIF uses a limited palette. Transparent pixels are either fully clear or opaque.
+
+## Recovery and support
+
+Save permanent assets with Save. Studio keeps a previous autosave and up to eight recovery copies in UserSettings/Tilekin/Studio/Recovery, spaced at least two minutes apart during a session. It tries valid backups on reopen and preserves unreadable files for inspection. Named checkpoints are separate. After recovery save a new design immediately. Restoring an older draft can require relinking project assets.
+
+Open **Settings → Diagnostics and linked assets** to check dependencies, inspect memory, reassign missing materials, sounds and prefabs or copy a report. A shared JSON file cannot carry those Unity references. If scripts cannot compile, install the matching dependencies with Package Manager before opening Studio. Use **Tools → Tilekin → Diagnostics** only in a test project. Those checks create assets.
+
+Review the copied report before attaching it to a public issue. Include steps, expected and observed results and a small example you can share. Do not include project secrets. The public guide and support tracker are at https://github.com/Jaryn2/Tilekin-Guide.

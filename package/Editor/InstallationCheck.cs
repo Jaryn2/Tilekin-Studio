@@ -16,7 +16,7 @@ namespace Tilekin.Editor
             if (!result) throw new InvalidOperationException("Tilekin verification failed. " + message);
         }
 
-        [MenuItem("Tools/Tilekin/Build and verify sample")]
+        [MenuItem("Tools/Tilekin/Diagnostics/Build and verify sample")]
         public static void Run()
         {
             var source = ScriptableObject.CreateInstance<TilesetDesign>();

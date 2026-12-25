@@ -58,7 +58,7 @@ namespace Tilekin.Editor
             if(!unsavedCanvas||!HasCanvas)return true;
             int answer=EditorUtility.DisplayDialogComplex("Unapplied pixels","Save the current canvas to the design library before replacing it?","Save copy","Cancel","Discard");
             if(answer==1)return false;
-            if(answer==0)D.library.Add(canvas.Copy());
+            if(answer==0)D.library.Add(Composite().Copy());
             unsavedCanvas=false;return true;
         }
         void RememberInk(int c)
@@ -103,7 +103,7 @@ namespace Tilekin.Editor
             Checker(bounds);
             if(repeatView)for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)
                 GUI.DrawTexture(new Rect(tile.x+x*size,tile.y+y*size,size,size),pixelTex);
-            GUI.DrawTexture(tile,pixelTex);Onions(tile);
+            GUI.DrawTexture(tile,pixelTex);Onions(tile);DrawingGuides(tile);
             if(grid&&size/canvas.size>=4)Lines(tile,canvas.size,canvas.size);
             Border(tile,Aqua);
             var e=Event.current;
@@ -152,7 +152,7 @@ namespace Tilekin.Editor
             if(Frozen(cell)){ShowNotification(new GUIContent("Unlock this tile in Tiles first"));return;}
             int f=allFrames?-1:frame;
             D.edits.RemoveAll(b=>b.cell==cell&&(allFrames||b.frame==f));
-            var b=canvas.Copy();b.cell=cell;b.frame=f;D.edits.Add(b);
+            var b=Composite().Copy();b.cell=cell;b.frame=f;D.edits.Add(b);
             unsavedCanvas=false;Invalidate();QueueSave();
             ShowNotification(new GUIContent("Applied to "+PieceName(cell)),.8);
         }

@@ -113,7 +113,7 @@ namespace Tilekin.Editor
         bool HasCanvas=>canvas?.Valid==true;
         Bitmap Scratch(int id=-1)
         {
-            var b=SingleTile.Resize(canvas,D.size);b.cell=id;return b;
+            var b=SingleTile.Resize(Composite(),D.size);b.cell=id;return b;
         }
         void DrawOn(Bitmap b)
         {

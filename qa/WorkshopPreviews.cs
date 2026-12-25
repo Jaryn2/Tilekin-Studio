@@ -20,7 +20,7 @@ public static class WorkshopPreviews
             "Layer|Width in tiles|Gap|Chance %|Draw stencil|Apply canvas|Invert mask|Expand|Shrink",
             "Replace|Find|Replace with|Tolerance|Grade|Hue|Saturation|Lightness|Contrast|Warmth|Add adjustment",
             "Use weights|Avoid repeats|Patch size|Pattern seed|Diagonal bands|Hide unused|Fill|Hue ±|Saturation ±|Light ±|Equal|Reverse|Rare details",
-            "Material|Label|Neighbor|Third tile|Transition|Strength %|Depth|Use diagonals|Foam FPS|Foam frame|Quarter turns|Coastal starter",
+            "Shape and light|Grass cover|Snow caps|Erosion|Cliff depth|Sun strength|Sun angle|Blend with|Blend amount|End slopes|Material|Label|Neighbor|Third tile|Transition|Strength %|Depth|Use diagonals|Foam FPS|Foam frame|Quarter turns|Coastal starter",
             "Animate|Frames|Speed|Reverse|Start offset|Rest ticks|Extra rest ≤|Repeat %|Active %|Playback|Wind gusts|Flow wave|Ticks right|Ticks up|Layer|Loops|Travel X|Travel Y|Random starts|Speed variation ±%|Draw motion mask|Apply canvas|Invert motion mask",
             "Enable|Rain|Wetness|Snow|Snow % / s|Ice|Wind|Wind speed|New grass|Moss|Corruption|Spread|Footprints|Ripples|Bend grass|Glints|Glow ink|Blend seconds|Effect|Color|Coverage %",
             "Feature|Shape|Link canvas|Lock ink here|Lock on all|Rotate|Mirror X|Mirror Y|Cut painted pixels",

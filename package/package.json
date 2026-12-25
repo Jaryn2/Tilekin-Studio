@@ -1,7 +1,7 @@
 {
   "name": "com.tilekin.pixel-tileset-maker",
   "displayName": "Tilekin • Pixel Tileset Maker",
-  "version": "7.0.0",
+  "version": "8.0.0-beta.1",
   "unity": "6000.3",
   "description": "Build pixel terrain, paint-test its transitions and export animated 8-neighbour brushes. Open Tools > Tilekin > Studio.",
   "dependencies": {
@@ -21,5 +21,7 @@
       "description": "Import a source tile, two editable designs and a reusable style. Open Start.md for steps.",
       "path": "Samples~/FirstTerrain"
     }
-  ]
+  ],
+  "author": "Jaryn2",
+  "unityRelease": "0f1"
 }

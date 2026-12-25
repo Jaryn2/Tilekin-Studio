@@ -98,7 +98,8 @@ namespace Tilekin.Editor
         static void Run(Action act)
         {
             try { act(); }
-            catch (Exception e) when (!(e is ExitGUIException)) { Debug.LogException(e); EditorUtility.DisplayDialog("Tilekin", e.Message, "OK"); }
+            catch (Exception e) when (!(e is ExitGUIException)) { if(Application.isBatchMode)throw;
+                EditorUtility.DisplayDialog("Tilekin could not finish", e.Message+"\n\nCheck your selection and destination, then try again.", "Close"); }
         }
         [MenuItem("Tools/Tilekin/Studio", false, 1)]
         public static void StartStudio()
@@ -123,7 +124,7 @@ namespace Tilekin.Editor
         }
         void OnEnable()
         {
-            LoadComfort();
+            LoadComfort();hideExamples=EditorPrefs.GetBool(Pref("expert"));
             SceneView.duringSceneGui+=SceneCard;
             minSize = MinimumSize;
             classic.Attach(this);
@@ -133,7 +134,7 @@ namespace Tilekin.Editor
                 string json = SessionState.GetString(SessionKey, "");
                 if (json.Length > 0) { EditorJsonUtility.FromJsonOverwrite(json, draft); hasDraft=true; }
                 classicStarted = SessionState.GetString("Tilekin.draft.v1","").Length > 0;
-                RestoreWorkspace();
+                RestoreWorkspace();if(reduceMotion)paused=true;
                 if (!hasDraft) { draft.design=Library.Preset(2); LedgeMap(); }
                 home = true; classicMode = creating = false;
             }
@@ -142,7 +143,7 @@ namespace Tilekin.Editor
         void RefreshUndo() { QueueSave(); classic.Changed(); FreeCards(); sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
         void OnDisable()
         {
-            ClearThumbs();DisposeTexture(ref referenceMap);
+            ReleaseDrawing();ClearThumbs();DisposeTexture(ref referenceMap);
             SceneView.duringSceneGui-=SceneCard; SceneView.RepaintAll();
             Undo.undoRedoPerformed -= RefreshUndo;
             SaveWorkspace(); classic.Release(); FreeCards();
@@ -163,7 +164,7 @@ namespace Tilekin.Editor
         void Invalidate() { revision++; exampleDirty=true; onionKey=null; dirty = true; Repaint(); }
         void ResetPanels()
         {
-            originals.Clear();unsavedCanvas=false;
+            ResetDrawing();testMap=null;mapUndo.Clear();originals.Clear();unsavedCanvas=false;
             workshop=false;filterText="";targetSetting=null;reveal=false;priorTab=0;options.Clear();ClearMiniatures();junctionKey=null;
             browserLayer = -1; canvas = null; selected = false;
             active = 1; frame = 0; epoch = EditorApplication.timeSinceStartup; rightScroll = Vector2.zero;
@@ -179,13 +180,17 @@ namespace Tilekin.Editor
             if (!keepStyle) draft.map.Reset(next.road ? 1 : 0);
             ResetPanels();
         }
+        double nextRender;
         void Update()
         {
-            TickExample();
+            if(desk==Playtest){TickPlay();if(saveAt>0&&EditorApplication.timeSinceStartup>=saveAt)SaveWorkspace();return;}
+            if(!reduceMotion)TickExample();
             if(highlightUntil>0&&EditorApplication.timeSinceStartup>=highlightUntil)
             {highlightUntil=0;targetSetting=null;Repaint();}
             if(showLive && !home && !classicMode && EditorApplication.timeSinceStartup>=sceneAt){sceneAt=EditorApplication.timeSinceStartup+.08;SceneView.RepaintAll();}
             if (saveAt > 0 && EditorApplication.timeSinceStartup >= saveAt){RememberStep();SaveWorkspace();}
+            if(EditorApplication.timeSinceStartup<nextRender)return;
+            nextRender=EditorApplication.timeSinceStartup+1.0/(performance==0?12:performance==1?30:60);
             if(!paused&&(desk==AnimationDesk||mapActor&&desk==Sandbox)&&EditorApplication.timeSinceStartup>nextPaint)
             {nextPaint=EditorApplication.timeSinceStartup+.033;Repaint();}
             if (classicMode) { classic.Tick(); return; }
@@ -252,6 +257,7 @@ namespace Tilekin.Editor
         void OnGUI()
         {
             if(!draft)return;
+            if(desk==Playtest&&Event.current.type==EventType.KeyUp)HandlePlay(Event.current);
             Shortcuts();
             if(home||classicMode||!advanced)lesson=-1;
             var old=GUI.matrix;

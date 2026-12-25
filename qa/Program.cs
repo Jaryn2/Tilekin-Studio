@@ -569,3 +569,36 @@ Console.WriteLine((checks-beforeMotion)+" motion checks including offsets and pr
     }
     Console.WriteLine("Studio editing • "+(checks-baseline)+" assertions. "+checks+" total.");
 }
+{
+    int baseline=checks;
+    foreach(int n in Library.Sizes)
+    {
+        var b=PixelTools.Blank(n);b.pixels[0]=b.pixels[n*n-1]=1;
+        Check(PixelStrokes.Select(b,0,true,0).Count(t=>t)==1);
+        Check(PixelStrokes.Select(b,0,false,0).Count(t=>t)==2);
+        for(int k=0;k<8;k++)
+        {
+            var image=PixelTools.Blank(n);
+            PixelStrokes.Draw((Stroke)k,0,1,n-1,n-2,40,0xabcdef,0x123456,(x,y,c)=>PixelTools.Dab(image,x,y,c,1,true,false,false));
+            Check(image.pixels.Any(p=>p>=0)&&image.pixels.All(p=>p>=-1&&p<=0xffffff));
+            if(k==6||k==7)Check(image.pixels[n]==0xabcdef&&image.pixels[n*n-n-1]==0x123456,"gradient");
+        }
+        var layers=new DrawingStack();
+        layers.layers.Add(b);layers.layers.Add(b);layers.active=1;
+        var top=b.Copy();top.pixels[0]=0xaffffc;
+        layers.opacity.Add(100);layers.opacity.Add(0);Check(layers.Flatten(top).pixels[0]==1);
+        layers.opacity[1]=100;Check(layers.Flatten(top).pixels[0]==0xaffffc);
+        var d=Library.Preset(2);d.size=n;
+        var baseTerrain=new Loom(d).Sheet(0);
+        d.relief=new Relief{light=77,snow=50,turf=80,weathering=80,ramps=true,depth=2};
+        Check(baseTerrain.SequenceEqual(new Loom(d).Sheet(0)));
+        d.relief.enabled=true;var varied=new Loom(d).Sheet(0);
+        Check(!baseTerrain.SequenceEqual(varied));Check(varied.SequenceEqual(new Loom(d).Sheet(0)));
+        for(int mask=0;mask<256;mask++)
+        {
+            int rise=d.relief.Rise(mask);
+            Check((mask&1)!=0?rise==0:rise==(((mask&4)!=0?1:0)-((mask&64)!=0?1:0)));
+        }
+    }
+    Console.WriteLine("Studio 8 • "+(checks-baseline)+" assertions. "+checks+" total.");
+}

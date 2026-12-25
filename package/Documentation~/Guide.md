@@ -219,7 +219,7 @@ Use Library.Preset(index) or Library.Kit(biome,index) for code-driven generation
 
 ## Checks and recovery
 
-If types from RuleTile or AnimatedTile are missing, install 2D Tilemap Extras. For Sprite Editor provider errors, check 2D Sprite. If your Palette window was open during a build, reopen it. A custom texture postprocessor may override the generated sprite settings. Run Tools → Tilekin → Verify Studio export to locate importer issues. In batch mode use the execute method Tilekin.Editor.StudioVerification.Verify.
+If types from RuleTile or AnimatedTile are missing, install 2D Tilemap Extras. For Sprite Editor provider errors, check 2D Sprite. If your Palette window was open during a build, reopen it. A custom texture postprocessor may override the generated sprite settings. Run Tools → Tilekin → Diagnostics → Verify Studio export to locate importer issues. In batch mode use the execute method Tilekin.Editor.StudioVerification.Verify.
 
 For a final Play mode check, place the new sample near the camera, animate the water, change season and lighting, and paint a connected patch. Inspect the Tilemap Collider 2D outlines and check corners after erasing the middle. Repeat with an isometric and a transparent platform design in the render pipeline you plan to ship.
 

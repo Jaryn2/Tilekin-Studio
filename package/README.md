@@ -1,6 +1,10 @@
-# Tilekin Studio 7.0.0 for Unity 6000.3
+# Tilekin Studio 8.0.0-beta.1 for Unity 6000.3
 
 Open **Tools → Tilekin → Studio** after the package finishes compiling. Select **User guide** on Home or choose **Tools → Tilekin → User Guide**. The [illustrated handbook](Documentation~/StartHere.html) works offline.
+
+**Public beta** · [Start the Studio 8 walkthrough](Documentation~/Studio8.md) · [Get help and report bugs](https://github.com/Jaryn2/Tilekin-Guide)
+
+Use **Advanced → Tools → Examples** to explore ten worlds or **Map → Play this map** to try a layout. Press **Cmd+K** or **Ctrl+K** in Advanced to find commands. Back up your project first. The default Git URL follows the test build. Append `#stable` for the last stable build or `#v7.0.0` to pin the previous release.
 
 ## Choose a workspace
 
@@ -110,9 +114,9 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 ## Install from a download
 
-For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-7.0.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-8.0.0-beta.1-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
 
-If you prefer editable source under Assets/Tilekin, enable the built-in **Audio** module and install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-7.0.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
+If you prefer editable source under Assets/Tilekin, enable the built-in **Audio** module and install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-8.0.0-beta.1-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
 ## Update an existing project
 
@@ -120,7 +124,7 @@ Use the same installation format as the old version. For a tarball, select the m
 
 ## Check the installation
 
-Run **Tools → Tilekin → Verify Studio export**. It creates a new sample folder inside Assets and checks slicing, rules, animation timing, collision data, brush updates and prefabs. For an interactive check, double-click its Design, drag the Sample prefab into a scene, then enter Play mode. In the sample's Season Player component, switch from Summer to Winter and check the water animation.
+Run **Tools → Tilekin → Diagnostics → Verify Studio export**. It creates a new sample folder inside Assets and checks slicing, rules, animation timing, collision data, brush updates and prefabs. For an interactive check, double-click its Design, drag the Sample prefab into a scene, then enter Play mode. In the sample's Season Player component, switch from Summer to Winter and check the water animation.
 
 ## Create a set from one tile
 
@@ -156,6 +160,6 @@ Open **Tools → Tilekin → Studio** and click **Advanced** on Home or in Guide
 3. Choose Surface in Layers and search for Grass. In Color, change the fourth swatch, press **Shade from midtone** and lock its color. Switch to Whole set for overall darkness.
 4. Add a Decoration layer, search for Pine and try Single. Adjust frequency and size. Use Motion to preview the animation. **Save** makes a project asset. Share JSON makes a portable copy.
 5. Choose **Build Unity set** and pick a parent folder inside Assets. Drag the generated Sample prefab into the scene. Open Window → 2D → Tile Palette and choose the set's Palette. Its first cell is the terrain brush. Use the second cell for the base, third for the native Rule Tile, and fourth for a standalone animated interior when present.
-6. Choose **Tools → Tilekin → Verify Studio export** to create a test set and check the live importer, collision, brush updates, rules and prefabs. This leaves a usable example under Assets.
+6. Choose **Tools → Tilekin → Diagnostics → Verify Studio export** to create a test set and check the live importer, collision, brush updates, rules and prefabs. This leaves a usable example under Assets.
 
 See the [Studio handbook](Documentation~/Guide.md), [feature checks](Documentation~/Feature-Audit.md) and [Classic guide](Documentation~/Classic.md).

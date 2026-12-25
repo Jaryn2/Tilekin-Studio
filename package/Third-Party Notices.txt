@@ -1,0 +1,5 @@
+Tilekin Studio 8 public beta
+
+No separately licensed third-party fonts, audio, art, code libraries or executables are bundled in this package. Interface fields use the Unity Editor skin. The supplied sample maps and tiles are rendered by Tilekin.
+
+Unity provides the Editor, built-in modules, 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras separately. See package.json for the dependency list and the installed Unity packages for their applicable notices and licenses. The marketing materials and optional external applications are not package dependencies.

@@ -21,7 +21,7 @@ namespace Tilekin.Editor
             else{list.RemoveAt(from);if(add==0)list.Insert(to,from);}
             Undo.RegisterCompleteObjectUndo(draft,"Edit timeline");
             StudioEditing.Remap(D,list.ToArray());frame=Mathf.Clamp(to,0,D.Frames-1);
-            paused=true;canvas=null;Invalidate();QueueSave();Repaint();if(Event.current!=null)GUIUtility.ExitGUI();
+            paused=true;ResetDrawing();canvas=null;Invalidate();QueueSave();Repaint();if(Event.current!=null)GUIUtility.ExitGUI();
         }
         void Film(Rect r)
         {

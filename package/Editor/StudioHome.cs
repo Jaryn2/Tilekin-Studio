@@ -76,7 +76,7 @@ namespace Tilekin.Editor
         {
             EditorGUI.DrawRect(new Rect(0,0,TabWidth,TabHeight),Back);
             bool narrow=TabWidth<748;
-            float height=Mathf.Max(narrow?525:490,TabHeight);
+            float height=Mathf.Max((narrow?525:490)+(welcome?50:0),TabHeight);
             float width=TabWidth-(height>TabHeight?17:0);
             startScroll=GUI.BeginScrollView(new Rect(0,0,TabWidth,TabHeight),startScroll,new Rect(0,0,width,height));
             float w=width-(narrow?24:44), h=height-28;
@@ -101,6 +101,7 @@ namespace Tilekin.Editor
                 studioCard=Texture(Loom.Preview(D,draft.map,sheet,out int columns),columns);
             }
             float top=y+(narrow?105:69), row=y+h-(narrow?140:98);
+            if(welcome){WelcomeBar(x,top,w);top+=50;}
             float cardH=narrow?(row-top-24)/2:row-top-16;
             var first=new Rect(x,top,narrow?w:half,cardH);
             var second=narrow?new Rect(x,top+cardH+10,w,cardH):new Rect(x+half+16,top,half,cardH);
@@ -108,6 +109,7 @@ namespace Tilekin.Editor
             bool right=WorkspaceCard(second,true,studioCard,hasDraft,D.title,D.size,narrow);
 
             Label(new Rect(x,row,w-110,18),narrow?"Create or open":"Create or open a tileset",14,Honey,true);
+            if(!welcome&&w>430&&KeyButton(new Rect(x+w-218,row-6,106,24),"Examples"))FromHome(Showcase);
             if(KeyButton(new Rect(x+w-107,row-6,107,24),"Tutorial",false,"Learn with your current draft",null,11))BeginLesson();
             row+=23;
             Rect ButtonAt(int i)
@@ -126,6 +128,7 @@ namespace Tilekin.Editor
             GUI.EndScrollView();
             if (creating) startScroll=Vector2.zero;
             if (left) ResumeClassic();
+            if(left||right)DismissWelcome();
             if (right){if(easy)EnterGuide();else ResumeAdvanced();}
         }
 

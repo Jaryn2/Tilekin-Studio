@@ -53,6 +53,9 @@ namespace Tilekin.Editor
                 case 11:case FolderGlyph:Box(1,2,4,2,gold);Box(1,4,10,7,soil);Box(1,5,10,5,gold);Box(1,5,10,1,paper);break;
                 case Sprout: Block(1,6,10,6);Box(5,3,2,3,leaf);Box(2,1,3,2,light);Box(3,3,2,1,leaf);
                     Box(7,1,3,2,leaf);Box(8,0,3,2,light);Box(7,3,2,1,leaf);Dot(4,10,sand);break;
+                case 23: Box(1,0,10,8,navy);Box(2,1,8,5,gold);Box(3,2,6,3,paper);Box(4,3,1,2,navy);Box(7,3,1,2,navy);Box(2,6,8,4,rose);Box(1,7,2,2,soil);Box(9,7,2,2,soil);Box(2,10,3,2,navy);Box(7,10,3,2,navy);break;
+                case 21: Box(1,4,10,5,lilac);Box(0,6,3,4,violet);Box(9,6,3,4,violet);Box(2,5,3,1,navy);Box(3,4,1,3,navy);Dot(7,6,gold);Dot(9,5,rose);break;
+                case 22: Box(1,2,10,8,sand);Box(2,3,8,6,sea);Box(7,4,2,2,gold);Block(2,6,5,3);break;
                 case Lens: Box(2,1,5,1,ice);Box(2,7,5,1,ice);Box(1,2,1,5,ice);Box(7,2,1,5,ice);
                     for(int i=0;i<4;i++)Box(6+i,6+i,2,2,ice);break;
                 case Book:Box(1,1,9,10,violet);Box(3,1,7,8,lilac);Box(3,9,7,1,paper);Box(5,3,4,1,paper);break;

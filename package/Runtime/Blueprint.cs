@@ -81,6 +81,7 @@ namespace Tilekin
         public int size = 16, ppu, seed = 104, biome, elevation = 1;
         public int hue, saturation, brightness, darkness, temperature, contrast, limit;
         public bool seamless = true, road, randomFill = true, animate = true, pingPong;
+        public Relief relief = new Relief();
         public Workshop tools = new Workshop();
         public bool originalMotion;
         public string classicOrigin = "";
@@ -119,6 +120,7 @@ namespace Tilekin
             if(sourceFrames<0||sourceFrames>16||frozen.Count>1024||frozen.Any(b=>b==null||!b.Valid||(uint)b.cell>=64||(uint)b.frame>=16)||
                sourceFrames>0&&(order==null||order.Length>16||order.Any(i=>i<0||i>=sourceFrames)))
                 throw new ArgumentException("Invalid timeline or locked artwork.");
+            relief ??= new Relief();
             (tools ??= new Workshop()).Check();
             (rules ??= new RuleSettings()).Validate();
             if (single != null && single.enabled) single.Validate();

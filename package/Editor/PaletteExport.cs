@@ -211,40 +211,8 @@ namespace Tilekin.Editor
             if(!palette) return;
             EditorGUIUtility.PingObject(palette);
             EditorApplication.ExecuteMenuItem("Window/2D/Tile Palette");
-            // Selection is optional. Keep exporting available even when Unity's
-            // Tile Palette window assembly isn't loaded.
-            var state=Type.GetType("UnityEditor.Tilemaps.GridPaintingState, Unity.2D.Tilemap.Editor");
-            try
-            {
-                var property=state?.GetProperty("palette");
-                if(property?.CanWrite==true)
-                {
-                    property.SetValue(null,palette);
-                    // An already open palette keeps its previous zoom after an
-                    // append. Frame its clipboard once Unity has reloaded the prefab.
-                    var window=Resources.FindObjectsOfTypeAll<EditorWindow>().FirstOrDefault(w=>
-                        w.GetType().FullName=="UnityEditor.Tilemaps.GridPaintPaletteWindow");
-                    if(window)
-                    {
-                        window.rootVisualElement.schedule.Execute(()=>
-                        {
-                            if(!window || property.GetValue(null) as GameObject!=palette) return;
-                            var clipboard=window.rootVisualElement.Q(className:"unity-tilepalette-clipboard-element");
-                            if(clipboard==null) return;
-                            using(var command=ExecuteCommandEvent.GetPooled("FrameSelected"))
-                            {
-                                command.target=clipboard;
-                                clipboard.SendEvent(command);
-                            }
-                            window.Repaint();
-                        }).StartingIn(250);
-                    }
-                    if(this) ShowNotification(new GUIContent("Added to "+palette.name));
-                    return;
-                }
-            }
-            catch(System.Reflection.TargetInvocationException) { }
-            if(this) ShowNotification(new GUIContent("Select "+palette.name+" in Tile Palette"));
+            UnityEditor.Tilemaps.GridPaintingState.palette=palette;
+            if(this)ShowNotification(new GUIContent("Added to "+palette.name+" · Zoom out to see appended rows"));
         }
     }
 }

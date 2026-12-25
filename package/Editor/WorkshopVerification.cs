@@ -16,7 +16,7 @@ namespace Tilekin.Editor
             Debug.Log("Workshop passed • "+label);
         }
 
-        [MenuItem("Tools/Tilekin/Verify Workshop export",false,24)]
+        [MenuItem("Tools/Tilekin/Diagnostics/Verify Workshop export",false,24)]
         public static void Verify()
         {
             string parent=Folder("Assets","Tilekin Workshop Checks");

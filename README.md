@@ -4,7 +4,15 @@ Draw or import one tile to create a connected tileset with automatic sides, oute
 
 ![Home with Classic and Advanced workspace previews](Home.png)
 
-[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.1/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+
+**Public beta** · [Start the Studio 8 walkthrough](package/Documentation~/Studio8.md) · [Get help and report bugs](https://github.com/Jaryn2/Tilekin-Guide)
+
+Use **Advanced → Tools → Examples** to explore ten worlds or **Map → Play this map** to try a layout. Press **Cmd+K** or **Ctrl+K** in Advanced to find commands. Back up your project first. The default Git URL follows the test build. Append `#stable` for the last stable build or `#v7.0.0` to pin the previous release.
+
+![Playing a sloped platform map in the editor](Playtest.png)
+
+[Release plan](RELEASE-PLAN.md) · [Beta downloads](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v8.0.0-beta.1) · [Previous release](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v7.0.0)
 
 ## Choose a workspace
 
@@ -134,11 +142,11 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |
-| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/com.tilekin.pixel-tileset-maker-7.0.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/Tilekin-7.0.0-6000.7.unitypackage) | 10.0.2 | 7.0.0 |
-| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/com.tilekin.pixel-tileset-maker-7.0.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/Tilekin-7.0.0-6000.3.unitypackage) | 6.0.3 | 7.0.0 |
+| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.1/com.tilekin.pixel-tileset-maker-8.0.0-beta.1-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.1/Tilekin-8.0.0-beta.1-6000.7.unitypackage) | 10.0.2 | 8.0.0-beta.1 |
+| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.1/com.tilekin.pixel-tileset-maker-8.0.0-beta.1-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.1/Tilekin-8.0.0-beta.1-6000.3.unitypackage) | 6.0.3 | 8.0.0-beta.1 |
 | **2022.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/com.tilekin.pixel-tileset-maker-4.0.0.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/Tilekin-4.0.0.unitypackage) | 3.1.3 | 4.0.0 |
 
-[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v7.0.0/Tilekin-Studio-7.0-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.1/Tilekin-Studio-8.0-Beta-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
 
 ## Create a set from one tile
 
@@ -202,7 +210,7 @@ For Unity 2022.3 use the [original installation guide](https://github.com/Jaryn2
 
 ## Verification
 
-21,609 Studio checks and 384 Classic configurations passed. Unity 6000.7 painting tests verified randomized and synchronized starts across save, reload and Play Mode. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
+23,247 Studio checks and 384 Classic configurations passed. Unity 6000.7 painting tests verified randomized and synchronized starts across save, reload and Play Mode. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3.31f1 and 6000.7.1f1 on macOS each ran the ten example scenes and three Play Mode cycles with domain reload disabled. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
 
 ## Build from source
 

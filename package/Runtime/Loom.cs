@@ -444,6 +444,7 @@ namespace Tilekin
             if(!baseOnly)
             {
                 if(master!=null) Platform(dest,mask);
+                TerrainPass(dest,mask);
                 for(int slot=0;slot<links.Length;slot++) if(links[slot]!=null && Workshop.Matches(slot,mask))
                     for(int i=0;i<dest.Length;i++)
                     {
