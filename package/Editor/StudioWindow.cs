@@ -76,9 +76,9 @@ namespace Tilekin.Editor
             window.minSize = new Vector2(810, 555); window.Show();
         }
         [OnOpenAsset(1)]
-        public static bool OpenAsset(int id, int line)
+        public static bool OpenAsset(EntityId id, int line)
         {
-            var asset = EditorUtility.InstanceIDToObject(id) as StudioDesign;
+            var asset = EditorUtility.EntityIdToObject(id) as StudioDesign;
             if (!asset) return false; Open(asset); return true;
         }
         public static void Open(StudioDesign asset)

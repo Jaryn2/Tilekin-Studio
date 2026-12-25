@@ -1,10 +1,10 @@
-# Tilekin 4 feature audit
+# Tilekin 4.1 compatibility checks for Unity 6000.3
 
-## What was checked
+The editor and runtime C# sources were compiled externally against the Unity 6000.3.31f1 API assemblies and the 2D Sprite and Tilemap Extras 6.0.3 APIs used by Tilekin. A separate player compilation checks that the runtime works without UnityEditor references. The compiled Studio and Classic asset-opening callbacks match the signatures accepted by this Editor. The generator and serialized data model remain unchanged. The generator tests run outside Unity with .NET 8.
 
-The Studio and Classic C# sources compiled against Unity 2022.3.62f3 assemblies, the 2D Sprite editor sources and the Tilemap Extras 3.1.3 tile sources with zero compiler warnings and errors. The tests below run outside Unity with .NET 8. Chrome exercised all 104 preset selections, map painting, undo, recoloring, reset and map and sheet downloads. Both package formats are checked for consistent source and asset IDs.
+**Live Unity verification is pending.** The build machine has no Unity Editor installed. These checks do not run Unity's package resolver, import pipeline, window events, scene rendering, physics or Play mode. Tools → Tilekin → Verify Studio export provides project-side checks. The browser tests below apply to the unchanged standalone preview.
 
-**Live Unity verification is pending.** There was no installed Unity Editor on the build machine. Compiling the assemblies does not exercise window events, Unity serialization, the native importer, scene rendering, collision or Play mode. The menu command Tools → Tilekin → Verify Studio export performs the native checks described in the handbook. Run it after installation. No Unity 6 or device compatibility claim is made.
+[Unity 6000.3 Tilemap Extras](https://docs.unity3d.com/6000.3/Documentation/Manual/com.unity.2d.tilemap.extras.html) · [Tarball installation](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-tarball.html)
 
 ## Checklist
 

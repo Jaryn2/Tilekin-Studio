@@ -86,7 +86,15 @@ namespace Tilekin
                 for (int i = 0; i < 64; i++)
                 {
                     var s = Sprite.Create(tex, new Rect(i % 8 * n, (7 - i / 8) * n, n, n), Vector2.one * .5f, d.Ppu, 0, SpriteMeshType.FullRect);
-                    if (i < 56 && d.collision == Collision.Polygon) s.OverridePhysicsShape(new List<Vector2[]> { Shape(d, (float)n / d.Ppu) });
+                    if (i < 56 && d.collision == Collision.Polygon)
+                    {
+                        var polygon = new List<Vector2[]> { Shape(d, (float)n / d.Ppu) };
+#if UNITY_6000_7_OR_NEWER
+                        s.OverridePhysicsOutline(polygon);
+#else
+                        s.OverridePhysicsShape(polygon);
+#endif
+                    }
                     resources.Add(s); sprites[i][f] = s;
                 }
             }

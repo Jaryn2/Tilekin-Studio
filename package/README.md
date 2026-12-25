@@ -1,16 +1,20 @@
-# Tilekin Studio 4
+# Tilekin Studio 4.1.0 for Unity 6000.3
 
-A Unity editor for generating, drawing, testing and exporting pixel terrain. Open **Tools → Tilekin → Studio**. All of the artwork comes from the included code and indexed motifs.
+Open **Tools → Tilekin → Studio** after the package finishes compiling.
 
 ## Install one format
 
-Target editor: Unity 2022.3 LTS. Use a 2D project. Close a running game before editing assets.
+For a new installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-4.1.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
 
-**Package Manager** is the simplest route. Keep the .tgz in a permanent location. In Window → Package Manager, click + and choose Add package from tarball. Select com.tilekin.pixel-tileset-maker-4.0.0.tgz. Its manifest declares 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 3.1.3.
+If you prefer editable source under Assets/Tilekin, install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-4.1.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
-**Custom Package** puts editable sources under Assets/Tilekin. Install 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 3.1.3 through Package Manager first, then use Assets → Import Package → Custom Package. Import the whole .unitypackage. Do not install both formats.
+## Update an existing project
 
-**Upgrading**. Back up the project, keep the same installation method and replace the previous package. Existing designs open with Tools → Tilekin → Classic Maker. Classic and Studio designs have different data formats. Save a new Studio design to start using the new tools. The Studio component importer accepts square PNGs from either workflow.
+Use the same installation format as the old version. For a tarball, select the matching new tarball in Package Manager. For an existing Assets/Tilekin folder, back up local code changes, update Tilemap Extras and reimport the custom package. When upgrading the Editor from 6000.3 to 6000.7, select the 6000.7 distribution. Keep existing Design assets, exported PNGs, Tilemaps and prefabs. The script asset identifiers and serialized design fields are unchanged. Original Tilekin designs open with Tools → Tilekin → Classic Maker.
+
+## Check the installation
+
+Run **Tools → Tilekin → Verify Studio export**. It creates a new sample folder inside Assets and checks slicing, rules, animation timing, collision data, brush updates and prefabs. For an interactive check, double-click its Design, drag the Sample prefab into a scene, then enter Play mode. In the sample's Season Player component, switch from Summer to Winter and check the water animation.
 
 ## First five minutes
 

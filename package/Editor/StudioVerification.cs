@@ -30,7 +30,11 @@ namespace Tilekin.Editor
                 Require(sprites.Length == 256, "Expected four 8 × 8 frames.");
                 var first = sprites.Single(s => s.name == "Mask_00_F0");
                 Require(first.rect == new Rect(0, 744, 24, 24) && first.pixelsPerUnit == 32, "Sheet orientation or PPU.");
+#if UNITY_6000_7_OR_NEWER
+                Require(first.GetPhysicsOutlineCount() > 0, "Missing physics polygon.");
+#else
                 Require(first.GetPhysicsShapeCount() > 0, "Missing physics polygon.");
+#endif
                 var brush = AssetDatabase.LoadAssetAtPath<TerrainBrush>(prefix + " Brush.asset");
                 var rule = AssetDatabase.LoadAssetAtPath<RuleTile>(prefix + " Rules.asset");
                 var animated = AssetDatabase.LoadAssetAtPath<AnimatedTile>(prefix + " Animation.asset");

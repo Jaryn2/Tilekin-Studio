@@ -63,4 +63,4 @@ For custom rendering, create a Recipe with Recipe.Preset(0), then call new Pixel
 
 The modular editing workflow was informed by [Pixel Hero Maker](https://assetstore.unity.com/packages/2d/characters/pixel-hero-maker-250116). This independent implementation includes no art or code from that product.
 
-Unity documents the [Sprite Editor data provider](https://docs.unity3d.com/Packages/com.unity.2d.sprite@1.0/manual/DataProvider.html), [TileBase callbacks](https://docs.unity3d.com/2022.3/Documentation/Manual/Tilemap-ScriptableTiles-TileBase.html) and [local package installation](https://docs.unity3d.com/2022.3/Documentation/Manual/upm-ui-tarball.html).
+Unity documents the [Sprite Editor data provider](https://docs.unity3d.com/Packages/com.unity.2d.sprite@1.0/manual/DataProvider.html), [TileBase callbacks](https://docs.unity3d.com/6000.3/Documentation/Manual/Tilemap-ScriptableTiles-TileBase.html) and [local package installation](https://docs.unity3d.com/6000.3/Documentation/Manual/upm-ui-tarball.html).

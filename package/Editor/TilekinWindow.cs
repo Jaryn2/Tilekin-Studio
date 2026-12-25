@@ -53,9 +53,9 @@ namespace Tilekin.Editor
         }
 
         [OnOpenAsset]
-        public static bool OnOpen(int id, int line)
+        public static bool OnOpen(EntityId id, int line)
         {
-            var obj = EditorUtility.InstanceIDToObject(id) as TilesetDesign;
+            var obj = EditorUtility.EntityIdToObject(id) as TilesetDesign;
             if (!obj) return false;
             Open(obj); return true;
         }
