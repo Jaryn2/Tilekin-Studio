@@ -133,8 +133,10 @@ namespace Tilekin.Editor
             var animation=AssetDatabase.LoadAssetAtPath<TilekinAnimatedTile>(prefix+" Animation.asset");
             var texture=AssetDatabase.LoadAssetAtPath<Texture2D>(prefix+".png");
             var d=draft.design;d.Accept();
-            if(!design||!texture||!rule||!brush.cells[0].frames[0])throw new InvalidOperationException("Choose an intact Studio set built with version 4.10 or later.");
+            if(!design||!texture||!brush.cells[0].frames[0])throw new InvalidOperationException("Choose an intact Studio set built with version 4.10 or later.");
             var old=design.design;
+            if((old.rules?.omit??false)!=d.rules.omit || (bool)rule==d.rules.omit)
+                throw new InvalidOperationException("Rule Tile presence must match the original set. Build a new set to add or remove its palette slot.");
             var layout=texture.width==d.size*8?SheetLayout.Compact:SheetLayout.Hollow;
             if(old.size!=d.size || old.Ppu!=d.Ppu || old.view!=d.view || old.Frames!=d.Frames || d.HasBackground!=(bool)bg ||
                 texture.width!=layout.Columns*d.size || texture.height!=8*d.size*d.Frames)
@@ -165,7 +167,15 @@ namespace Tilekin.Editor
                     EditorUtility.CopySerialized(fresh,target);Object.DestroyImmediate(fresh);EditorUtility.SetDirty(target);
                 }
                 Assign(brush,false);if(bg)Assign(bg,true);
-                var freshRule=Rules(d,brush);freshRule.name=rule.name;EditorUtility.CopySerialized(freshRule,rule);Object.DestroyImmediate(freshRule);
+                if(rule)
+                {
+                    var freshRule=Rules(d,brush);
+                    freshRule.name=rule.name;
+                    EditorUtility.CopySerialized(freshRule,rule);
+                    Object.DestroyImmediate(freshRule);
+                    rule.UpdateNeighborPositions();
+                    EditorUtility.SetDirty(rule);
+                }
                 void UpdateAnimation(TilekinAnimatedTile t,int k)
                 {
                     t.source=brush;t.m_AnimatedSprites=cells[k].frames;t.m_MinSpeed=t.m_MaxSpeed=d.fps;
@@ -179,7 +189,7 @@ namespace Tilekin.Editor
                     if(tile is TilekinAnimatedTile animated)UpdateAnimation(animated,k);
                     else {((Tile)tile).colliderType=brush.ColliderAt(k);EditorUtility.SetDirty(tile);}
                 }
-                EditorUtility.SetDirty(design);EditorUtility.SetDirty(rule);
+                EditorUtility.SetDirty(design);
                 AssetDatabase.SaveAssets();
                 foreach(var map in Resources.FindObjectsOfTypeAll<Tilemap>())
                     if(map && map.gameObject.scene.isLoaded && !EditorUtility.IsPersistent(map))map.RefreshAllTiles();

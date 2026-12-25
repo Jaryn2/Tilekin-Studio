@@ -27,6 +27,12 @@ In Package Manager, select Tilekin, open **Samples** and import **First terrain*
 
 Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
 
+### Rule Tile settings
+
+Rule Tiles are on by default. Open **Advanced → Build**, **Workshop → Export**, **Guided → Export** or **Classic → Texture & Output**. Click **Rule Tiles on** to turn them off. The **Add to Tile Palette** menu also has an **Include Rule Tile** checkbox. The choice is saved with the design.
+
+With rules on, paint the **third cell in the top row** of the generated palette. A matching neighbor is another copy of this same Rule Tile. The first cell is the regular connected Brush. Paint each connected area with one type. Turning rules off leaves the third cell empty and keeps the Brush, fixed pieces and any animation shortcut.
+
 ### Explore Workshop
 
 Hover over a setting to compare the two tiles above the controls. Click its little picture to **pin** the comparison while you adjust other settings. Click **Unpin** to follow the pointer again. **Hide tips** makes more room in a small tab.
@@ -79,7 +85,7 @@ After a short pause in editing, when switching workspaces and on window close, T
 2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the 16 px Source.png from First terrain with Ground and Grass selected.
 3. **Source** updates the set as you draw. Try **Fill tile** first, pick a second color and draw details. Right-click to sample ink. Paint the map on the left, then click **Side**, **Outer** or **Inner** to inspect a connection.
 4. **Edges** adjusts the border width, roughness and corner shape. **Color** adjusts the whole set and optional background. Click **Advanced** for layers, animation, patterns or individual pixel overrides. **Guided** returns to the same design.
-5. **Export → Build Unity set** creates the connected brush, Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
+5. **Export → Build Unity set** creates the connected brush, optional Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
 
 ## Choosing the source
 
@@ -170,7 +176,7 @@ The standard sizes are 8, 16, 24, 32, 48 and 64 logical pixels. The procedural r
 
 Hollow uses 20 columns and eight rows per frame. Compact uses eight columns and eight rows. Frames stack vertically. Logical IDs follow the Compact order, counted from the top left. Use SheetLayout.Hollow.Column(id) and Row(id) for the physical sprite location. Slots 0–45 are exposed masks. Slots 46–55 are ten interiors. Slots 56–63 contain the base and remain unsliced with Base off. Eight input bits run clockwise from north. Diagonal bits count only where both adjacent sides touch. The result is 47 canonical masks for all 256 inputs. The isometric grid uses a 2:1 diamond within a square sprite. Its map preview supports painting without the rectangular grid overlay.
 
-The connected brush supports animation and position-based fill variation together. The Tilekin Rule Tile uses random interiors on static output and the first interior sequence for animated output. The Animation shortcut plays a visibly changing fill, base or edge without adjacency rules. Keep Tilekin and Tilemap Extras installed for these assets. Pick one type of brush per connected region.
+The connected brush supports animation and position-based fill variation together. The optional Rule Tile supports custom neighbor tests, fixed or random interiors and per-rule animation and collider settings. The Animation shortcut plays a visibly changing fill, base or edge without adjacency rules. Keep Tilekin and Tilemap Extras installed for these assets. Pick one type of brush per connected region.
 
 Collision can be None, Grid or a custom polygon. Enter a simple perimeter with 3–16 vertices in normalized coordinates, starting at the bottom left. Shape presets include a diamond, a platform and a box. This default is shared across foreground cells. Workshop → Physics can override it per shape or trace individual silhouettes. PhysicsMaterial2D belongs to the sample TilemapCollider2D. For differing physical materials use separate Tilemaps. Movement and footstep settings are metadata for your own player controller or sound library.
 

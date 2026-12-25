@@ -65,6 +65,7 @@ namespace Tilekin.Editor
         void Output()
         {
             Title("Unity settings");
+            StudioRulePanel();
             D.ppu = Mathf.Clamp(EditorGUILayout.IntField("Pixels per unit", D.ppu), 0, 4096);
             Note("Zero sets the PPU to " + D.size + " for a one-unit tile.");
             D.footstep = EditorGUILayout.TextField("Footstep", D.footstep);
@@ -94,7 +95,7 @@ namespace Tilekin.Editor
             Title("Export");
             SheetPicker(GUILayoutUtility.GetRect(1,24,GUILayout.ExpandWidth(true)));
             if(Btn("Add to Tile Palette",Height(30))) PaletteMenu(false);
-            Note((Layout.Columns * D.size) + " × " + (8 * D.size * D.Frames) + " sheet. Unity sets include brushes, Rule Tile, animated tile when applicable, palette, sample and design.");
+            Note((Layout.Columns * D.size) + " × " + (8 * D.size * D.Frames) + " sheet. Unity sets include brushes, optional Rule Tile, animated tile when applicable, palette, sample and design.");
             if (Btn("Build Unity set", Height(30))) Run(Build);
             Title("Batch builder");
             batchMode = EditorGUILayout.Popup(batchMode, new[] { "Biome kit   /   37 sets", "Seed variations", "All 104 starting sets", "Selected Studio assets" });
@@ -131,6 +132,7 @@ namespace Tilekin.Editor
                     if (batchMode != 3)
                     {
                         var bp = batchMode == 0 ? Library.Kit(D.biome, i) : batchMode == 1 ? JsonUtility.FromJson<Blueprint>(JsonUtility.ToJson(D)) : Library.Preset(i);
+                        if(batchMode!=1)bp.rules=D.rules.Copy();
                         if (batchMode == 1) { bp.seed += i; bp.title += " " + i; }
                         if (styleBatch && (batchMode == 2 || (batchMode == 0 && i < 29)))
                             bp.look = JsonUtility.FromJson<ArtDirection>(JsonUtility.ToJson(D.look));

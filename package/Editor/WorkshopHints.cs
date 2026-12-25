@@ -131,6 +131,12 @@ namespace Tilekin.Editor
                 case "Min gap":return "Keep placed props at least this many cells apart.";
                 case "Top only":return "Place props only where the cell above is empty.";
                 case "Mirror props":return "Flip some props horizontally for less repetition.";
+                case "Rule Tile":return "Paint the third palette slot. Its shape changes as matching neighbors appear.";
+                case "Connections":return "Eight neighbors include inner corners. Four sides ignore diagonal gaps.";
+                case "Interior fills":return "Random fills pick a still variant. Choose one fill to keep it animated.";
+                case "Rule animation":return "Turn off rule animation to keep the first frame on this brush only.";
+                case "Test neighbors":return "Try different neighbors here. The center shows which piece wins.";
+                case "Custom rules":return "Custom rules run first, in order. Use the lower grid to set conditions.";
                 case "Separate maps":return "Split the sample into ground, foreground and detail Tilemaps.";
                 case "Lighting PNGs":return "Export five extra sheets. The example shows emission.";
                 case "Emission min":return "Only brighter pixels and the glow ink pass into emission.";

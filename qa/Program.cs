@@ -487,3 +487,39 @@ Console.WriteLine((checks-beforeMotion)+" motion checks including offsets and pr
     Check(Enumerable.Range(-50,100).Select(x=>s.Pause(x,5,88,4)).Distinct().Count()>5,"Rest spread");
     Console.WriteLine("Workshop including flow • "+(checks-15220)+" assertions. "+checks+" total.");
 }
+
+{
+    int start=checks;
+    var rules=new RuleSettings();
+    foreach(var layout52 in new[]{RuleLayout.EightNeighbors,RuleLayout.FourSides})
+    {
+        rules.layout=layout52;
+        var all=rules.Automatic().ToList();
+        Check(all.Count==(layout52==RuleLayout.EightNeighbors?47:16),"automatic rule count");
+        for(int mask52=0;mask52<256;mask52++)
+        {
+            var chosen=all.Single(c=>c.Matches(mask52));
+            Check(chosen.piece==rules.Resolve(mask52,out int _),"rule preview parity");
+            int expected=Connections.Canonical(mask52|(layout52==RuleLayout.FourSides?170:0));
+            Check(Connections.Mask(chosen.piece)==expected,"automatic neighbor shape");
+        }
+    }
+    rules.custom.Add(new TileCondition{required=Connections.E,excluded=Connections.N,piece=54});
+    rules.custom.Add(new TileCondition{required=Connections.E,piece=32});
+    rules.layout=RuleLayout.CustomOnly;
+    rules.fallback=20;
+    for(int m=0;m<256;m++)
+        Check(rules.Resolve(m,out _)==((m&4)==0?20:(m&1)==0?54:32),"custom priority and fallback");
+    rules.custom[0].muted=true;
+    Check(rules.Resolve(4,out _)==32,"muted rule");
+    var classic52=Recipe.Preset(3);
+    classic52.rules=rules;
+    var copy52=ClassicTransfer.Create(classic52,"Rules").rules;
+    copy52.custom[0].muted=false;
+    Check(rules.custom[0].muted && copy52.Resolve(4,out _)==54,"Classic rules independent after transfer");
+    rules.custom[0].excluded=4;
+    bool rejected52=false;
+    try {rules.Validate();} catch(ArgumentException){rejected52=true;}
+    Check(rejected52,"conflicting rule masks");
+    Console.WriteLine("Rule Tiles • "+(checks-start)+" assertions. "+checks+" total.");
+}

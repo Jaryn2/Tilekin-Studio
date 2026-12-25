@@ -21,6 +21,7 @@ namespace Tilekin
         public Ink[] ink = { new Ink(), new Ink(), new Ink(), new Ink() };
         public bool syncStart;
         public int speedVariation;
+        public RuleSettings rules = new RuleSettings();
         public int Frames => animate && ((surface >= 18) || (backdrop && ground >= 18) ||
             (decorate && detail == 7) || (trim && border == 2)) ? 4 : 1;
         public int Size => 16 * scale;

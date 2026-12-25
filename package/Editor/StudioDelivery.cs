@@ -35,6 +35,7 @@ namespace Tilekin.Editor
         void DeliveryPanel()
         {
             Title("Build a Unity set");
+            StudioRulePanel();
             W.split = Explain("Separate maps", W.split, Toggle("Separate maps",W.split));
             W.lighting = Explain("Lighting PNGs", W.lighting, Toggle("Lighting PNGs",W.lighting));
             if(W.lighting)

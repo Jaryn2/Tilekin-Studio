@@ -90,6 +90,7 @@ namespace Tilekin
         public List<Bitmap> edits = new List<Bitmap>(), library = new List<Bitmap>();
         public bool syncStart;
         public int speedVariation;
+        public RuleSettings rules = new RuleSettings();
         public int Frames => animate ? Math.Max(1, Math.Min(16, frames)) : 1;
         public bool HasBackground => parts.Any(p => p.visible && p.type == PartType.Base) ||
             (look != null && look.enabled && look.layers != null && look.layers.Any(p => p.visible && p.opacity > 0 &&
@@ -109,6 +110,7 @@ namespace Tilekin
         public void Accept()
         {
             (tools ??= new Workshop()).Check();
+            (rules ??= new RuleSettings()).Validate();
             if (single != null && single.enabled) single.Validate();
             if (look != null && look.enabled) look.Validate();
             if (!Library.Sizes.Contains(size) || parts == null || parts.Count == 0 || parts.Count > 2000 || holds == null || holds.Length != 16 ||

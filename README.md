@@ -4,7 +4,7 @@ Draw or import one tile to create a connected tileset with automatic sides, oute
 
 ![Home with Classic and Advanced workspace previews](Home.png)
 
-[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.1.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.2.0/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
 
 ## Choose a workspace
 
@@ -34,6 +34,14 @@ In Package Manager, select Tilekin, open **Samples** and import **First terrain*
 Tilekin saves the supporting assets under **Assets/Tilekin Exports**. Keep that folder with your palette. **Build Unity set** lets you choose your own output folder and creates a fresh palette. **Save PNG** writes the sprite sheet alone.
 
 ![Hollow sprite sheet with paths, junctions and fill tiles](Hollow.png)
+
+### Rule Tile settings
+
+Rule Tiles are on by default. Open **Advanced → Build**, **Workshop → Export**, **Guided → Export** or **Classic → Texture & Output**. Click **Rule Tiles on** to turn them off. The **Add to Tile Palette** menu also has an **Include Rule Tile** checkbox. The choice is saved with the design.
+
+With rules on, paint the **third cell in the top row** of the generated palette. A matching neighbor is another copy of this same Rule Tile. The first cell is the regular connected Brush. Paint each connected area with one type. Turning rules off leaves the third cell empty and keeps the Brush, fixed pieces and any animation shortcut.
+
+![Testing a custom Rule Tile in Advanced](RuleTiles.png)
 
 ### Explore Workshop
 
@@ -105,11 +113,11 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |
-| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.1.0/com.tilekin.pixel-tileset-maker-5.1.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.1.0/Tilekin-5.1.0-6000.7.unitypackage) | 10.0.2 | 5.1.0 |
-| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.1.0/com.tilekin.pixel-tileset-maker-5.1.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.1.0/Tilekin-5.1.0-6000.3.unitypackage) | 6.0.3 | 5.1.0 |
+| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.2.0/com.tilekin.pixel-tileset-maker-5.2.0-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.2.0/Tilekin-5.2.0-6000.7.unitypackage) | 10.0.2 | 5.2.0 |
+| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.2.0/com.tilekin.pixel-tileset-maker-5.2.0-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.2.0/Tilekin-5.2.0-6000.3.unitypackage) | 6.0.3 | 5.2.0 |
 | **2022.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/com.tilekin.pixel-tileset-maker-4.0.0.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/Tilekin-4.0.0.unitypackage) | 3.1.3 | 4.0.0 |
 
-[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.1.0/Tilekin-Studio-5.1-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v5.2.0/Tilekin-Studio-5.2-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
 
 ## Create a set from one tile
 
@@ -119,7 +127,7 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 2. Choose **Draw a tile** or **Import PNG**. You can also drop a square PNG or a sliced sprite from a PNG in Assets onto the example map. For a quick test, import the 16 px Source.png from First terrain with Ground and Grass selected.
 3. **Source** updates the set as you draw. Try **Fill tile** first, pick a second color and draw details. Right-click to sample ink. Paint the map on the left, then click **Side**, **Outer** or **Inner** to inspect a connection.
 4. **Edges** adjusts the border width, roughness and corner shape. **Color** adjusts the whole set and optional background. Click **Advanced** for layers, animation, patterns or individual pixel overrides. **Guided** returns to the same design.
-5. **Export → Build Unity set** creates the connected brush, Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
+5. **Export → Build Unity set** creates the connected brush, optional Rule Tile, palette, sample prefab, sprites and editable design. Use **Save** to keep an editable design without exporting. Save your draft before starting a different set.
 
 ## One map, six styles
 
@@ -173,7 +181,7 @@ For Unity 2022.3 use the [original installation guide](https://github.com/Jaryn2
 
 ## Verification
 
-17,670 Studio checks and 384 Classic configurations passed. Unity 6000.7 painting tests verified randomized and synchronized starts across save, reload and Play Mode. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
+18,955 Studio checks and 384 Classic configurations passed. Unity 6000.7 painting tests verified randomized and synchronized starts across save, reload and Play Mode. The source tests cover six sizes, six edge treatments, all 256 neighbor masks, exact fills, palette constraints, reloads, seams and variant boundaries. Editor and player assemblies compiled for Unity 6000.3.31f1 and 6000.7.1f1. Unity 6000.7.1f1 also passed a PNG round trip, export, brush and Play Mode tests. Automated clicks exercised all seven Advanced tabs, switching to Platform, changing a wall material and its colors, compact navigation and returning to Guided. Unity 6000.3 was compile-tested only. Unity 6000.7 testing also covered the Git install, Version Manager, switching the two workspaces and restoring both drafts after closing the window and restarting Unity.
 
 ## Build from source
 

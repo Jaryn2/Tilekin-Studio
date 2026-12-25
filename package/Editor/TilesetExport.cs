@@ -213,6 +213,7 @@ namespace Tilekin.Editor
             if (!(parent == "Assets" || parent.StartsWith("Assets/", StringComparison.Ordinal)) ||
                 !AssetDatabase.IsValidFolder(parent)) throw new ArgumentException("Choose a folder inside Assets.");
             layout ??= SheetLayout.Hollow;
+            (source.recipe.rules ??= new RuleSettings()).Validate();
             string name = SafeName(source.title);
             string id = AssetDatabase.CreateFolder(parent, name);
             string dir = AssetDatabase.GUIDToAssetPath(id);
@@ -226,9 +227,11 @@ namespace Tilekin.Editor
             var cells = Slice(path,r.Size,r.Frames,r.backdrop,r.Size,null,layout);
             var terrain = Brush(prefix + " Brush.asset", source.recipe, cells, false);
             var ground = source.recipe.backdrop ? Brush(prefix + " Base.asset", source.recipe, cells, true) : null;
+            var rule=Rules(r.rules,terrain,r.Frames,r.speed,terrain.randomFill);
+            if(rule)AssetDatabase.CreateAsset(rule,prefix+" Rules.asset");
             var motion=PaintAnimation(prefix,terrain,changes);
             MakePrefab(prefix + " Sample.prefab", source.patch, terrain, ground, false);
-            WritePalette(prefix,palettePath,layout,terrain,ground,null,null,motion);
+            WritePalette(prefix,palettePath,layout,terrain,ground,null,rule,motion);
             AssetDatabase.SaveAssets();
             return dir;
         }

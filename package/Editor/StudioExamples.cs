@@ -11,7 +11,7 @@ namespace Tilekin.Editor
         // The help strip lives above the scroll view. Its selection and pin are
         // editor state only. Hovering must never edit the design or its undo stack.
         static readonly string[] FirstExample={"Block size","Thickness","Layer","Replace","Patch size","Transition",
-            "Random starts","Rain","Feature","Trace alpha","Lighting PNGs","First layer"};
+            "Random starts","Rain","Feature","Trace alpha","Rule Tile","First layer"};
         readonly Dictionary<string,Texture2D> examples=new Dictionary<string,Texture2D>();
         bool watching,exampleDirty=true,pinned,hideExamples,hasExample;
         int helpPage=-1,helpIndex;

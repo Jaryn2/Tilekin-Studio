@@ -25,7 +25,7 @@ public static class WorkshopPreviews
             "Enable|Rain|Wetness|Snow|Snow % / s|Ice|Wind|Wind speed|New grass|Moss|Corruption|Spread|Footprints|Ripples|Bend grass|Glints|Glow ink|Blend seconds|Effect|Color|Coverage %",
             "Feature|Shape|Link canvas|Lock ink here|Lock on all|Rotate|Mirror X|Mirror Y|Cut painted pixels",
             "Default|Trace alpha|Shape|Override|Use friction|Friction|Material|Move factor|Step damage|Surface name|Step sound|Step effect|Place prefab|Frequency %|Min gap|Top only|Mirror props",
-            "Separate maps|Lighting PNGs|Emission min|Settings JSON|Live preview|Width|Existing brush|Painted map",
+            "Rule Tile|Connections|Interior fills|Rule animation|Test neighbors|Custom rules|Separate maps|Lighting PNGs|Emission min|Settings JSON|Live preview|Width|Existing brush|Painted map",
             "Category|Notes|First layer|Last layer|Search|Favorites only|Saved|Compare tile|Mark changes|Change|Roll seed"
         };
         var window=ScriptableObject.CreateInstance<StudioWindow>();

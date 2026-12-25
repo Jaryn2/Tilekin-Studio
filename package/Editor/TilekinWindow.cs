@@ -71,6 +71,7 @@ namespace Tilekin.Editor
         int lastFrame, previousCell;
         bool dirty = true, painting;
         Recipe R => draft.recipe;
+        internal int CurrentFrame=>Frame;
         int Frame => paused ? lastFrame % R.Frames : (int)(EditorApplication.timeSinceStartup * R.speed) % R.Frames;
 
         internal void LoadCopy(TilesetDesign source)
@@ -250,7 +251,7 @@ namespace Tilekin.Editor
             {
                 float start = narrow ? 8 : left+18;
                 var panel = Box(start,top,w-start-8,available);
-                float minimum = R.Frames>1 ? 675 : 646;
+                float minimum = (R.Frames>1 ? 675 : 646)+host.ClassicRuleHeight(R.rules??=new RuleSettings())+8;
                 float width = panel.width-(available<minimum ? 17 : 0);
                 float content = width<432 ? minimum+58 : minimum;
                 if(available>=minimum && available<content) width-=17;
@@ -526,6 +527,7 @@ namespace Tilekin.Editor
                 { R.syncStart=!R.syncStart; Changed(); }
             }
             else Text(Box(x,output+63,w,21),R.animate ? "Use water, foam or glimmer for motion." : "Turn off Base for transparent edges.",Muted,small);
+            host.ClassicRulePanel(Box(x,output+(R.Frames>1?119:90),w,host.ClassicRuleHeight(R.rules)),R.rules,R.Frames,atlas);
         }
 
         void Layer(float x, float y, float w, int index, ref int value, string[] options, ref bool visible)

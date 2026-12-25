@@ -323,7 +323,8 @@ namespace Tilekin.Editor
         void QuickExport()
         {
             Title("Use in Unity");
-            Note("Build creates a new folder with sprites, connected brushes, a Rule Tile, Tile Palette, sample prefab and editable design.");
+            StudioRulePanel();
+            Note("Build creates a new folder with sprites, connected brushes, a Tile Palette, sample prefab and editable design.");
             D.ppu=Mathf.Clamp(EditorGUILayout.IntField("Pixels per unit",D.ppu),0,4096);
             Note("Leave at zero for one tile per grid unit.");
             D.collision=(Collision)EditorGUILayout.EnumPopup("Collision",D.collision);

@@ -4,6 +4,22 @@ Open **Tools → Tilekin → Studio → Advanced** and choose **Workshop** benea
 
 The Workshop edits your current design. Save an editable asset before you experiment. **Library → Save snapshot** keeps a local checkpoint, including your map and scratch image. **Save PNG** writes art only. **Build Unity set** creates assets under a folder of your choice. The standard terrain brush, the separate transition palette and the optional World Effects component have different jobs.
 
+## Rule Tile settings
+
+Rule Tiles are on by default. Open **Advanced → Build**, **Workshop → Export**, **Guided → Export** or **Classic → Texture & Output**. Click **Rule Tiles on** to turn them off. The **Add to Tile Palette** menu also has an **Include Rule Tile** checkbox. The choice is saved with the design.
+
+With rules on, paint the **third cell in the top row** of the generated palette. A matching neighbor is another copy of this same Rule Tile. The first cell is the regular connected Brush. Paint each connected area with one type. Turning rules off leaves the third cell empty and keeps the Brush, fixed pieces and any animation shortcut.
+
+**Try a custom edge.** Open **Rule settings**. In **Test neighbors**, choose **Top edge**. Toggle squares to add or remove neighbors and watch the center piece. Click **Add rule from test**, then choose an output piece in the lower dropdown. The test grid is separate from the large map, which previews the standard Brush.
+
+**Edit the lower grid.** Click a neighbor to cycle through **+** for the same Rule Tile, **−** for empty or a different tile, and **·** for any neighbor. Choose **Test this rule** to try it with the required neighbors present. The first matching active rule wins. Move rules with **Earlier** and **Later**. Turn off **Active** to keep an exception for later. An all-dot rule matches every cell. You can save up to 64 custom rules.
+
+**Choose what happens next.** Custom rules run before automatic rules. **8 neighbors** generates 47 shapes with inner corners. **4 sides** generates 16 shapes and ignores diagonal gaps. Custom rules can still test diagonals. **Custom only** uses a still fallback wherever no custom rule matches.
+
+**Interiors and animation.** Follow design uses the first fill for animated interiors and varies static fills when the design allows it. Choose one fill to pick a specific variant. Random fills uses Unity’s noise scale to pick from ten still interiors. The grid shows a representative fill. To keep the Rule Tile static, uncheck **Animate Rule Tiles**. For one custom rule use **Still**. Its Collider can follow the output piece or force None or Grid. These settings leave the regular Brush and fixed pieces alone.
+
+**Rebuild or update.** A Studio artwork update regenerates the rules from the design, including replacing manual edits made directly to the exported Rule Tile. Keep the toggle the same for in-place updates. Build a fresh set to add or remove the Rules asset. Old palettes and painted scenes keep their previous references. PNGs contain artwork only. The transition palette has independent brushes. Batches made from presets inherit the active rule settings. Selected design assets use their own settings.
+
 ## Preview a setting
 
 Hover over a setting to compare the two tiles above the controls. Click its little picture to **pin** the comparison while you adjust other settings. Click **Unpin** to follow the pointer again. **Hide tips** makes more room in a small tab.
@@ -57,7 +73,7 @@ Select a generated foreground Brush under **Workshop → Export**. Assign a scen
 
 ## Update existing art
 
-Choose the **Brush** asset from an existing Advanced set, then **Check match**. Keep tile size, pixels per unit, projection, Base, frame count and the set of moving pieces unchanged. Legacy sets from before 4.10 need a new build. Use **Update existing artwork** to replace the main PNG, design, brush, rules and fixed tile settings. This affects every reference to the selected set and asks before writing. The original sprite slots and asset IDs stay in place. A backup is saved in the project's UserSettings/Tilekin/Backups folder, with target.txt recording the original prefix.
+Choose the **Brush** asset from an existing Advanced set, then **Check match**. Keep Rule Tile presence, tile size, pixels per unit, projection, Base, frame count and the set of moving pieces unchanged. Legacy sets from before 4.10 need a new build. Use **Update existing artwork** to replace the main PNG, design, brush, rules and fixed tile settings. This affects every reference to the selected set and asks before writing. The original sprite slots and asset IDs stay in place. A backup is saved in the project's UserSettings/Tilekin/Backups folder, with target.txt recording the original prefix.
 
 Rebuild to change silhouette outlines, prefab structure, props, lighting sheets or transition materials. An update does not regenerate those assets. To restore a backup, close Unity, copy the backed-up files except target.txt back into their original folder, then reopen the project. **Live preview** draws the current Studio test map as a card in Scene view. It leaves the scene untouched.
 

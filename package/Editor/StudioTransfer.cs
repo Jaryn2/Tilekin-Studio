@@ -13,11 +13,28 @@ namespace Tilekin.Editor
 
         // Classic stays editable. A repeated handoff of the same source resumes the
         // Advanced work instead of resetting new layers or unapplied pixels.
+        static bool SameClassicSource(string saved,string current)
+        {
+            if(saved==current)return true;
+            if(string.IsNullOrEmpty(saved)||saved.Contains("\"rules\""))return false;
+            // Normalize 5.1 and earlier origins before deciding whether to
+            // resume a handoff. A newly added default field is not a new edit.
+            var old=CreateInstance<TilesetDesign>();
+            try
+            {
+                JsonUtility.FromJsonOverwrite(saved,old);
+                old.recipe.rules??=new RuleSettings();
+                return JsonUtility.ToJson(old)==current;
+            }
+            catch(ArgumentException){return false;}
+            finally{DestroyImmediate(old);}
+        }
+
         internal void ContinueClassic() => Run(() =>
         {
             var source = classic.Draft;
             string origin = JsonUtility.ToJson(source);
-            if (hasDraft && D.classicOrigin == origin && D.parts[0].classic)
+            if (hasDraft && D.parts[0].classic && SameClassicSource(D.classicOrigin,origin))
             {
                 ResumeAdvanced();
                 return;

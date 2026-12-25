@@ -38,6 +38,30 @@ namespace Tilekin.Editor
         {
             var d=icon?Library.Preset(page==1||page==9?2:0):D;
             if(icon)d.size=16;
+            if(page==10&&(key=="Rule Tile"||key=="Connections"||key=="Interior fills"||
+                key=="Rule animation"||key=="Test neighbors"||key=="Custom rules"))
+            {
+                int mask=key=="Connections"?253:key=="Interior fills"?255:icon?124:studioRules.test;
+                var render=new Loom(d);
+                var result=d.rules.Resolve(mask,out _);
+                if(key=="Connections")
+                    return new Comparison(render.Tile(46,0),render.Tile(Connections.Index(253,0,0,0),0),"4 sides","8 nearby");
+                if(key=="Rule animation")
+                {
+                    var ticks=d.Timeline();
+                    var images=ticks.Distinct().ToDictionary(i=>i,i=>render.Tile(result,i));
+                    var frames=ticks.Select(i=>images[i]).ToArray();
+                    return new Comparison(frames[0],t=>frames[(int)(t*d.fps)%frames.Length],"Still","Loop");
+                }
+                var grid=GridImage(18,(x,y)=>{
+                    int col=x/6-1,row=1-y/6;
+                    if(x%6==5||y%6==5)return Deep;
+                    if(col==0&&row==0)return Lemon;
+                    int j=0;while(Connections.Dx[j]!=col||Connections.Dy[j]!=row)j++;
+                    return (mask&(1<<j))==0?0x35404a:Teal;
+                });
+                return new Comparison(grid,render.Tile(result,0),"Neighbors","Piece");
+            }
             if(key=="Add adjustment")return Illustrate(3,"Hue",0,true);
             if(key=="Coastal starter")return Illustrate(5,"Transition",0,true);
             if(key=="Invert mask"||key=="Shrink"||key=="Expand"||key=="Draw stencil"||key=="Apply canvas"||

@@ -1,8 +1,10 @@
-# Tilekin 5.1 compatibility checks for Unity 6000.3
+# Tilekin 5.2 compatibility checks for Unity 6000.3
 
 [Workshop guide and feature inventory](Workshop.md)
 
-The Workshop preview check rendered 996 combinations across top-down, platformer and isometric designs in Unity 6000.7. Each run compared the design before and after to check for unintended edits. The editor test also exercised pinning, unpinning, slider changes, hiding and showing the help panel, scrolling and compact tabs.
+The Rule Tile checks include 1,285 source assertions. In Unity 6000.7, qa/RuleTileCheck.cs paints every one of the 256 neighbor patterns for eight-neighbor, four-side and custom-only settings. It also checks Classic export, disabled exports, appending a palette, in-place updates, still and animated outputs, colliders and priority.
+
+The Workshop preview check rendered 1,032 combinations across top-down, platformer and isometric designs in Unity 6000.7. Each run compared the design before and after to check for unintended edits. The editor test also exercised pinning, unpinning, slider changes, hiding and showing the help panel, scrolling and compact tabs.
 
 2,450 Workshop assertions cover directional links, ink locks, layer masks, material blending, placement, seam repair, three-material joins, slopes, timing and motion masks. In Unity 6000.7 we exercised the twelve Workshop pages, the narrow inspector, saved brush and sprite IDs during an update, invalid update rejection, sheet extraction, a three-material junction, animated foam, one-way collision, contact animation, effects and breakable tiles. These checks do not exhaust every control combination.
 
@@ -79,4 +81,4 @@ The Unity 6.7 test selected Classic from Home, painted, switched directly to Adv
 | Animation library | 14 effects × 3 intensities | 42 |
 | Perspectives | Top down, side view and isometric | 3 |
 
-These totals count procedural variants. The 17,670 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.
+These totals count procedural variants. The 18,955 Studio assertions include renderer output, masks, palette and grade checks, input validation, pixel operations, animation order, JSON content and biome coverage. Classic also passed its 384 configuration regression matrix. The offline preview uses 16 px generated sheets with whole-set color adjustment. The complete editor lives inside Unity.

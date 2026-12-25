@@ -13,6 +13,7 @@ namespace Tilekin
                 title = title, size = source.Size, seed = source.seed, seamless = false,
                 fps = source.speed, frames = source.Frames, animate = source.animate, syncStart = source.syncStart,
                 speedVariation = source.speedVariation,
+                rules = source.rules?.Copy() ?? new RuleSettings(),
                 collision = source.solid ? Collision.Grid : Collision.None,
                 originalMotion = true
             };

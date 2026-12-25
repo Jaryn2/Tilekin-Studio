@@ -162,6 +162,14 @@ namespace Tilekin.Editor
         {
             var menu=new GenericMenu();
             menu.AddItem(new GUIContent("Create new palette"),false,()=>AddToPalette(fromClassic,null));
+            var settings=fromClassic?classic.Draft.recipe.rules:D.rules;
+            if(settings!=null)menu.AddItem(new GUIContent("Include Rule Tile"),!settings.omit,()=>
+            {
+                UnityEngine.Object owner=fromClassic?(UnityEngine.Object)classic.Draft:draft;
+                Undo.RecordObject(owner,"Toggle Rule Tile");
+                settings.omit=!settings.omit;
+                QueueSave();Repaint();
+            });
             var paths=TilesetExport.ProjectPalettes();
             if(paths.Length>0) menu.AddSeparator("");
             foreach(var path in paths)

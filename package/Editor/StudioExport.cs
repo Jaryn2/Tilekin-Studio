@@ -26,40 +26,56 @@ namespace Tilekin.Editor
             if (string.IsNullOrEmpty(dir)) throw new IOException("Could not create the output directory.");
             return dir;
         }
-        public static RuleTile Rules(Blueprint d, TerrainBrush tile)
+        public static RuleTile Rules(Blueprint d, TerrainBrush tile) =>
+            Rules(d.rules ?? new RuleSettings(),tile,d.Frames,d.fps,d.randomFill);
+
+        static RuleTile Rules(RuleSettings settings,TerrainBrush tile,int frames,int fps,bool vary)
         {
-            var asset = ScriptableObject.CreateInstance<TilekinRuleTile>();
-            asset.source = tile;
-            asset.m_DefaultSprite = tile.sprite; asset.m_DefaultColliderType = tile.colliderType;
-            for (int k = 0; k <= 46; k++)
+            if(settings.omit)return null;
+            settings.Validate();
+            var asset=ScriptableObject.CreateInstance<TilekinRuleTile>();
+            asset.source=tile;
+            asset.m_DefaultSprite=tile.cells[settings.fallback].frames[0];
+            asset.m_DefaultColliderType=tile.ColliderAt(settings.fallback);
+
+            void Add(TileCondition condition,int id,bool automatic)
             {
-                int mask = Connections.Mask(k);
-                var rule = new RuleTile.TilingRule
+                int k=condition.piece;
+                bool random=automatic && k==Connections.Filled && settings.Randomize(vary,frames);
+                bool animate=!random && frames>1 && !settings.freeze && !condition.still;
+                var sprites=tile.cells[k].frames;
+                var rule=new RuleTile.TilingRule
                 {
-                    m_Id = k,
-                    m_ColliderType = tile.ColliderAt(k),
-                    m_Sprites = tile.cells[k].frames,
-                    m_MinAnimationSpeed = d.fps,
-                    m_MaxAnimationSpeed = d.fps
+                    m_Id=id,
+                    m_ColliderType=condition.collision==RuleCollision.None?Tile.ColliderType.None:
+                        condition.collision==RuleCollision.Grid?Tile.ColliderType.Grid:tile.ColliderAt(k),
+                    m_Sprites=animate?sprites:new[]{sprites[0]},
+                    m_MinAnimationSpeed=fps,m_MaxAnimationSpeed=fps
                 };
-                rule.m_Neighbors.Clear(); rule.m_NeighborPositions.Clear();
-                for (int j = 0; j < 8; j++)
+                rule.m_Neighbors.Clear();rule.m_NeighborPositions.Clear();
+                for(int j=0;j<8;j++)
                 {
-                    // Ignore a diagonal when either adjacent cardinal is missing.
-                    if ((j & 1) == 1 && ((mask & (1 << (j - 1))) == 0 || (mask & (1 << ((j + 1) & 7))) == 0)) continue;
-                    rule.m_NeighborPositions.Add(new Vector3Int(Connections.Dx[j], Connections.Dy[j], 0));
-                    rule.m_Neighbors.Add((mask & (1 << j)) == 0 ? RuleTile.TilingRuleOutput.Neighbor.NotThis : RuleTile.TilingRuleOutput.Neighbor.This);
+                    int bit=1<<j;
+                    if(((condition.required|condition.excluded)&bit)==0)continue;
+                    rule.m_NeighborPositions.Add(new Vector3Int(Connections.Dx[j],Connections.Dy[j],0));
+                    rule.m_Neighbors.Add((condition.required&bit)!=0?
+                        RuleTile.TilingRuleOutput.Neighbor.This:RuleTile.TilingRuleOutput.Neighbor.NotThis);
                 }
-                if (d.Frames > 1) rule.m_Output = RuleTile.TilingRuleOutput.OutputSprite.Animation;
-                else if (k == 46 && d.randomFill)
+                if(animate)rule.m_Output=RuleTile.TilingRuleOutput.OutputSprite.Animation;
+                if(random)
                 {
-                    rule.m_Output = RuleTile.TilingRuleOutput.OutputSprite.Random;
-                    rule.m_Sprites = tile.cells.Skip(46).Take(10).Select(c => c.frames[0]).ToArray();
-                    rule.m_PerlinScale = .44f;
+                    rule.m_Output=RuleTile.TilingRuleOutput.OutputSprite.Random;
+                    rule.m_Sprites=tile.cells.Skip(46).Take(10).Select(c=>c.frames[0]).ToArray();
+                    rule.m_PerlinScale=(settings.noise==0?44:settings.noise)*.01f;
                 }
                 asset.m_TilingRules.Add(rule);
             }
-            asset.UpdateNeighborPositions(); return asset;
+            for(int i=0;i<settings.custom.Count;i++)
+                if(!settings.custom[i].muted)Add(settings.custom[i],100+i,false);
+            foreach(var condition in settings.Automatic())
+                Add(condition,Math.Min(condition.piece,Connections.Filled),true);
+            asset.UpdateNeighborPositions();
+            return asset;
         }
         public static string StudioBuild(StudioDesign source, string parent, SheetLayout layout=null, string palettePath=null)
         {
@@ -84,7 +100,7 @@ namespace Tilekin.Editor
             AssetDatabase.CreateAsset(tile, prefix + " Brush.asset");
             var bg = hasBase ? SeasonPlayer.Create(d, true, cells) : null;
             if (bg) {bg.profile=copy; AssetDatabase.CreateAsset(bg, prefix + " Base.asset");}
-            var rule = Rules(d, tile); AssetDatabase.CreateAsset(rule, prefix + " Rules.asset");
+            var rule = Rules(d, tile); if(rule)AssetDatabase.CreateAsset(rule, prefix + " Rules.asset");
             var motion=PaintAnimation(prefix,tile,changes);
             MakePrefab(prefix + " Sample.prefab", source.map, tile, bg, false, copy);
             WritePalette(prefix,palettePath,layout,tile,bg,copy,rule,motion);
