@@ -1,6 +1,8 @@
-# Tilekin 5.2 compatibility checks for Unity 6000.3
+# Tilekin 6.0 compatibility checks for Unity 6000.3
 
 [Workshop guide and feature inventory](Workshop.md)
+
+In Unity 6000.7, the **Search Workshop** tests in qa/WorkshopPreviews.cs check every illustrated setting and six aliases. The live window checks covered a 380 × 340 tab, a taller compact tab, grouped categories and a wide sidebar. Keyboard checks in the Mac editor covered Cmd+F, typing, arrow selection, Enter, Escape, the highlighted result and returning to the previous Editor tab.
 
 The Rule Tile checks include 1,285 source assertions. In Unity 6000.7, qa/RuleTileCheck.cs paints every one of the 256 neighbor patterns for eight-neighbor, four-side and custom-only settings. It also checks Classic export, disabled exports, appending a palette, in-place updates, still and animated outputs, colliders and priority.
 

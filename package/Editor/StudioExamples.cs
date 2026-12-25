@@ -40,21 +40,35 @@ namespace Tilekin.Editor
             double now=EditorApplication.timeSinceStartup;
             if(now>=exampleNext){exampleNext=now+1.0/20;Repaint();}
         }
-        Rect ExampleArea(float x,float top,float width,float bottom)
+        Rect ExampleArea(float x,ref float top,float width,float bottom)
         {
             hasExample=false;
             if(!workshop)return default;
             if(helpPage!=workPage||helpKey==null)ResetExample(workPage);
+            // At short dock heights, devote the space to usable controls.
+            if(bottom-top<195)
+            {
+                helpViewport=new Rect(x,top,width,bottom-top-8);
+                return default;
+            }
+            if(sidebarVisible)
+            {
+                GUI.DrawTexture(new Rect(x+3,top+2,20,20),Glyph(workPage));
+                Label(new Rect(x+31,top,width-182,25),Pages[workPage],15,Chalk,true);
+            }
+            else Label(new Rect(x,top,width-152,25),"Setting preview",13,Faint,true);
+            if(TabWidth<SplitWidth&&KeyButton(new Rect(x+width-145,top,59,25),paused?"Play":"Pause",paused,"Toggle preview animation",null,11))paused=!paused;
             if(KeyButton(new Rect(x+width-81,top,81,25),hideExamples?"Show tips":"Hide tips",false,"Toggle the setting preview",null,11))
             {
                 hideExamples=!hideExamples;
                 if(hideExamples)pinned=false;
             }
             float available=bottom-top-40;
-            float h=hideExamples||available<122?0:available<260?64:width<397?96:92;
+            float h=hideExamples||available<155?0:available<260?64:width<397?96:92;
             helpViewport=new Rect(x,top+32+(h>0?h+6:0),width,available-(h>0?h+6:0));
             hasExample=h>0;
-            return new Rect(x,top+32,width,h);
+            top+=32;
+            return new Rect(x,top,width,h);
         }
         void SelectExample(string key,int index=0)
         {
@@ -77,6 +91,7 @@ namespace Tilekin.Editor
         }
         void ProfileExample(int clicked,string[] names)
         {
+            foreach(var name in names)TrackSetting(name,GUILayoutUtility.GetLastRect());
             if(pinned)return;
             if(clicked>=0) SelectExample(names[clicked]);
             if(Event.current.type!=EventType.Repaint || GUIUtility.hotControl!=0)return;
@@ -96,11 +111,13 @@ namespace Tilekin.Editor
             if(!watching||!workshop)return value;
             if(!pinned&&!EqualityComparer<T>.Default.Equals(previous,value))SelectExample(key,index);
             var r=GUILayoutUtility.GetLastRect();
-            var icon=new Rect(3,r.y+(r.height-18)*.5f,18,18);
+            TrackSetting(key,r);
+            if(reveal&&targetSetting==key&&revealAt==r.y)SelectExample(key,index);
+            var icon=new Rect(3,r.y+(r.height-21)*.5f,21,21);
             var e=Event.current;
             bool selected=hasExample&&key==helpKey&&index==helpIndex;
             bool wasChanged=GUI.changed;
-            if(GUI.Button(icon,GUIContent.none,GUIStyle.none))
+            if(Activate(icon,"Pin or unpin "+key))
             {
                 GUI.changed=wasChanged;
                 pinned=!(selected&&pinned);
@@ -108,7 +125,7 @@ namespace Tilekin.Editor
             }
             if(e.type!=EventType.Repaint||r.yMax<rightScroll.y||r.y>rightScroll.y+helpViewport.height)return value;
             var row=Rect.MinMaxRect(2,r.y,r.xMax,r.yMax);
-            if(hasExample&&!pinned&&GUIUtility.hotControl==0&&row.Contains(e.mousePosition)&&InsideInspector(e.mousePosition))
+            if(!reveal&&highlightUntil<EditorApplication.timeSinceStartup&&hasExample&&!pinned&&GUIUtility.hotControl==0&&row.Contains(e.mousePosition)&&InsideInspector(e.mousePosition))
                 SelectExample(key,index);
             string id=workPage+"/"+key+(key=="Fill"?index.ToString():"");
             if(!examples.TryGetValue(id,out var thumb)||!thumb)
@@ -128,8 +145,8 @@ namespace Tilekin.Editor
             }
             EditorGUIUtility.AddCursorRect(icon,MouseCursor.Link);
             PaintBox(icon,Back,selected?(pinned?Honey:Aqua):Rule);
-            GUI.DrawTexture(new Rect(icon.x+1,icon.y+1,16,16),thumb);
-            if(selected)EditorGUI.DrawRect(new Rect(icon.x-3,icon.y,2,18),pinned?Honey:Aqua);
+            GUI.DrawTexture(new Rect(icon.x+1,icon.y+1,19,19),thumb);
+            if(selected)EditorGUI.DrawRect(new Rect(icon.x-3,icon.y,2,21),pinned?Honey:Aqua);
             if(icon.Contains(e.mousePosition))hoverMessage=selected&&pinned?"Click to follow the pointer":"Click to pin this example";
 
             return value;
@@ -151,9 +168,9 @@ namespace Tilekin.Editor
         void DrawExample(Rect r)
         {
             bool small=r.height<80;
-            var pin=new Rect(r.xMax-58,r.y+6,51,20);
+            var pin=new Rect(r.xMax-58,r.y+4,51,24);
             EditorGUI.DrawRect(r,Back);
-            if(KeyButton(pin,pinned?"Unpin":"Pin",pinned,"Keep this preview while you adjust other settings",null,10))
+            if(KeyButton(pin,pinned?"Unpin":"Pin",pinned,"Keep this preview while you adjust other settings",null,11))
             {pinned=!pinned;Repaint();}
             if(Event.current.type!=EventType.Repaint)return;
             double now=EditorApplication.timeSinceStartup;
@@ -182,8 +199,10 @@ namespace Tilekin.Editor
             float left=r.x+2*n+42,w=r.xMax-left-8;
             string title=helpKey+(helpKey=="Fill"||helpKey=="Grade"?" "+(helpIndex+1):"");
             Label(new Rect(left,r.y+5,w-53,21),title,small?11:13,pinned?Honey:Aqua,true);
-            var style=Font(small?10:11,Chalk,false,TextAnchor.UpperLeft);style.wordWrap=true;
-            GUI.Label(new Rect(left,r.y+27,w,r.height-29),ExampleTip(workPage,helpKey),style);
+            var style=Font(small?11:12,Chalk,false,TextAnchor.UpperLeft);style.wordWrap=true;
+            var hint=new GUIContent(ExampleTip(workPage,helpKey));
+            if(style.CalcHeight(hint,w)>r.height-30)style.fontSize=small?10:11;
+            GUI.Label(new Rect(left,r.y+29,w,r.height-30),hint,style);
             if(!small&&r.width>=397&&style.CalcHeight(new GUIContent(ExampleTip(workPage,helpKey)),w)<=r.height-50)
                 Label(new Rect(left,r.yMax-23,w,18),pinned?"Pinned   •   Click Unpin to follow settings":"Hover a setting   •   Click its tile to pin",10,Faint);
         }

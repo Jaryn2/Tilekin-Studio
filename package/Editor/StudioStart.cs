@@ -20,7 +20,7 @@ namespace Tilekin.Editor
         static readonly string[] Layouts = { "Ground", "Path", "Platform", "Isometric" };
         static readonly string[] Hints = { "Connected land and floors", "Roads, bends and crossings", "Ledges and cliff faces", "Diamond grid and depth" };
         static readonly string[] Edges = { "Soft", "Stone", "Grass", "Foam", "Ink", "Plain" };
-        static readonly Color Slate = ColorOf(0x17252e), Muted = ColorOf(0xafc4c8), Snow = ColorOf(0xf1f6ed), Sea = ColorOf(0x29473f);
+        static readonly Color Slate = ColorOf(0x202932), Muted = ColorOf(0xafc4c8), Snow = ColorOf(0xf1f6ed), Sea = ColorOf(0x29473f);
         Part InputPart => D.parts.Find(p => p.type == PartType.Surface && p.visible);
         bool FromTile => D.single != null && D.single.enabled && InputPart != null && !InputPart.flat && InputPart.art.Valid;
         static GUIStyle Font(int size, Color color, bool bold = false, TextAnchor alignment = TextAnchor.MiddleLeft)
@@ -34,9 +34,9 @@ namespace Tilekin.Editor
         internal static bool ActionButton(Rect r, string title, bool accent = false, string hint = "")
         {
             bool hover = r.Contains(Event.current.mousePosition) && GUI.enabled;
-            bool hit = GUI.Button(r,new GUIContent("",hint),GUIStyle.none);
-            EditorGUI.DrawRect(r, accent ? hover ? ColorOf(0xb6f9cf) : Mint : hover ? ColorOf(0x36515c) : ColorOf(0x263b47));
-            Label(r,title,12,accent ? Ink : Snow,true,TextAnchor.MiddleCenter);
+            bool hit=Activate(r,hint);
+            ControlFace(r,accent,hover,hover&&GUIUtility.hotControl!=0);
+            Label(r,title,12,accent?Aqua:Chalk,true,TextAnchor.MiddleCenter);
             return hit;
         }
         static int Chips(float x, float y, float w, int selectedIndex, string[] names, int columns)

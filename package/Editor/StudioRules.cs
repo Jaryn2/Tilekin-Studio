@@ -17,6 +17,7 @@ namespace Tilekin.Editor
             public float Height(RuleSettings s) => !open||s.omit?56:s.custom.Count==0?318:509;
         }
         readonly RuleView studioRules=new RuleView(),classicRules=new RuleView();
+        static readonly int[] RuleOffsets={7,56,81,129,159,286};
         static readonly string[] RulePieces=Enumerable.Range(0,56).Select(PieceName).ToArray();
         static readonly string[] RuleLayouts={"8 neighbors   •   47 shapes","4 sides   •   16 shapes","Custom only"};
         static readonly string[] RuleFills={"Follow design","Choose one fill","Random fills (still)"};
@@ -29,7 +30,13 @@ namespace Tilekin.Editor
         {
             var s=D.rules??=new RuleSettings();
             var r=GUILayoutUtility.GetRect(1,studioRules.Height(s),GUILayout.ExpandWidth(true));
-            if(watching&&hasExample&&!pinned&&Event.current.type==EventType.Repaint&&
+            int ruleIndex=Array.IndexOf(RuleHelp,targetSetting);
+            if(watching&&ruleIndex>=0)
+            {
+                int y=studioRules.open&&!s.omit?RuleOffsets[ruleIndex]:7;
+                TrackSetting(targetSetting,new Rect(r.x+8,r.y+y,r.width-16,24));
+            }
+            if(!reveal&&highlightUntil<EditorApplication.timeSinceStartup&&watching&&hasExample&&!pinned&&Event.current.type==EventType.Repaint&&
                 r.Contains(Event.current.mousePosition)&&InsideInspector(Event.current.mousePosition))
             {
                 float y=Event.current.mousePosition.y-r.y;

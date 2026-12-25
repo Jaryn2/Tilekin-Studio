@@ -53,9 +53,9 @@ namespace Tilekin.Editor
         internal TilesetDesign Draft => draft;
         bool controls, showSets;
         Vector2 previewScroll;
-        static readonly Color Bg = Hex(0x14181e), Panel = Hex(0x22282f), Card = Hex(0x323a42),
-            Muted = Hex(0xa6b3b8), White = Hex(0xf7f2e4), Gold = Hex(0xffcf80), Mint = Hex(0x74e3c1),
-            Teal = Hex(0x117267), Brown = Hex(0x805736), Line = Hex(0x414952);
+        static readonly Color Bg = Hex(0x121820), Panel = Hex(0x202932), Card = Hex(0x303e4b),
+            Muted = Hex(0xb1c1cd), White = Hex(0xf5f6ed), Gold = Hex(0xffd28a), Mint = Hex(0x77edc7),
+            Teal = Hex(0x0d7060), Brown = Hex(0x66482e), Line = Hex(0x485969);
         static readonly int[] Dyes ={0x303045,0x586077,0x98a1ab,0xeee8ce,0x9a5743,0xdd7040,0xffac42,0xffdf62,
             0xb5d74e,0x62b552,0x299969,0x37cebb,0x43a9dd,0x4155ad,0x8153b6,0xc364c0,0xf08097,0xd74756};
         static readonly string[] Layers = { "Surface", "Edge", "Accent", "Base", "All layers" };
@@ -197,12 +197,11 @@ namespace Tilekin.Editor
         bool Button(Rect b, string label, Color color, string hint = "", bool selected = false)
         {
             bool hover = b.Contains(Event.current.mousePosition);
-            Fill(b, hover ? Color.Lerp(color, Color.white, .12f) : color);
-            Fill(Box(b.x, b.yMax - 2, b.width, 2), new Color(0, 0, 0, .25f));
-            Stroke(b, selected ? Mint : new Color(1, 1, 1, .1f));
+            bool hit=StudioWindow.Activate(b,hint);
+            StudioWindow.ControlFace(b,selected,hover,hover&&GUIUtility.hotControl!=0,color);
             Text(b, label, selected ? Mint : White, center);
             EditorGUIUtility.AddCursorRect(b, MouseCursor.Link);
-            return GUI.Button(b, new GUIContent("", hint), GUIStyle.none);
+            return hit;
         }
         bool Thumb(Rect b, Texture2D img, string hint, bool selected)
         {
@@ -285,9 +284,7 @@ namespace Tilekin.Editor
             }
             else
             {
-                GUI.DrawTexture(Box(13,9,44,44),presets[0]);
-                Text(Box(66,6,200,28),"TILEKIN",White,large);
-                Text(Box(67,31,80,18),"CLASSIC",Mint,small);
+                host.Brand(14,11,"Classic");
                 if (Button(Box(154,y,64,32),"Home",Card)) host.GoHome();
                 if (Button(Box(224,y,164,32),"Continue in Advanced",Teal,"Take this set and map into Advanced")) host.ContinueClassic();
             }

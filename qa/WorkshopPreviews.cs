@@ -37,6 +37,28 @@ public static class WorkshopPreviews
         int count=0;
         try
         {
+            // Every illustrated setting must be reachable through search, including
+            // settings with the same name on more than one Workshop page.
+            var search=type.GetMethod("FindSettings",Flags);
+            var matches=(System.Collections.Generic.List<(int page,string key,int score)>)type.GetField("matches",Flags).GetValue(window);
+            void Find(string term)=>search.Invoke(window,new object[]{term});
+            int indexed=0;
+            for(int page=0;page<pages.Length;page++)
+            foreach(string key in pages[page].Split('|'))
+            {
+                Find(key);
+                if(!matches.Any(item=>item.page==page&&item.key==key))throw new Exception("Missing search result "+page+"/"+key);
+                indexed++;
+            }
+            foreach(var test in new[]{("slope","Rise %"),("Water","Ripples"),("auto tile","Rule Tile"),
+                ("random speed","Speed variation ±%"),("animation speed","Speed"),("brightness","Lightness")})
+            {
+                Find(test.Item1);
+                if(!matches.Any(item=>item.key==test.Item2))throw new Exception("Missing alias "+test.Item1);
+            }
+            Find("  ");
+            if(matches.Count>0)throw new Exception("Search did not clear");
+            Debug.Log("Workshop search passed for "+indexed+" settings and 6 aliases.");
             foreach(int preset in new[]{0,2,3})
             {
                 var d=doc.design=Library.Preset(preset);

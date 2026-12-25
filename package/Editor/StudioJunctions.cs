@@ -34,7 +34,7 @@ namespace Tilekin.Editor
         }
         void JoinPanel()
         {
-            Title("Connect materials");
+
             Note("Paint these brushes together on one rectangular Tilemap. The pair settings are shared in both directions.");
             Row();
             if(Btn("Coastal starter") && (W.surfaces.Count==0 || EditorUtility.DisplayDialog("Replace transition set?","Replaces the current materials and pair settings.","Replace","Cancel")))CoastalSet(D);
@@ -72,10 +72,13 @@ namespace Tilekin.Editor
                 if(Btn("Swap view"))(terrainA,terrainB)=(terrainB,terrainA);End();
             }
             else Note("Select two different materials to edit a pair.");
-            W.diagonals = Explain("Use diagonals", W.diagonals, Toggle("Use diagonals",W.diagonals));
-            W.foamSpeed = Explain("Foam FPS", W.foamSpeed, Slide("Foam FPS",W.foamSpeed,1,16));
-            joinFrame = Explain("Foam frame", joinFrame, Slide("Foam frame",joinFrame,0,3));
-            joinTurn = Explain("Quarter turns", joinTurn, Slide("Quarter turns",joinTurn,0,3));
+            if(Section("Diagonal edges and foam"))
+            {
+                W.diagonals = Explain("Use diagonals", W.diagonals, Toggle("Use diagonals",W.diagonals));
+                W.foamSpeed = Explain("Foam FPS", W.foamSpeed, Slide("Foam FPS",W.foamSpeed,1,16));
+                joinFrame = Explain("Foam frame", joinFrame, Slide("Foam frame",joinFrame,0,3));
+                joinTurn = Explain("Quarter turns", joinTurn, Slide("Quarter turns",joinTurn,0,3));
+            }
             string key=terrainA+"/"+terrainB+"/"+terrainC+"/"+joinTurn+"/"+joinFrame+"/"+D.size;
             if(!junctionPreview||junctionKey!=key||GUI.changed)
             {

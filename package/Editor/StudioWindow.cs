@@ -51,24 +51,28 @@ namespace Tilekin.Editor
         GUIStyle toolSize;
         bool Btn(string text, params GUILayoutOption[] options)
         {
-            if (!advanced) return GUILayout.Button(text, options);
-            if (toolSize==null) toolSize=new GUIStyle(GUI.skin.button) { fontSize=11, stretchWidth=true, fixedHeight=0 };
+            if (toolSize==null) toolSize=new GUIStyle(GUI.skin.button) { fontSize=12, stretchWidth=true, fixedHeight=0, padding=new RectOffset(6,6,5,5) };
             var r=GUILayoutUtility.GetRect(new GUIContent(text),toolSize,options);
-            ExampleAction(text,r);
-            if(!KeyButton(r,text,false,"",null,11)) return false;
+            ExampleAction(text,r);TrackSetting(text,r);
+            if(!KeyButton(r,text,false,"",null,12)) return false;
             GUI.changed=true; return true;
         }
         void Title(string title)
         {
             GUILayout.Space(5);
-            var style = new GUIStyle(EditorStyles.boldLabel) { fontSize = 11 };
+            var style = new GUIStyle(EditorStyles.boldLabel) { fontSize = 13 };
             style.normal.textColor = EditorGUIUtility.isProSkin ? (advanced ? Honey : Mint) : (Color)ColorOf(0x156148);
-            GUILayout.Label(title.ToUpperInvariant(), style); GUILayout.Space(2);
+            GUILayout.Label(title, style); GUILayout.Space(2);
         }
-        static void Note(string text) => GUILayout.Label(text, EditorStyles.wordWrappedMiniLabel);
-        static int Slide(string label, int value, int min, int max) => EditorGUILayout.IntSlider(label, value, min, max);
-        static int Choose(string label, int value, string[] names) => EditorGUILayout.Popup(label, value, names);
-        static bool Toggle(string label, bool value) => EditorGUILayout.Toggle(label, value);
+        static void Note(string text)
+        {
+            var style=new GUIStyle(EditorStyles.wordWrappedLabel){fontSize=12};
+            style.normal.textColor=EditorGUIUtility.isProSkin?Faint:Ink;
+            GUILayout.Label(text,style);
+        }
+        static int Slide(string label, int value, int min, int max) => EditorGUILayout.IntSlider(label, value, min, max,Height(22));
+        static int Choose(string label, int value, string[] names) => EditorGUILayout.Popup(label, value, names,Height(22));
+        static bool Toggle(string label, bool value) => EditorGUILayout.Toggle(label, value,Height(22));
         static int Pick(int c)
         {
             Color32 rgb = EditorGUILayout.ColorField(GUIContent.none, ColorOf(c), false, false, false, GUILayout.MinWidth(21));
@@ -141,7 +145,7 @@ namespace Tilekin.Editor
         void Invalidate() { exampleDirty=true; onionKey=null; dirty = true; Repaint(); }
         void ResetPanels()
         {
-            workshop=false;options.Clear();ClearMiniatures();junctionKey=null;
+            workshop=false;filterText="";targetSetting=null;reveal=false;priorTab=0;options.Clear();ClearMiniatures();junctionKey=null;
             browserLayer = -1; canvas = null; selected = false;
             active = 1; frame = 0; epoch = EditorApplication.timeSinceStartup; rightScroll = Vector2.zero;
             selectedArt = 0; season = Season.Summer; light = LightPhase.Day; Invalidate();
@@ -156,6 +160,8 @@ namespace Tilekin.Editor
         void Update()
         {
             TickExample();
+            if(highlightUntil>0&&EditorApplication.timeSinceStartup>=highlightUntil)
+            {highlightUntil=0;targetSetting=null;Repaint();}
             if(showLive && !home && !classicMode && EditorApplication.timeSinceStartup>=sceneAt){sceneAt=EditorApplication.timeSinceStartup+.08;SceneView.RepaintAll();}
             if (saveAt > 0 && EditorApplication.timeSinceStartup >= saveAt) SaveWorkspace();
             if (classicMode) { classic.Tick(); return; }

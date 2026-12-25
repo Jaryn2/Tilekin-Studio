@@ -1,4 +1,4 @@
-# Tilekin Studio 5.2.0 for Unity 6000.3
+# Tilekin Studio 6.0.0 for Unity 6000.3
 
 Open **Tools → Tilekin → Studio** after the package finishes compiling. Select **User guide** on Home or choose **Tools → Tilekin → User Guide**. The [illustrated handbook](Documentation~/StartHere.html) works offline.
 
@@ -35,11 +35,24 @@ With rules on, paint the **third cell in the top row** of the generated palette.
 
 ### Explore Workshop
 
+Press **Cmd+F** on Mac or **Ctrl+F** on Windows in Advanced to focus **Search Workshop**. Type `water`, select **Ripples** with the arrow keys and press **Enter**. The result opens Environment and highlights the setting. **Esc** clears the search. To try a platform slope, search for `slope` and open **Rise %**. When a setting needs another option first, Tilekin gives you a hint. Searching never enables the option for you.
+
+The layout button beside search lets you choose **Automatic**, **Sidebar**, **Categories** or **Compact**. Automatic uses a sidebar in wide tabs, two rows of categories in medium tabs and a page menu with arrows in small tabs. Tilekin remembers your preference and uses a smaller layout when space runs out. Select **Editor** to return to your previous tab.
+
+Click a section heading to fold it. Use **Starting sets** above the map to reveal the terrain and preset choices. Very short tabs hide the comparison automatically. Make the tab taller to see it again.
+
+| Group | Pages |
+| --- | --- |
+| Terrain | Materials, Shape, Transitions |
+| Artwork | Pixels, Color, Details |
+| World | Variations, Animation, Environment |
+| Project | Physics, Library, Export |
+
 Hover over a setting to compare the two tiles above the controls. Click its little picture to **pin** the comparison while you adjust other settings. Click **Unpin** to follow the pointer again. **Hide tips** makes more room in a small tab.
 
-In **Advanced**, choose **Workshop** directly below the tabs. On narrow windows, open **Customize** first. In Classic, choose **Continue in Advanced** to keep the current set. For a quick trial, open **Transitions → Coastal starter → Build transition palette**, then paint grass, soil and water on one rectangular Tilemap.
+In **Advanced**, choose **Workshop** beside **Editor**. On narrow windows, open **Customize** first. In Classic, choose **Continue in Advanced** to keep the current set. For a quick trial, open **Transitions → Coastal starter → Build transition palette**, then paint grass, soil and water on one rectangular Tilemap.
 
-Use **Pixels** inside Workshop for linked edges and corners. **Variations** sets fill odds and spacing. **Library** compares earlier versions. **Export → Check match** checks whether you can refresh existing artwork without replacing tile references.
+Use **Pixels** inside Workshop for linked edges and corners. **Variations** sets fill odds and spacing. **Library** compares earlier versions. **Export → Refresh painted artwork → Check match** checks whether you can refresh existing artwork without replacing tile references.
 
 [Workshop walkthrough and 80 additional features](Documentation~/Workshop.md)
 
@@ -71,7 +84,7 @@ In a short tab, click **Starting sets** to reveal the presets. In compact Advanc
 2. In **Layers**, select **Base**, **Surface**, **Edge** or **Accent**. The four source layers keep their original order and 16 px logical grid at every export size. Their six swatches include your Classic color adjustments. Advanced sliders start at zero so you can add new adjustments. Use **+ Add** to layer on decorations, effects or artwork. In **Motion**, turn off **Classic only** to add an effect.
 3. Choose **Save** to keep a permanent Studio design. To return to it later, open **Home → Resume Advanced**. Clicking **Continue in Advanced** again with the same unchanged Classic source resumes the current transferred draft.
 
-Changing Classic after a transfer leaves your Advanced edits alone. Continuing from a changed source starts a fresh copy. Use **Home → Advanced history** to bring back a previous Advanced draft. Restoring one also archives the current draft. History lives in `UserSettings/Tilekin/History` on this computer. Save named assets for permanent copies.
+Changing Classic after a transfer leaves your Advanced edits alone. Continuing from a changed source starts a fresh copy. Use **Home → Draft history** to bring back a previous Advanced draft. Restoring one also archives the current draft. History lives in `UserSettings/Tilekin/History` on this computer. Save named assets for permanent copies.
 
 ### What gets saved
 
@@ -95,9 +108,9 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 ## Install from a download
 
-For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-5.2.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
+For a tarball installation use **Package Manager**. Keep **com.tilekin.pixel-tileset-maker-6.0.0-6000.3.tgz** in a permanent location. Open Window → Package Management → Package Manager, use the + menu, select **Install package from tarball** and choose this .tgz file. Unity resolves the manifest dependencies including 2D Sprite, 2D Tilemap Editor and 2D Tilemap Extras 6.0.3.
 
-If you prefer editable source under Assets/Tilekin, enable the built-in **Audio** module and install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-5.2.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
+If you prefer editable source under Assets/Tilekin, enable the built-in **Audio** module and install **2D Sprite**, **2D Tilemap Editor** and **2D Tilemap Extras 6.0.3** through Package Manager first. Then choose Assets → Import Package → Custom Package and import **Tilekin-6.0.0-6000.3.unitypackage**. Installing both formats duplicates assemblies.
 
 ## Update an existing project
 

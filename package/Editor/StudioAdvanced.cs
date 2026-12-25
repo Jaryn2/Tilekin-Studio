@@ -9,10 +9,10 @@ namespace Tilekin.Editor
     public sealed partial class StudioWindow
     {
         // Match the Classic Maker palette. The two editors retain independent drafts.
-        static readonly Color Back = ColorOf(0x14181e), Panel = ColorOf(0x22282f), Card = ColorOf(0x323a42),
-            Rule = ColorOf(0x414952), Honey = ColorOf(0xffcf80), Aqua = ColorOf(0x74e3c1),
-            Jade = ColorOf(0x117267), Clay = ColorOf(0x805736), Chalk = ColorOf(0xf7f2e4),
-            Faint = ColorOf(0xa6b3b8), Selected = ColorOf(0x1c4743);
+        static readonly Color Back = ColorOf(0x121820), Panel = ColorOf(0x202932), Card = ColorOf(0x303e4b),
+            Rule = ColorOf(0x485969), Honey = ColorOf(0xffd28a), Aqua = ColorOf(0x77edc7),
+            Jade = ColorOf(0x0d7060), Clay = ColorOf(0x66482e), Chalk = ColorOf(0xf5f6ed),
+            Faint = ColorOf(0xb1c1cd), Selected = ColorOf(0x17493f);
         static readonly string[] Shelves = { "Starting sets", "Templates", "Looks" };
         static readonly string[] Sections = { "Layers", "Color", "Motion", "Pixels", "Build", "Style", "Setup" };
         static readonly int[] SectionOrder = { 0, 1, 5, 2, 3, 4, 6 };
@@ -35,16 +35,13 @@ namespace Tilekin.Editor
         bool KeyButton(Rect r, string text, bool chosen=false, string hint="", Color? background=null, int font=12)
         {
             bool hover = GUI.enabled && r.Contains(Event.current.mousePosition);
-            var color = chosen ? Selected : background ?? Card;
             if (hover)
             {
                 if (hint.Length>0) hoverMessage=hint;
                 EditorGUIUtility.AddCursorRect(r,MouseCursor.Link);
-                color=Color.Lerp(color,Color.white,.1f);
             }
-            bool click=GUI.Button(r,new GUIContent("",hint),GUIStyle.none);
-            PaintBox(r,color,chosen?Aqua:hover?Faint:Rule);
-            if (!chosen) EditorGUI.DrawRect(new Rect(r.x+1,r.yMax-3,r.width-2,2),new Color(0,0,0,.22f));
+            bool click=Activate(r,hint);
+            ControlFace(r,chosen,hover,hover&&GUIUtility.hotControl!=0,background);
             if (text.Length>0) Label(r,text,font,!GUI.enabled ? Faint : chosen ? Aqua : Chalk,true,TextAnchor.MiddleCenter);
             return click;
         }
@@ -58,6 +55,8 @@ namespace Tilekin.Editor
 
         void GoTab(int index)
         {
+            if(workshop)rightScroll=Vector2.zero;
+            filterText="";targetSetting=null;reveal=false;
             workshop=false;
             if (tab!=index) { rightScroll=Vector2.zero; centerScroll=Vector2.zero; }
             tab=index; Repaint();
@@ -93,10 +92,15 @@ namespace Tilekin.Editor
         }
 
         Vector2 previewScroll;
-        bool showStartingSets;
+        bool showStartingSets,foldShelf;
 
         void AdvancedWorkspace()
         {
+            var e=Event.current;
+            if(e.type==EventType.KeyDown&&e.keyCode==KeyCode.F&&(e.command||e.control))
+            {
+                advancedControls=true;focusSearch=true;e.Use();Repaint();
+            }
             hoverMessage="";
             watching=false;
             if(workshop&&Event.current.type==EventType.MouseMove)Repaint();
@@ -105,7 +109,7 @@ namespace Tilekin.Editor
             float top=narrow?115:55, h=height-top-8;
             EditorGUI.DrawRect(new Rect(0,0,TabWidth,height),Back);
             GUI.BeginGroup(new Rect(8,0,w,height));
-            EditorGUI.BeginChangeCheck();
+            using var changes=new EditorGUI.ChangeCheckScope();
             if(narrow)
             {
                 CompactToolbar(w,true);
@@ -125,7 +129,8 @@ namespace Tilekin.Editor
                 }
                 else
                 {
-                    bool folded=h<420 && !showStartingSets;
+                    bool folding=h<420||workshop;
+                    bool folded=folding?!showStartingSets:foldShelf;
                     float content=Mathf.Max(folded?268:420,h);
                     float width=left-(h<content?17:0);
                     previewScroll=GUI.BeginScrollView(preview,previewScroll,new Rect(0,0,width,content));
@@ -140,7 +145,7 @@ namespace Tilekin.Editor
                 EditorGUI.DrawRect(inspector,Panel);
                 AdvancedInspector(inspector);
             }
-            if(EditorGUI.EndChangeCheck()){QueueSave();Invalidate();}
+            if(changes.changed){QueueSave();Invalidate();}
             if(hoverMessage.Length>0 && Event.current.type==EventType.Repaint)
             {
                 var pos=Event.current.mousePosition;
@@ -177,9 +182,7 @@ namespace Tilekin.Editor
 
         void AdvancedHeader(float w)
         {
-            GUI.DrawTexture(new Rect(3,6,40,40),Icon(0,true));
-            Label(new Rect(52,5,115,24),"TILEKIN",18,Chalk,true);
-            Label(new Rect(53,28,107,15),"ADVANCED",10,Aqua,true);
+            Brand(6,8,"Advanced");
             if(KeyButton(new Rect(140,12,54,29),"Home")) GoHome();
             if(KeyButton(new Rect(199,12,63,29),"Guided",false,"Edit this design in Guided")) EnterGuide();
             float buttons=w-414;
@@ -278,9 +281,12 @@ namespace Tilekin.Editor
         {
             bool shortView=height<565;
             float x=12,w=width-24, col=(w+4)/4;
-            float y=shortTab?41:10;
-            if(shortTab && KeyButton(new Rect(x,8,w,26),folded?"Starting sets   /   "+Layouts[CurrentLayout]:"Hide starting sets",!folded))
-                showStartingSets=!showStartingSets;
+            float y=41;
+            if(KeyButton(new Rect(x,8,w,26),folded?"+   Starting sets    /    "+Layouts[CurrentLayout]:"−   Hide starting sets"))
+            {
+                if(shortTab||workshop)showStartingSets=!showStartingSets;
+                else foldShelf=!foldShelf;
+            }
             if(!folded)
             {
                 for(int i=0;i<4;i++)
@@ -356,21 +362,24 @@ namespace Tilekin.Editor
         void AdvancedInspector(Rect box)
         {
             float x=box.x+10,w=box.width-20,top=box.y+10;
-            float segment=(w+3)/SectionOrder.Length;
-            for(int i=0;i<SectionOrder.Length;i++)
+            if(InspectorTop(x,ref top,w,box.yMax-8))return;
+            Rect cardArea=default;
+            if(workshop)
             {
-                int index=SectionOrder[i];
-                if(KeyButton(new Rect(x+i*segment,top,segment-3,28),Sections[index],!workshop && tab==index,"",null,w<390?10:w<500?11:12)) GoTab(index);
+                Navigate(ref x,ref top,ref w,box.yMax-8);
+                cardArea=ExampleArea(x,ref top,w,box.yMax);
+                if(cardArea.height>0)top+=cardArea.height+6;
             }
-            top+=36;
-            if(KeyButton(new Rect(x,top,workshop?w-86:w,25),workshop?"Workshop    /    "+Pages[workPage]+"      •      Close":"Workshop    +    Shapes, variations, transitions and more",workshop,"Open the extended tools",workshop?Card:Jade,11))
+            else
             {
-                if(workshop) BackTo(tab); else Jump(workPage);
-                rightScroll=Vector2.zero;
+                float segment=(w+3)/SectionOrder.Length;
+                for(int i=0;i<SectionOrder.Length;i++)
+                {
+                    int index=SectionOrder[i];
+                    if(KeyButton(new Rect(x+i*segment,top,segment-3,28),Sections[index],!workshop && tab==index,"",null,w<390?10:w<500?11:12)) GoTab(index);
+                }
+                top+=36;
             }
-            var cardArea=ExampleArea(x,top,w,box.yMax);
-            top+=32;
-            if(cardArea.height>0)top+=cardArea.height+6;
             if(!workshop && CurrentLayout==2)
             {
                 float inset=w<405?0:79;
@@ -391,6 +400,7 @@ namespace Tilekin.Editor
             rightScroll=EditorGUILayout.BeginScrollView(rightScroll,Height(area.height));
             EditorGUILayout.BeginVertical(GUILayout.MaxWidth(w-19));
             watching=workshop;
+            if(workshop)EditorGUIUtility.labelWidth=Mathf.Clamp(w*.31f,108,145);
             if(workshop) WorkshopPanel(); else switch(tab)
             {
                 case 0: Layers(); break;
@@ -404,6 +414,7 @@ namespace Tilekin.Editor
             EditorGUILayout.EndVertical();
             EditorGUILayout.EndScrollView(); GUILayout.EndArea();
             watching=false;
+            EndReveal();
             if(workshop && cardArea.height>0) DrawExample(cardArea);
         }
 

@@ -1,6 +1,21 @@
 # Tilekin Workshop
 
-Open **Tools → Tilekin → Studio → Advanced** and choose **Workshop** beneath the seven familiar tabs. On a narrow tab, first choose **Customize**. Pick any Workshop page. Click the green Workshop bar to close it. The normal top row still goes directly to the original tools. In Classic, use **Continue in Advanced** to bring your current design across.
+Open **Tools → Tilekin → Studio → Advanced**. In a narrow tab, choose **Customize**. Select **Workshop** beside **Editor**. To bring a Classic set across, choose **Continue in Advanced** inside Classic.
+
+## Find a setting
+
+Press **Cmd+F** on Mac or **Ctrl+F** on Windows in Advanced to focus **Search Workshop**. Type `water`, select **Ripples** with the arrow keys and press **Enter**. The result opens Environment and highlights the setting. **Esc** clears the search. To try a platform slope, search for `slope` and open **Rise %**. When a setting needs another option first, Tilekin gives you a hint. Searching never enables the option for you.
+
+The layout button beside search lets you choose **Automatic**, **Sidebar**, **Categories** or **Compact**. Automatic uses a sidebar in wide tabs, two rows of categories in medium tabs and a page menu with arrows in small tabs. Tilekin remembers your preference and uses a smaller layout when space runs out. Select **Editor** to return to your previous tab.
+
+Click a section heading to fold it. Use **Starting sets** above the map to reveal the terrain and preset choices. Very short tabs hide the comparison automatically. Make the tab taller to see it again.
+
+| Group | Pages |
+| --- | --- |
+| Terrain | Materials, Shape, Transitions |
+| Artwork | Pixels, Color, Details |
+| World | Variations, Animation, Environment |
+| Project | Physics, Library, Export |
 
 The Workshop edits your current design. Save an editable asset before you experiment. **Library → Save snapshot** keeps a local checkpoint, including your map and scratch image. **Save PNG** writes art only. **Build Unity set** creates assets under a folder of your choice. The standard terrain brush, the separate transition palette and the optional World Effects component have different jobs.
 

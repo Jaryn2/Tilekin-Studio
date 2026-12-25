@@ -10,7 +10,7 @@ namespace Tilekin.Editor
     {
         public int format;
         public bool workshop;
-        public int workPage,link;
+        public int workPage,link,priorTab;
         public bool hasClassic, hasStudio, classicGrid, classicPaused, grid, paused, keepStyle;
         public int classicLayer, classicView, layer, tab, view, cell, shelf, page, step, stylePage;
         public string classic, studio;
@@ -35,7 +35,7 @@ namespace Tilekin.Editor
         {
             return new WorkspaceState
             {
-                format=1, workshop=workshop, workPage=workPage, link=link, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
+                format=1, workshop=workshop, workPage=workPage, priorTab=priorTab, link=link, hasStudio=hasDraft, hasClassic=classicStarted, layer=active, tab=tab,
                 view=view, grid=grid, paused=paused, cell=cell, shelf=shelf, page=shelfPage,
                 step=guidedPage, canvas=canvas, keepStyle=keepStyle, stylePage=stylePage,
                 season=season, light=light, studio=EditorJsonUtility.ToJson(draft)
@@ -48,6 +48,7 @@ namespace Tilekin.Editor
             if (draft.map?.paint?.Length != 108 || D?.parts == null || D.parts.Count==0)
                 throw new InvalidDataException("Invalid Advanced draft.");
             draft.hideFlags=HideFlags.HideAndDontSave;
+            priorTab=Mathf.Clamp(state.priorTab,0,6);
             hasDraft=state.hasStudio; workshop=state.workshop;workPage=Mathf.Clamp(state.workPage,0,11);link=Mathf.Clamp(state.link,0,11);
             active=Mathf.Clamp(state.layer,0,D.parts.Count-1); tab=Mathf.Clamp(state.tab,0,6);
             view=Mathf.Clamp(state.view,0,2); grid=state.grid; paused=state.paused;

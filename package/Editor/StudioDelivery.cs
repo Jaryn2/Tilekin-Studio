@@ -34,49 +34,55 @@ namespace Tilekin.Editor
         }
         void DeliveryPanel()
         {
-            Title("Build a Unity set");
-            StudioRulePanel();
-            W.split = Explain("Separate maps", W.split, Toggle("Separate maps",W.split));
-            W.lighting = Explain("Lighting PNGs", W.lighting, Toggle("Lighting PNGs",W.lighting));
-            if(W.lighting)
+            if(Section("Build a Unity set"))
             {
-                W.threshold = Explain("Emission min", W.threshold, Slide("Emission min",W.threshold,0,255));
-                Note("Normal, emission, height, occlusion and alpha sheets use the same layout. Assign these to a compatible material.");
+                StudioRulePanel();
+                W.split = Explain("Separate maps", W.split, Toggle("Separate maps",W.split));
+                W.lighting = Explain("Lighting PNGs", W.lighting, Toggle("Lighting PNGs",W.lighting));
+                if(W.lighting)
+                {
+                    W.threshold = Explain("Emission min", W.threshold, Slide("Emission min",W.threshold,0,255));
+                    Note("Normal, emission, height, occlusion and alpha sheets use the same layout. Assign these to a compatible material.");
+                }
+                W.manifest = Explain("Settings JSON", W.manifest, Toggle("Settings JSON",W.manifest));
+                Row();if(Btn("Build Unity set",Height(28)))Run(Build);
+                if(Btn("Tile Palette",Height(28)))PaletteMenu(false);End();
             }
-            W.manifest = Explain("Settings JSON", W.manifest, Toggle("Settings JSON",W.manifest));
-            Row();if(Btn("Build Unity set",Height(28)))Run(Build);
-            if(Btn("Tile Palette",Height(28)))PaletteMenu(false);End();
-            Title("Scene view");
-            showLive = Explain("Live preview", showLive, Toggle("Live preview",showLive));
-            if(showLive)liveWidth = Explain("Width", liveWidth, EditorGUILayout.Slider("Width",liveWidth,150,560));
-            Note("Shows the Studio map over Scene view. No preview objects are saved.");
-            Title("Refresh painted artwork");
-            var oldBrush=updateTarget;
-            updateTarget = Explain("Existing brush", updateTarget, (TerrainBrush)EditorGUILayout.ObjectField("Existing brush",updateTarget,typeof(TerrainBrush),false));
-            if(oldBrush!=updateTarget)report=null;
-            Note("Choose a Studio Brush. Keep the original size, animation structure, Base, PPU and projection. For physics, lighting maps or prefab changes, build a new set.");
-            using(new EditorGUI.DisabledScope(!updateTarget))
+            if(Section("Scene view",false))
             {
-                Row();if(Btn("Check match"))Run(()=>report=UpdateSet(draft,updateTarget,false));
-                if(Btn("Select folder"))EditorUtility.RevealInFinder(AssetDatabase.GetAssetPath(updateTarget));
-                End();
-                if(Btn("Update existing artwork…",Height(30)))Run(()=>{
-                    report=UpdateSet(draft,updateTarget,false);
-                    if(!EditorUtility.DisplayDialog("Update "+updateTarget.name+"?",report+"\nReplace the generated PNG, design and tile settings? All references will use the new artwork. A backup is saved under UserSettings/Tilekin/Backups.","Update","Cancel"))return;
-                    report="Backup saved in "+UpdateSet(draft,updateTarget,true);
-                });
-                sceneMap = Explain("Painted map", sceneMap, (Tilemap)EditorGUILayout.ObjectField("Painted map",sceneMap,typeof(Tilemap),true));
-                using(new EditorGUI.DisabledScope(!sceneMap || !updateTarget || !updateTarget.profile))
-                    if(Btn("Connect World Effects to map"))Run(()=>{
-                        var existing=sceneMap.GetComponent<WorldEffects>();
-                        if(existing && existing.source!=updateTarget.profile)throw new InvalidOperationException("This Tilemap already uses another design.");
-                        if(!existing)existing=Undo.AddComponent<WorldEffects>(sceneMap.gameObject);
-                        existing.source=updateTarget.profile;EditorUtility.SetDirty(existing);
+                showLive = Explain("Live preview", showLive, Toggle("Live preview",showLive));
+                if(showLive)liveWidth = Explain("Width", liveWidth, EditorGUILayout.Slider("Width",liveWidth,150,560));
+                Note("Shows the Studio map over Scene view. No preview objects are saved.");
+            }
+            if(Section("Refresh painted artwork",false))
+            {
+                var oldBrush=updateTarget;
+                updateTarget = Explain("Existing brush", updateTarget, (TerrainBrush)EditorGUILayout.ObjectField("Existing brush",updateTarget,typeof(TerrainBrush),false));
+                if(oldBrush!=updateTarget)report=null;
+                Note("Choose a Studio Brush. Keep the original size, animation structure, Base, PPU and projection. For physics, lighting maps or prefab changes, build a new set.");
+                using(new EditorGUI.DisabledScope(!updateTarget))
+                {
+                    Row();if(Btn("Check match"))Run(()=>report=UpdateSet(draft,updateTarget,false));
+                    if(Btn("Select folder"))EditorUtility.RevealInFinder(AssetDatabase.GetAssetPath(updateTarget));
+                    End();
+                    if(Btn("Update existing artwork…",Height(30)))Run(()=>{
+                        report=UpdateSet(draft,updateTarget,false);
+                        if(!EditorUtility.DisplayDialog("Update "+updateTarget.name+"?",report+"\nReplace the generated PNG, design and tile settings? All references will use the new artwork. A backup is saved under UserSettings/Tilekin/Backups.","Update","Cancel"))return;
+                        report="Backup saved in "+UpdateSet(draft,updateTarget,true);
                     });
+                    sceneMap = Explain("Painted map", sceneMap, (Tilemap)EditorGUILayout.ObjectField("Painted map",sceneMap,typeof(Tilemap),true));
+                    using(new EditorGUI.DisabledScope(!sceneMap || !updateTarget || !updateTarget.profile))
+                        if(Btn("Connect World Effects to map"))Run(()=>{
+                            var existing=sceneMap.GetComponent<WorldEffects>();
+                            if(existing && existing.source!=updateTarget.profile)throw new InvalidOperationException("This Tilemap already uses another design.");
+                            if(!existing)existing=Undo.AddComponent<WorldEffects>(sceneMap.gameObject);
+                            existing.source=updateTarget.profile;EditorUtility.SetDirty(existing);
+                        });
+                }
+                if(!string.IsNullOrEmpty(report))Note(report);
+                var backups=Path.Combine(Path.GetDirectoryName(DraftPath),"Backups");
+                if(Directory.Exists(backups)&&Btn("Show backups"))EditorUtility.RevealInFinder(backups);
             }
-            if(!string.IsNullOrEmpty(report))Note(report);
-            var backups=Path.Combine(Path.GetDirectoryName(DraftPath),"Backups");
-            if(Directory.Exists(backups)&&Btn("Show backups"))EditorUtility.RevealInFinder(backups);
         }
     }
 }

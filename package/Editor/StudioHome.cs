@@ -75,19 +75,19 @@ namespace Tilekin.Editor
         void HomeScreen()
         {
             EditorGUI.DrawRect(new Rect(0,0,TabWidth,TabHeight),Back);
-            bool narrow=TabWidth<700;
+            bool narrow=TabWidth<748;
             float height=Mathf.Max(narrow?525:490,TabHeight);
             float width=TabWidth-(height>TabHeight?17:0);
             startScroll=GUI.BeginScrollView(new Rect(0,0,TabWidth,TabHeight),startScroll,new Rect(0,0,width,height));
             float w=width-(narrow?24:44), h=height-28;
             float x=(width-w)/2, y=14, half=(w-16)/2;
-            GUI.DrawTexture(new Rect(x,y+5,43,43),Icon(0,true));
-            Label(new Rect(x+55,y+4,217,20),"T I L E K I N     /     S T U D I O",11,Aqua,true);
+            GUI.DrawTexture(new Rect(x,y+4,48,48),Glyph(Sprout));
+            Label(new Rect(x+55,y+4,217,20),"Tilekin Studio",13,Aqua,true);
             Label(new Rect(x+55,y+21,220,32),"Your workspaces",23,Chalk,true);
             float bar=narrow?w:417, start=x+w-bar, line=y+(narrow?62:12);
-            if (KeyButton(new Rect(start,line,bar*.36f-5,32),"Advanced history",false,"Restore an earlier draft",null,narrow?11:12)) Run(ShowHistory);
-            if (KeyButton(new Rect(start+bar*.36f,line,bar*.28f-5,32),"User guide",false,"Open the offline handbook",null,narrow?11:12)) OpenGuide();
-            if (KeyButton(new Rect(start+bar*.64f,line,bar*.36f,32),"Version Manager",false,"",null,narrow?11:12)) VersionManager.Open();
+            if (NavButton(new Rect(start,line,bar*.36f-5,32),bar<400?"History":"Draft history",ClockGlyph,false,"Restore an earlier Advanced draft")) Run(ShowHistory);
+            if (NavButton(new Rect(start+bar*.36f,line,bar*.28f-5,32),bar<400?"Guide":"User guide",Book,false,"Open the offline handbook")) OpenGuide();
+            if (KeyButton(new Rect(start+bar*.64f,line,bar*.36f,32),bar<400?"Versions":"Version Manager",false,"",null,narrow?11:12)) VersionManager.Open();
 
             if (!classicCard)
             {
@@ -107,7 +107,7 @@ namespace Tilekin.Editor
             bool left=WorkspaceCard(first,false,classicCard,classicStarted,classic.Draft.title,classic.Draft.recipe.Size,narrow);
             bool right=WorkspaceCard(second,true,studioCard,hasDraft,D.title,D.size,narrow);
 
-            Label(new Rect(x,row,w,18),"MORE WAYS TO START",11,Honey,true);
+            Label(new Rect(x,row,w,18),"Create or open a tileset",14,Honey,true);
             row+=23;
             Rect ButtonAt(int i)
             {
@@ -115,12 +115,12 @@ namespace Tilekin.Editor
                 float unit=(w+6)/count;
                 return new Rect(x+(count==2?i-3:i)*unit,row+(count==2?40:0),unit-6,34);
             }
-            if (KeyButton(ButtonAt(0),"One tile",false,"Draw or import a new source")) { creating=true; homeTab=0; }
-            if (KeyButton(ButtonAt(1),"Browse presets",false,"",null,narrow?11:12)) { creating=true; homeTab=1; }
-            if (KeyButton(ButtonAt(2),"Guided",false,"Step through the Advanced draft")) EnterGuide(guidedPage);
-            if (KeyButton(ButtonAt(3),"Open JSON")) Run(ImportDesign);
-            if (KeyButton(ButtonAt(4),"Open design")) Run(OpenSavedAsset);
-            Label(new Rect(x,y+h-31,w,23),saveNotice ?? (narrow?"Both drafts autosave in this project.":"Use Continue in Advanced inside Classic to bring your tiles across. Both drafts autosave here."),
+            if (NavButton(ButtonAt(0),"One tile",Pen,false,"Draw or import a new source")) { creating=true; homeTab=0; }
+            if (NavButton(ButtonAt(1),narrow?"Presets":"Browse presets",GridGlyph)) { creating=true; homeTab=1; }
+            if (NavButton(ButtonAt(2),"Guided",StackGlyph,false,"Step through the Advanced draft")) EnterGuide(guidedPage);
+            if (NavButton(ButtonAt(3),"Open JSON",11)) Run(ImportDesign);
+            if (NavButton(ButtonAt(4),"Open design",FolderGlyph)) Run(OpenSavedAsset);
+            Label(new Rect(x,y+h-31,w,23),saveNotice ?? (narrow?"Both drafts autosave in this project.":"Both drafts autosave in this project. Choose Continue in Advanced from Classic to bring your tiles and map across."),
                 12,saveNotice == null ? Faint : Honey);
             GUI.EndScrollView();
             if (creating) startScroll=Vector2.zero;
@@ -163,14 +163,24 @@ namespace Tilekin.Editor
                 Label(new Rect(x,y+27,w,20),studio ? "Build platforms, edit layers and draw pixels." : "Pick a terrain, tint its colors and paint a map.",12,Faint);
             Checker(preview);
             GUI.DrawTexture(preview,texture,ScaleMode.ScaleToFit);
-            Label(new Rect(x,box.yMax-83,w-65,23),title,13,Chalk,true);
+            var titleArea=new Rect(x,box.yMax-83,w-50,23);
+            var titleStyle=Font(13,Chalk,true);
+            string shown=title??"";
+            if(titleStyle.CalcSize(new GUIContent(shown)).x>titleArea.width)
+            {
+                shown=shown.Substring(0,Math.Min(shown.Length,100));
+                while(shown.Length>0&&titleStyle.CalcSize(new GUIContent(shown+"…")).x>titleArea.width)
+                    shown=shown.Substring(0,shown.Length-1);
+                shown+="…";
+            }
+            GUI.Label(titleArea,new GUIContent(shown,title),titleStyle);
             Label(new Rect(x+w-65,box.yMax-83,65,23),size+" px",12,Faint,true,TextAnchor.MiddleRight);
             var button=new Rect(x,box.yMax-52,w,37);
             bool hit=KeyButton(button,(started?"Resume ":"Open ")+name,false,"",studio?Jade:Clay,13);
             var upper=new Rect(box.x,box.y,box.width,box.height-53);
             bool previewHit=stacked && GUI.Button(preview,"",GUIStyle.none);
             EditorGUIUtility.AddCursorRect(upper,MouseCursor.Link);
-            return GUI.Button(upper,"",GUIStyle.none) || hit || previewHit;
+            return GUI.Button(upper,new GUIContent("",title),GUIStyle.none) || hit || previewHit;
         }
     }
 }

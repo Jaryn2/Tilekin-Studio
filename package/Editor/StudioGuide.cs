@@ -27,6 +27,7 @@ namespace Tilekin.Editor
             float w=TabWidth,h=TabHeight;
             bool narrow=w<SplitWidth;
             float top=narrow?115:51;
+            if(EditorGUIUtility.isProSkin)EditorGUI.DrawRect(new Rect(0,0,w,h),Panel);
             if(narrow)
             {
                 EditorGUI.DrawRect(new Rect(0,0,w,h),Ink);
@@ -61,8 +62,10 @@ namespace Tilekin.Editor
             if(narrow && !guidedControls) return;
             float start=narrow?0:cut;
             GUILayout.BeginArea(new Rect(start+9,top+9,w-start-17,h-top-13));
-            int next=GUILayout.Toolbar(guidedPage,Steps,Height(28));
-            if(next!=guidedPage) ChangeStep(next);
+            var strip=GUILayoutUtility.GetRect(1,30,GUILayout.ExpandWidth(true));
+            float unit=(strip.width+4)/4;
+            for(int i=0;i<Steps.Length;i++)
+                if(KeyButton(new Rect(strip.x+unit*i,strip.y,unit-4,30),Steps[i],i==guidedPage,"",null,11))ChangeStep(i);
             GUILayout.Space(5);
             guideScroll=EditorGUILayout.BeginScrollView(guideScroll,Height(h-top-92));
             EditorGUI.BeginChangeCheck();
@@ -75,9 +78,8 @@ namespace Tilekin.Editor
             GUILayout.Space(4);
             if(guidedPage<3)
             {
-                var old=GUI.backgroundColor; GUI.backgroundColor=Mint;
-                if(Btn(new[]{"Adjust edges  ›","Adjust colors  ›","Review export  ›"}[guidedPage],Height(29))) ChangeStep(guidedPage+1);
-                GUI.backgroundColor=old;
+                var next=GUILayoutUtility.GetRect(1,31,GUILayout.ExpandWidth(true));
+                if(KeyButton(next,new[]{"Adjust edges  ›","Adjust colors  ›","Review export  ›"}[guidedPage],false,"",Jade))ChangeStep(guidedPage+1);
             }
             else if(Btn("Back to editing",Height(29))) ChangeStep(0);
             GUILayout.EndArea();
