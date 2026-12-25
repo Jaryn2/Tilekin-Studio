@@ -1,0 +1,6 @@
+{
+  "name": "Tilekin.Editor",
+  "rootNamespace": "Tilekin.Editor",
+  "includePlatforms": ["Editor"],
+  "references": ["Tilekin.Runtime", "Unity.2D.Sprite.Editor", "Unity.2D.Tilemap.Extras"]
+}

@@ -1,0 +1,76 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEditor;
+using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
+
+namespace Tilekin.Editor
+{
+    public static class StudioVerification
+    {
+        static void Require(bool result, string msg)
+        {
+            if (!result) throw new InvalidOperationException("Studio verification failed. " + msg);
+        }
+
+        [MenuItem("Tools/Tilekin/Verify Studio export", false, 2)]
+        public static void Verify()
+        {
+            var studio = ScriptableObject.CreateInstance<StudioDesign>();
+            try
+            {
+                var d = studio.design;
+                d.title = "Tilekin Studio Check"; d.size = 24; d.ppu = 32; d.pingPong = true; d.holds[1] = 2;
+                d.collision = Collision.Polygon; d.polygon = new float[] { 0, 0, 1, 0, 1, .7f, 0, 1 };
+                var dir = TilesetExport.StudioBuild(studio, "Assets");
+                string prefix = dir + "/" + Path.GetFileName(dir);
+                var sprites = AssetDatabase.LoadAllAssetsAtPath(prefix + ".png").OfType<Sprite>().ToArray();
+                Require(sprites.Length == 256, "Expected four 8 × 8 frames.");
+                var first = sprites.Single(s => s.name == "Mask_00_F0");
+                Require(first.rect == new Rect(0, 744, 24, 24) && first.pixelsPerUnit == 32, "Sheet orientation or PPU.");
+                Require(first.GetPhysicsShapeCount() > 0, "Missing physics polygon.");
+                var brush = AssetDatabase.LoadAssetAtPath<TerrainBrush>(prefix + " Brush.asset");
+                var rule = AssetDatabase.LoadAssetAtPath<RuleTile>(prefix + " Rules.asset");
+                var animated = AssetDatabase.LoadAssetAtPath<AnimatedTile>(prefix + " Animation.asset");
+                Require(brush && brush.colliderType == Tile.ColliderType.Sprite && brush.cells.Length == 64, "Brush settings.");
+                Require(animated && animated.m_AnimatedSprites.Length == 8, "Timeline and holds.");
+                Require(rule && rule.m_TilingRules.Count == 47, "Missing rules.");
+                for (int m = 0; m < 256; m++)
+                {
+                    bool Fits(RuleTile.TilingRule candidate)
+                    {
+                        for (int j = 0; j < candidate.m_Neighbors.Count; j++)
+                        {
+                            var v = candidate.m_NeighborPositions[j];
+                            int bit = Enumerable.Range(0, 8).First(index => Connections.Dx[index] == v.x && Connections.Dy[index] == v.y);
+                            if (((m & (1 << bit)) != 0) != (candidate.m_Neighbors[j] == RuleTile.TilingRuleOutput.Neighbor.This)) return false;
+                        }
+                        return true;
+                    }
+                    var matched = rule.m_TilingRules.Single(Fits);
+                    Require(Connections.Mask(matched.m_Id) == Connections.Canonical(m), "Rule for mask " + m);
+                }
+                var sample = AssetDatabase.LoadAssetAtPath<GameObject>(prefix + " Sample.prefab");
+                Require(sample && sample.GetComponentInChildren<SeasonPlayer>() && sample.GetComponentInChildren<TilemapCollider2D>(), "Sample components.");
+                Require(AssetDatabase.LoadAllAssetsAtPath(prefix + " Palette.prefab").OfType<GridPalette>().Any(), "Palette settings.");
+                var root = new GameObject("Studio verification", typeof(Grid));
+                try
+                {
+                    var go = new GameObject("Verification map"); go.transform.SetParent(root.transform, false);
+                    var map = go.AddComponent<Tilemap>();
+                    map.SetTile(Vector3Int.zero, brush); map.SetTile(Vector3Int.right, brush);
+                    Require(brush.cells[Connections.Index(4, 0, 0, d.seed)].frames.Contains(map.GetSprite(Vector3Int.zero)), "Live adjacency.");
+                    map.SetTile(Vector3Int.right, null);
+                    Require(brush.cells[0].frames.Contains(map.GetSprite(Vector3Int.zero)), "Live erasure.");
+                }
+                finally { Object.DestroyImmediate(root); }
+                Selection.activeObject = sample;
+                Debug.Log("Studio export passed. Check Play mode and seasonal palettes in " + dir, sample);
+                if (!Application.isBatchMode) EditorUtility.DisplayDialog("Tilekin Studio", "Checked 256 sprites, 47 rules, frame timing, brush, polygon and prefabs. The sample remains in " + dir, "OK");
+            }
+            finally { Object.DestroyImmediate(studio); }
+        }
+    }
+}

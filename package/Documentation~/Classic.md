@@ -1,0 +1,66 @@
+# Tilekin maker guide
+
+## Building terrain
+
+Each design combines a connected foreground with an optional inset edge, scattered accents and a base. Try **Saltwater Pier** with the base disabled, then paint the pier on a higher Tilemap above a water layer. For a path through a lawn, load **Dune Trail** and change Base to Meadow. For ice over lava, load **Frostfall** and change Base to Lava. The preview always uses the same cells as the painted sample.
+
+- **Layer labels** switch the color controls. The library targets Surface except when Base is selected. A layer toggle hides that part. With Edge off, the surface uses complete square cells.
+- **Dye swatches** replace the selected ramp with six related tones. The six small fields on a layer row let you pick exact colors. Changing one bakes its current local adjustments into that ramp. Global adjustments still apply. Reset color restores the active group. If switching material leaves an old dye in place, select the layer and reset its color.
+- **Hue** shifts color around the wheel. **Saturation** at −100 removes color. **Darkness** above zero darkens, and below zero lightens toward white. Whole-set and local adjustments combine before clamping. Flower stems use the surface ramp, while petals use Accent.
+- **Edge width** controls the border at the original resolution. Roughness breaks up edges on organic trims. Hard kerbs and ink use geometric edges. **Accents %** is the probability for each generated variant. A tile may skip an accent if it cannot fit. **New seed** varies the texture and decoration layout. Keep the seed to reproduce a design.
+- **Animation** bakes four frames for liquid, foam and glimmer designs. Other designs use one frame. Pause only affects the preview. Speed multiplies the Tilemap's animation frame rate. The sample uses a frame rate of 1.
+- **Grid collider** gives the foreground brush a full-cell collider and adds TilemapCollider2D to the sample. Add that component yourself on existing maps when collision is needed. Transparent corners still collide within a solid cell.
+- All art uses **16 × 16 logical pixels**. 32, 48 and 64 px are crisp integer enlargements. One cell occupies one world unit. Use point filtering, no compression, no mipmaps and a pixel-aligned camera.
+
+## Sheet format
+
+Each frame is an 8 × 8 grid in row-major order from top left. With animation, four complete grids stack from top to bottom. A 16 px design produces 128 × 128 or 128 × 512. There is no padding. Sprite names end in the zero-based frame number.
+
+| Slots | Contents |
+| --- | --- |
+| 0–45 | Exposed configurations ordered by canonical mask. The first cell is isolated. |
+| 46–55 | Ten connected interior variants, including mask 255 at index 46. |
+| 56–63 | Eight base variants. These slots remain transparent and unsliced when Base is off. |
+
+Neighbour bits run clockwise from north with weights 1, 2, 4, 8, 16, 32, 64, 128. A diagonal counts only when both adjacent sides touch. The 256 possible inputs reduce to 47 distinct connections. The included Connections class exposes Mask and Index. Choice of interior and base variants is deterministic per map coordinate and seed.
+
+Only copies of the same foreground brush connect. One design expresses one surface-to-base transition. For multiple overlapping materials, use separate Tilemaps with transparent edges and adjust the Tilemap Renderer sorting order. A full-cell base painted next to a terrain cell matches its baked background. Animation speed belongs to the brush, independent of the PNG.
+
+## Runtime use
+
+Assign a generated Brush asset in the Inspector. Its neighbour and animation logic runs without an editor assembly. Reference Tilekin.Runtime if using your own assembly definition.
+
+```csharp
+using Tilekin;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+public sealed class PaintPath : MonoBehaviour
+{
+    public Tilemap map;
+    public TerrainBrush terrain;
+
+    void Start()
+    {
+        for (int x = 0; x < 8; x++)
+            map.SetTile(new Vector3Int(x, 0, 0), terrain);
+    }
+}
+```
+
+For custom rendering, create a Recipe with Recipe.Preset(0), then call new PixelForge(recipe).Sheet(0). Each frame returns 128 × 128 row-major RGB integers, with −1 for transparent. Instantiate a new PixelForge after changing colors. The generator has no dependency on UnityEditor.
+
+## Troubleshooting
+
+- A missing Unity.2D.Sprite.Editor reference means 2D Sprite is missing. Open Package Manager and install **2D Sprite**. For a missing Tile Palette menu, install **2D Tilemap Editor**. Both are declared by the tarball.
+- If the Palette window was already open during import, reopen it. Alternatively, drag the exported Brush and Base assets directly into an editable palette.
+- Painting sliced sprites individually produces static tiles. Choose the generated brush for automatic corners. Replacing a design snapshot does not update existing brush assets. Each build creates a fresh set.
+- In a project with custom import rules, check that no AssetPostprocessor overrides the texture's Sprite Multiple settings. The verification command reports missing slices in the Console.
+- Each sample contains a Grid and Tilemap. Use your scene's camera and lighting. A lit 2D material in URP needs an appropriate light or an unlit sprite material.
+- If you see duplicate assembly errors, keep just one installation. Back up your project before changing installation method.
+
+## Reference material
+
+The modular editing workflow was informed by [Pixel Hero Maker](https://assetstore.unity.com/packages/2d/characters/pixel-hero-maker-250116). This independent implementation includes no art or code from that product.
+
+Unity documents the [Sprite Editor data provider](https://docs.unity3d.com/Packages/com.unity.2d.sprite@1.0/manual/DataProvider.html), [TileBase callbacks](https://docs.unity3d.com/2022.3/Documentation/Manual/Tilemap-ScriptableTiles-TileBase.html) and [local package installation](https://docs.unity3d.com/2022.3/Documentation/Manual/upm-ui-tarball.html).

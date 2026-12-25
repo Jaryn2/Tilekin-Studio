@@ -1,0 +1,11 @@
+.DS_Store
+**/obj/
+**/bin/
+/dist/
+/*.bin
+/*.raw
+/demo.json
+/qa/*.json
+*.user
+.vs/
+.idea/
