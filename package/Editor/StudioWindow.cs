@@ -252,7 +252,7 @@ namespace Tilekin.Editor
         }
 
         internal float TabWidth => Mathf.Max(MinimumSize.x,position.width/uiScale);
-        internal float TabHeight => Mathf.Max(MinimumSize.y,position.height/uiScale-(lesson>=0?42:0));
+        internal float TabHeight => Mathf.Max(MinimumSize.y,position.height/uiScale-LessonHeight);
 
         void OnGUI()
         {
@@ -262,7 +262,7 @@ namespace Tilekin.Editor
             if(home||classicMode||!advanced)lesson=-1;
             var old=GUI.matrix;
             GUI.matrix=Matrix4x4.Scale(new Vector3(uiScale,uiScale,1))*old;
-            float top=lesson>=0?42:0;
+            float top=LessonHeight;
             try
             {
                 if(lesson>=0)LessonBar();
@@ -272,6 +272,7 @@ namespace Tilekin.Editor
                 else GUI.BeginGroup(box);
                 try{if(desk>=0)DrawDesk();else DrawWorkspace();}
                 finally{if(scroll)GUI.EndScrollView();else GUI.EndGroup();}
+                LessonOverlay(box);
             }
             finally{GUI.matrix=old;}
         }
@@ -336,7 +337,13 @@ namespace Tilekin.Editor
             if (!painting || (e.type != EventType.MouseDown && e.type != EventType.MouseDrag)) return;
             int x0 = last < 0 ? x : last % 12, y0 = last < 0 ? y : last / 12;
             int count = Math.Max(1, Math.Max(Math.Abs(x - x0), Math.Abs(y - y0)));
-            for (int j = 1; j <= count; j++) draft.map.paint[Mathf.RoundToInt(Mathf.Lerp(x0, x, j / (float)count)) + 12 * Mathf.RoundToInt(Mathf.Lerp(y0, y, j / (float)count))] = !e.shift && e.button == 0;
+            bool fill=!e.shift && e.button==0;
+            for(int j=1;j<=count;j++)
+            {
+                int index=Mathf.RoundToInt(Mathf.Lerp(x0,x,j/(float)count))+12*Mathf.RoundToInt(Mathf.Lerp(y0,y,j/(float)count));
+                if(draft.map.paint[index]!=fill)LessonAction(1);
+                draft.map.paint[index]=fill;
+            }
             last = x + y * 12; Invalidate(); e.Use();
         }
     }

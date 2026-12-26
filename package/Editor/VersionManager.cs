@@ -11,7 +11,7 @@ namespace Tilekin.Editor
     public sealed class VersionManager : EditorWindow
     {
         internal const string GitUrl = "https://github.com/Jaryn2/Tilekin-Studio.git?path=/package";
-        const string AssetVersion = "8.0.0-beta.1";
+        const string AssetVersion = "8.0.0-beta.2";
         const string ExtrasName = "com.unity.2d.tilemap.extras";
         const string Releases = "https://github.com/Jaryn2/Tilekin-Studio/releases";
         AddRequest request;

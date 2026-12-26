@@ -12,7 +12,7 @@ namespace Tilekin.Editor
     {
         readonly List<string> records=new List<string>();
         readonly List<string> undoSteps=new List<string>(),undoLabels=new List<string>();
-        int projectMode,chosenProject,projectPage,lesson=-1,recordRevision=-1;
+        int projectMode,chosenProject,projectPage,recordRevision=-1;
         string checkpointName="First pass",projectFilter="";
         bool onlyStars;
         string PresetRoot=>Path.Combine(DataRoot,"Presets");
@@ -179,39 +179,6 @@ namespace Tilekin.Editor
                 if(projectMode!=3&&Btn(IsFavorite(id)?"Remove favorite":"Favorite")){EditorPrefs.SetBool(Pref("star."+id),!IsFavorite(id));RefreshProjects();}
             }
             if(Btn("Start interactive tutorial"))BeginLesson();
-        }
-
-        readonly string[] lessonSteps={"Choose a terrain from Starting sets","Paint or erase a tile on the map","Choose a layer and change its color","Inspect a tile and try locking it","Review the palette and export options"};
-        string lessonBaseline;
-        void BeginLesson()
-        {
-            DismissWelcome();if(hasDraft)Checkpoint("Before tutorial");
-            BackToDesign();ResumeAdvanced();GoTab(0);lesson=0;foldShelf=false;showStartingSets=true;
-            advancedControls=false;view=0;LessonBaseline();Repaint();
-        }
-        string LessonState()=>lesson==0?D.biome.ToString():lesson==1?string.Join("",draft.map.paint):lesson==2?JsonUtility.ToJson(D):lesson==3?D.frozen.Count+"-"+cell:"";
-        void LessonBaseline(){lessonBaseline=LessonState();}
-        void LessonBar()
-        {
-            EditorGUI.DrawRect(new Rect(0,0,TabWidth,42),Panel);
-            bool done=lesson==4||lessonBaseline!=LessonState();
-            var st=Font(11,Chalk,true);st.wordWrap=true;
-            GUI.Label(new Rect(10,1,TabWidth-136,40),(lesson+1)+"/5    "+lessonSteps[lesson],st);
-            if(KeyButton(new Rect(TabWidth-123,6,72,29),lesson==4?"Finish":done?"Next":"Skip",done))
-            {
-                lesson++;
-                if(lesson==5)lesson=-1;
-                else
-                {
-                    if(lesson==1){BackToDesign();GoTab(0);view=0;advancedControls=false;}
-                    if(lesson==2){BackToDesign();GoTab(0);advancedControls=true;}
-                    if(lesson==3)ShowDesk(Gallery);
-                    if(lesson==4)ShowDesk(Publish);
-                    LessonBaseline();
-                }
-                GUIUtility.ExitGUI();
-            }
-            if(KeyButton(new Rect(TabWidth-46,6,40,29),"×",false,"End tutorial")){lesson=-1;GUIUtility.ExitGUI();}
         }
     }
 }

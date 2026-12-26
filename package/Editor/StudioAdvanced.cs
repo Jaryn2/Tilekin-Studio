@@ -141,6 +141,7 @@ namespace Tilekin.Editor
                     bool folded=folding?!showStartingSets:foldShelf;
                     float content=Mathf.Max(folded?268:420,h);
                     float width=left-(h<content?17:0);
+                    if(lesson==0||lesson==1)LessonViewport(preview);
                     previewScroll=GUI.BeginScrollView(preview,previewScroll,new Rect(0,0,width,content));
                     AdvancedPreview(width,content,h<420,folded);
                     GUI.EndScrollView();
@@ -263,6 +264,7 @@ namespace Tilekin.Editor
             int first=shelf==0?shelfPage*12:0;
             int kind=CurrentLayout;
             float cw=(w+4)/columns;
+            if(shelf==0)Spotlight(0,new Rect(x,top+28,Math.Min(columns,count-first)*cw-4,first+columns<count?2*rows-4:rows-4));
             for(int j=0;j<columns*2 && first+j<count;j++)
             {
                 int id=first+j;
@@ -272,7 +274,7 @@ namespace Tilekin.Editor
                     if(Thumbnail(r,SetIcon(id,kind),Library.Biomes[id]+"   /   "+Layouts[kind],D.biome==id && !FromTile && !D.parts[0].classic))
                     {
                         var next=Library.Preset(id*4+kind); next.size=D.size;
-                        Set(next);
+                        Set(next);LessonAction(0);
                         if(kind==2 && !keepStyle) LedgeMap();
                         FocusLayer(1); view=0;
                     }
@@ -328,6 +330,7 @@ namespace Tilekin.Editor
             if(view==2) GUI.DrawTextureWithTexCoords(canvasBox,tex,SheetUV(cell));
             else GUI.DrawTexture(canvasBox,tex);
             if(grid && (view!=0 || D.view!=View.Isometric)) Lines(canvasBox,view==2?D.size:view==1?Layout.Columns:12,view==2?D.size:view==1?8:9);
+            if(view==0)Spotlight(1,canvasBox);
             MapInput(canvasBox);
             y=frameBox.yMax+5;
             if(view==0)
@@ -418,6 +421,7 @@ namespace Tilekin.Editor
             }
             var area=new Rect(x,top,w,box.yMax-top-8);
             EditorGUI.DrawRect(area,InspectorSurface);
+            if(lesson==2)LessonViewport(area);
             GUILayout.BeginArea(area);
             rightScroll=EditorGUILayout.BeginScrollView(rightScroll,Height(area.height));
             EditorGUILayout.BeginVertical(GUILayout.MaxWidth(w-19));

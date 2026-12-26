@@ -72,9 +72,9 @@ namespace Tilekin.Editor
         {
             var r=new Rect(x,y,w,44);
             PaintBox(r,Selected,Rule);
-            if(w>540)Label(new Rect(x+12,y,w-326,44),"New to Tilekin? Try a guided project.",13,Chalk,true);
+            if(w>655)Label(new Rect(x+12,y,w-326,44),"Follow the highlights to make your first tileset.",13,Chalk,true);
             float l=x+w-310;
-            if(KeyButton(new Rect(l,y+7,154,30),"Make my first set",false,"Five guided steps",Jade)){DismissWelcome();BeginLesson();}
+            if(KeyButton(new Rect(l,y+7,154,30),"Start tutorial   ·   5 steps",false,"Follow the highlighted controls to make a tileset",Jade)){DismissWelcome();BeginLesson();}
             if(KeyButton(new Rect(l+159,y+7,99,30),"Examples")){DismissWelcome();FromHome(Showcase);}
             if(KeyButton(new Rect(l+263,y+7,40,30),"×",false,"Dismiss welcome"))DismissWelcome();
         }

@@ -110,7 +110,7 @@ namespace Tilekin.Editor
 
             Label(new Rect(x,row,w-110,18),narrow?"Create or open":"Create or open a tileset",14,Honey,true);
             if(!welcome&&w>430&&KeyButton(new Rect(x+w-218,row-6,106,24),"Examples"))FromHome(Showcase);
-            if(KeyButton(new Rect(x+w-107,row-6,107,24),"Tutorial",false,"Learn with your current draft",null,11))BeginLesson();
+            if(!welcome&&KeyButton(new Rect(x+w-107,row-6,107,24),"Tutorial",false,"Follow five highlighted steps in Advanced",null,11))BeginLesson();
             row+=23;
             Rect ButtonAt(int i)
             {

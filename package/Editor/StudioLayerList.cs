@@ -23,6 +23,8 @@ namespace Tilekin.Editor
         void DyeStrip(Part p)
         {
             var row=GUILayoutUtility.GetRect(1,22,GUILayout.ExpandWidth(true));
+            bool tutorial=lesson==2&&tab==0&&!workshop&&p.visible;
+            if(tutorial)Spotlight(2,row);
             float w=(row.width+3)/Paints.Length;
             for(int j=0;j<Paints.Length;j++)
             {
@@ -33,7 +35,9 @@ namespace Tilekin.Editor
                 PaintBox(tile,ColorOf(c),hover || p.colors[3]==c?Chalk:Back);
                 if(GUI.Button(tile,"",GUIStyle.none))
                 {
-                    p.colors=Pigment.Ramp(c);
+                    var ramp=Pigment.Ramp(c);
+                    if(tutorial&&!p.colors.SequenceEqual(ramp))LessonAction(2);
+                    p.colors=ramp;
                     if (p.art.Valid && p.type!=PartType.Corners && p.tint==0) p.tint=100;
                     Invalidate();
                 }

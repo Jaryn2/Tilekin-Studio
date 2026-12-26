@@ -39,6 +39,7 @@ namespace Tilekin.Editor
         {
             Undo.RegisterCompleteObjectUndo(draft,"Toggle tile lock");
             D.frozen??=new List<Bitmap>();StudioEditing.Freeze(D,id);Invalidate();QueueSave();
+            if(Frozen(id))LessonAction(3);
         }
         void TileGallery(Rect r)
         {
@@ -104,6 +105,7 @@ namespace Tilekin.Editor
             cell=Slide("Inspect tile",cell,0,63);
             if(D.Frames>1)frame=Slide("Frame",frame+1,1,D.Frames)-1;
             Row();if(Btn(Frozen(cell)?"Unlock":"Lock frames"))LockTile(cell);
+            if(lesson==3&&!Frozen(cell))Spotlight(3,GUILayoutUtility.GetLastRect());
             using(new EditorGUI.DisabledScope(Frozen(cell)))if(Btn("Edit pixels"))EditCel(cell,frame);
             End();
             Note(D.view==View.Isometric?"Check isometric joins in Map.":seamIds.Count==0?"All opposite fill edges match on this frame.":seamIds.Count+" fills have unequal opposite edges. Intentional texture can also cause this.");

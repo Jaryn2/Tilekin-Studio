@@ -176,7 +176,9 @@ namespace Tilekin.Editor
                 float x=one?10:left+20;
                 Rect panel=new Rect(x,top,w-x-10,h-top-10);
                 EditorGUI.DrawRect(panel,InspectorSurface);
-                GUILayout.BeginArea(new Rect(x+10,top+8,panel.width-20,panel.height-16));
+                var controls=new Rect(x+10,top+8,panel.width-20,panel.height-16);
+                if(lesson==3)LessonViewport(controls);
+                GUILayout.BeginArea(controls);
                 panelScroll=EditorGUILayout.BeginScrollView(panelScroll);
                 EditorGUILayout.BeginVertical(GUILayout.MaxWidth(panel.width-38));
                 float old=EditorGUIUtility.labelWidth;EditorGUIUtility.labelWidth=121;

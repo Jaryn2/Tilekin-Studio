@@ -1,5 +1,11 @@
 # Changelog
 
+## 8.0.0-beta.2
+
+- Follow the highlighted control in each tutorial step. Use Show me to find it again, Back to repeat a step or Skip to move on.
+- The tutorial now checks the requested action and explains what changed. The last step previews the Tile Palette without writing files.
+- Updated the welcome strip, compact layout and offline guide.
+
 ## 8.0.0-beta.1
 
 - Added example worlds, scene generation, playable grid and slope previews, quick search and workspace profiles.

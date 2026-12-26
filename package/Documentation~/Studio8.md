@@ -4,7 +4,15 @@ Start in **Tools → Tilekin → Studio**. Back up your project before changing 
 
 ## First launch
 
-Choose **Make my first set** for a five-step tour or **Examples** for an editable starting point. Dismiss the welcome strip with ×. The Tutorial button remains on Home. In Classic, choose **Continue in Advanced** to keep a separate copy. In Advanced, open **Tools** or use **More** on narrow tabs. Click **Editor** to return.
+Choose **Start tutorial** on the welcome strip or **Tutorial** on Home to practice in Advanced. Each step highlights the control to use. **Show me** returns to it if you switch tabs or scroll away. **Back** repeats a step and keeps your edits. **Skip** moves on. Close the strip with × to keep editing.
+
+1. Click a highlighted starting set to replace the terrain. To keep the current set, choose Skip. An existing Advanced draft gets a Before tutorial checkpoint under Projects → History.
+2. Click empty space on the map to paint. Right-click a filled cell to erase. Watch how neighboring edges change.
+3. Choose a different color from the outlined row of swatches. On a small screen, switch to Preview to see the change.
+4. Click Lock frames to protect the selected tile. Use Unlock later to change it again.
+5. Click Tile Palette to inspect the layout. Finish leaves Export open. Previewing creates no files.
+
+Choose **Examples** for an editable starting point. In Classic, choose **Continue in Advanced** to keep a separate copy. In Advanced, open **Tools** or use **More** on narrow tabs. Click **Editor** to return.
 
 ## Examples and scenes
 

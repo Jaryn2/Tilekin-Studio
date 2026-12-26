@@ -43,7 +43,15 @@ namespace Tilekin.Editor
             var options=new[]{"Sheet","Tile Palette","Sample"};
             float w=(r.width+5)/3;
             for(int i=0;i<3;i++)
-                if(KeyButton(new Rect(r.x+w*i,r.y,w-5,30),options[i],i==exportView))exportView=i;
+                {
+                    var choice=new Rect(r.x+w*i,r.y,w-5,30);
+                    if(KeyButton(choice,options[i],i==exportView))
+                    {
+                        exportView=i;
+                        if(i==1)LessonAction(4);
+                    }
+                    if(i==1)Spotlight(4,choice);
+                }
             var box=new Rect(r.x,r.y+40,r.width,r.height-99);
             EditorGUI.DrawRect(box,Back);
             if(exportView==2)GUI.DrawTexture(box,MapTexture,ScaleMode.ScaleToFit);
