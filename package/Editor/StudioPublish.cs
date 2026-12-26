@@ -74,7 +74,7 @@ namespace Tilekin.Editor
             if(exportView==2)GUI.DrawTexture(box,MapTexture,ScaleMode.ScaleToFit);
             else
             {
-                int rows=exportView==1?10:8*D.Frames,cols=Layout.Columns;
+                int rows=exportView==1?(StandardOutput?8:10):8*D.Frames,cols=Layout.Columns;
                 float n=Mathf.Min(box.width/cols,box.height/rows);
                 var image=new Rect(box.center.x-n*cols/2,box.center.y-n*rows/2,n*cols,n*rows);
                 if(exportView==0)
@@ -88,14 +88,14 @@ namespace Tilekin.Editor
                 else
                 {
                     var t=Thumb(7100,()=>Texture(Layout.Arrange(new Loom(D).Sheet(times[0]),D.size),D.size*cols));
-                    GUI.DrawTexture(new Rect(image.x,image.y+2*n,image.width,8*n),t);
+                    GUI.DrawTexture(new Rect(image.x,image.y+(StandardOutput?0:2*n),image.width,8*n),t);
                     var moving=Thumb(7101,()=>{
                         var renderer=new Loom(D);var counts=new int[64];var first=renderer.Sheet(0);
                         for(int f=1;f<D.Frames;f++)MotionCells.Compare(first,renderer.Sheet(f),D.size,counts);
                         int k=MotionCells.Moving(counts).FirstOrDefault(i=>i<56||D.HasBackground);
                         return counts[k]==0?Texture(new[]{-1},1):Texture(renderer.Tile(k,times[0]),D.size);
                     });
-                    for(int j=0;j<4;j++)
+                    for(int j=0;!StandardOutput&&j<4;j++)
                     {
                         if(j==1&&!D.HasBackground||j==2&&D.rules.omit||j==3&&moving.width==1)continue;
                         var slot=new Rect(image.x+j*n,image.y,n,n);
@@ -103,11 +103,11 @@ namespace Tilekin.Editor
                         else GUI.DrawTextureWithTexCoords(slot,t,SheetUV(j==0?46:j==1?56:D.rules.fallback));
                         Border(slot,Aqua);
                     }
-                    Lines(image,cols,10);
+                    Lines(image,cols,rows);
                 }
             }
-            Label(new Rect(r.x,r.yMax-52,r.width,24),exportView==1?"Brush   /   Base   /   Rules   /   Motion":"Sheet   ·   "+(D.size*Layout.Columns)+" × "+(D.size*8*D.Frames)+" px",13,Chalk,true);
-            Label(new Rect(r.x,r.yMax-27,r.width,22),exportView==1?"Unused shortcut slots stay empty.":"Preview uses "+D.Frames+" unique frame slots.",12,Faint);
+            Label(new Rect(r.x,r.yMax-52,r.width,24),exportView==1?StandardOutput?"Standard Unity tiles":"Brush   /   Base   /   Rules   /   Motion":"Sheet   ·   "+(D.size*Layout.Columns)+" × "+(D.size*8*D.Frames)+" px",13,Chalk,true);
+            Label(new Rect(r.x,r.yMax-27,r.width,22),exportView==1?StandardOutput?"Fixed pieces in sheet order.":"Unused shortcut slots stay empty.":"Preview uses "+D.Frames+" unique frame slots.",12,Faint);
         }
         void FinishBuild(string folder,string palette=null)
         {
@@ -136,7 +136,13 @@ namespace Tilekin.Editor
                     if(!AssetDatabase.IsValidFolder(parent+"/"+sub))parent=Folder(parent,sub);
                     else parent+="/"+sub;
                 }
-                FinishBuild(BuildChecked(temp,parent,Layout,palette,Progress),palette);
+                if(StandardOutput)
+                {
+                    completedFolder=StandardBuild(temp,parent,Layout,staticBake,Progress);
+                    completedPalette=completedFolder+"/"+Path.GetFileName(completedFolder)+" Palette.prefab";
+                    completion="Created "+completedFolder+" without Tilekin scripts.";
+                }
+                else FinishBuild(BuildChecked(temp,parent,Layout,palette,Progress),palette);
             }
             finally{DestroyImmediate(temp);EditorUtility.ClearProgressBar();}
         }
@@ -232,6 +238,7 @@ namespace Tilekin.Editor
             updateTarget=(TerrainBrush)EditorGUILayout.ObjectField("Existing brush",updateTarget,typeof(TerrainBrush),false);
             using(new EditorGUI.DisabledScope(!updateTarget))
             {
+                if(Btn("Restore previous export"))NavigateDesk(SafetyDesk);
                 if(Btn("Re-export artwork with backup",Height(29)))Run(()=>{
                     if(!EditorUtility.DisplayDialog("Update painted tiles?",UpdateSet(draft,updateTarget,false)+"\nA backup is saved before replacing generated artwork and rules.","Update","Cancel"))return;
                     string result=UpdateSet(draft,updateTarget,true);

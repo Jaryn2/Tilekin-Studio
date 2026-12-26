@@ -154,6 +154,7 @@ namespace Tilekin.Editor
             string[] files=new[]{".png",".png.meta"," Design.asset"," Brush.asset"," Rules.asset"," Base.asset"," Animation.asset"}.Select(s=>prefix+s).Where(File.Exists).ToArray();
             Directory.CreateDirectory(backup);
             foreach(var file in files)File.Copy(file,Path.Combine(backup,Path.GetFileName(file)));
+            File.WriteAllLines(Path.Combine(backup,"ids.txt"),files.Where(f=>!f.EndsWith(".meta")).Select(f=>AssetDatabase.AssetPathToGUID(f)));
             File.WriteAllText(Path.Combine(backup,"target.txt"),prefix);
             try
             {

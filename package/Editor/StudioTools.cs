@@ -11,8 +11,8 @@ namespace Tilekin.Editor
     public sealed partial class StudioWindow
     {
         const int Gallery=0, AnimationDesk=1, Sandbox=2, RuleDesk=3, Publish=4, Projects=5, Preferences=6;
-        static readonly string[] Desks={"Tiles","Timeline","Map","Rules","Export","Projects","Settings","Playtest","Examples","Find","Compare","Workshop","Help"};
-        static readonly int[] DeskIcons={GridGlyph,6,0,4,10,11,LayoutGlyph,21,22,Lens,24,25,Book};
+        static readonly string[] Desks={"Tiles","Timeline","Map","Rules","Export","Projects","Settings","Playtest","Examples","Find","Compare","Workshop","Help","New project","Variations","Quality check","Style library","Project safety"};
+        static readonly int[] DeskIcons={GridGlyph,6,0,4,10,11,LayoutGlyph,21,22,Lens,24,25,Book,Sprout,24,Lens,3,FolderGlyph};
         int desk=-1,revision;
         bool pausedBeforeTools;
         internal static string ToolHint(string text)
@@ -55,6 +55,7 @@ namespace Tilekin.Editor
             var menu=new GenericMenu();
             for(int i=0;i<Desks.Length;i++)
             {
+                if(i==7||i==10||i==13)menu.AddSeparator("");
                 int id=i;menu.AddItem(new GUIContent(Desks[i]),desk==i,()=>ShowDesk(id));
             }
             menu.AddSeparator("");
@@ -76,11 +77,17 @@ namespace Tilekin.Editor
         }
         void ShowDesk(int next)
         {
+            if(next!=Playtest)StopCapture();
             if(desk<0)pausedBeforeTools=paused;
             if(next!=desk&&Event.current!=null)GUI.FocusControl(null);
             if(desk==Gallery&&next!=Gallery)paused=pausedBeforeTools;
             listen=-1;desk=next;deskScroll=panelScroll=Vector2.zero;deskControls=false;watching=false;
             focusCanvas=false;hoverMessage="";painting=dragging=false;
+            if(next==StartDesk){startStep=0;RefreshStarter();}
+            if(next==VariationDesk)LoadBranches();
+            if(next==QualityDesk){qualityReturn=false;externalSheet=assistantStep>=0&&destination==3;qualityGap=externalSheet?spacing:EditorPrefs.GetInt(Pref("gap"),0);Run(ScanDesign);}
+            if(next==LooksDesk)LoadLooks();
+            if(next==SafetyDesk)ReadBackups();
             if(next==Finder){findQuery="";focusFind=true;commandRow=0;}
             if(next==Playtest){InitMap(false);StartPlay();}
             if(next==Projects)RefreshProjects();
@@ -97,7 +104,7 @@ namespace Tilekin.Editor
         void BackToDesign()
         {
             if(desk==Gallery)paused=pausedBeforeTools;
-            listen=-1;desk=-1;focusCanvas=false;Repaint();
+            StopCapture();listen=-1;desk=-1;focusCanvas=false;Repaint();
         }
         void DeskButton(string title,int next)
         {
@@ -150,7 +157,7 @@ namespace Tilekin.Editor
             }
             if(KeyButton(new Rect(w-99,10,88,32),focusCanvas?"Restore":"Maximize",focusCanvas,"Hide the controls. Esc restores them.")){focusCanvas=!focusCanvas;deskControls=false;}
             float top=52;
-            if(narrow&&!focusCanvas){deskControls=PaneSwitch(10,top,w-20,deskControls,desk==Projects?"Library":"Preview");top+=36;}
+            if(narrow&&!focusCanvas){deskControls=PaneSwitch(10,top,w-20,deskControls,desk==Projects?"Library":desk==StartDesk?"Example":desk==QualityDesk?"Tiles":"Preview");top+=36;}
             bool one=narrow||focusCanvas;
             float left=one?w-20:Mathf.Clamp((w-30)*divider,360,w-400);
             if(!one)ResizeBar(new Rect(left+10,top,10,h-top-10),ref divider,w-30);
@@ -181,6 +188,11 @@ namespace Tilekin.Editor
                     case CompareDesk:CompareStage(area);break;
                     case WorkshopDesk:NotebookStage(area);break;
                     case HelpDesk:HelpStage(area);break;
+                    case StartDesk:StarterStage(area);break;
+                    case VariationDesk:BranchStage(area);break;
+                    case QualityDesk:QualityStage(area);break;
+                    case LooksDesk:LooksStage(area);break;
+                    case SafetyDesk:SafetyStage(area);break;
                 }
                 GUI.EndGroup();
             }
@@ -211,6 +223,11 @@ namespace Tilekin.Editor
                         case CompareDesk:CompareOptions();break;
                         case WorkshopDesk:NotebookOptions();break;
                         case HelpDesk:HelpOptions();break;
+                        case StartDesk:StarterOptions();break;
+                        case VariationDesk:BranchOptions();break;
+                        case QualityDesk:QualityOptions();break;
+                        case LooksDesk:LooksOptions();break;
+                        case SafetyDesk:SafetyOptions();break;
                     }
                 }
                 finally{EditorGUIUtility.labelWidth=old;}

@@ -12,20 +12,24 @@ namespace Tilekin.Editor
         public static byte[] Encode(Blueprint design,int cell)
         {
             var loom=new Loom(design);
+            return Frames(design.size,design.size,design.fps,design.Timeline(),f=>loom.Tile(cell,f));
+        }
+        internal static byte[] Frames(int width,int height,int fps,int[] timeline,Func<int,int[]> read)
+        {
             using var stream=new MemoryStream();
             using var writer=new BinaryWriter(stream);
             void Bytes(params byte[] data)=>writer.Write(data);
             void Number(int n)=>writer.Write((ushort)n);
             void Text(string s)=>writer.Write(Encoding.ASCII.GetBytes(s));
-            int n=design.size;
-            Text("GIF89a");Number(n);Number(n);Bytes(0x80,0,0,0,0,0,0,0,0);
+
+            Text("GIF89a");Number(width);Number(height);Bytes(0x80,0,0,0,0,0,0,0,0);
             Bytes(33,255,11);Text("NETSCAPE2.0");Bytes(3,1,0,0,0);
-            var timeline=design.Timeline();
+
             for(int i=0;i<timeline.Length;)
             {
                 int start=i,f=timeline[i++];
                 while(i<timeline.Length&&timeline[i]==f)i++;
-                var pixels=loom.Tile(cell,f);
+                var pixels=read(f);
                 var palette=pixels.Where(c=>c>=0).Distinct().Take(256).ToList();
                 if(palette.Count>255)
                 {
@@ -37,8 +41,8 @@ namespace Tilekin.Editor
                     }
                     palette=pixels.Where(c=>c>=0).Distinct().ToList();
                 }
-                Bytes(33,249,4,9);Number((int)Math.Round(i*100.0/design.fps)-(int)Math.Round(start*100.0/design.fps));Bytes(0,0);
-                Bytes(44);Number(0);Number(0);Number(n);Number(n);Bytes(135);
+                Bytes(33,249,4,9);Number((int)Math.Round(i*100.0/fps)-(int)Math.Round(start*100.0/fps));Bytes(0,0);
+                Bytes(44);Number(0);Number(0);Number(width);Number(height);Bytes(135);
                 var indices=new Dictionary<int,int>();
                 for(int k=0;k<256;k++)
                 {

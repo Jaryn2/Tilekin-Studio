@@ -78,7 +78,7 @@ public static class StudioPolishCheck
                     Call("BackToDesign");Call("GoTab",3);Call("LoadTile");Call("DetachPixels");break;
                 case 6:
                     Check((EditorWindow)Read("pixelWindow"),"detached canvas");
-                    Call("ClosePixels");Call("StartAssistant");Set("destination",0);
+                    Call("ClosePixels");Call("StartAssistant");Set("destination",0);Set("standard",false);
                     Set("outputFolder","Assets");Set("folderPattern","");Set("namePattern","Assistant check");break;
                 case 7:
                     var profile=Call("CaptureProfile");Set("destination",3);Call("RestoreProfile",profile);

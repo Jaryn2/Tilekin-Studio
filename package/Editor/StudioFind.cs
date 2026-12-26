@@ -44,14 +44,16 @@ namespace Tilekin.Editor
                 EditorPrefs.SetInt(LayoutPref,navMode);
             }
             Note(next==0?"Start in Guided with step-by-step controls.":next==1?"See setting previews as you work.":"Start with compact controls and hidden tips.");
-            layoutSlot=Choose("Saved layout",layoutSlot,new[]{"Layout 1","Layout 2","Layout 3"});
+            layoutSlot=Choose("Saved layout",layoutSlot,new[]{"Drawing","Map editing","Presentation"});
             string key=Pref("slot"+layoutSlot);
             Row();
             if(Btn("Save layout"))EditorPrefs.SetString(key,JsonUtility.ToJson(new LayoutRecord{left=editorSplit,right=divider,zoom=uiScale,nav=navMode,hide=hideExamples,fold=foldShelf}));
-            using(new EditorGUI.DisabledScope(!EditorPrefs.HasKey(key)))
-                if(Btn("Restore layout"))
+            bool reset=Btn("Reset");
+            if(reset)EditorPrefs.DeleteKey(key);
+            if(Btn("Apply")||reset)
                 {
-                    var s=JsonUtility.FromJson<LayoutRecord>(EditorPrefs.GetString(key));
+                    var s=EditorPrefs.HasKey(key)?JsonUtility.FromJson<LayoutRecord>(EditorPrefs.GetString(key)):
+                        new LayoutRecord{left=new[]{.52f,.63f,.72f}[layoutSlot],right=new[]{.48f,.63f,.72f}[layoutSlot],zoom=new[]{1f,.9f,1.15f}[layoutSlot]};
                     editorSplit=s.left;divider=s.right;uiScale=s.zoom;navMode=s.nav;hideExamples=s.hide;foldShelf=s.fold;
                     EditorPrefs.SetFloat(Pref("split"),editorSplit);EditorPrefs.SetFloat(Pref("deskSplit"),divider);
                     EditorPrefs.SetFloat(Pref("zoom"),uiScale);EditorPrefs.SetInt(LayoutPref,navMode);
@@ -119,6 +121,8 @@ namespace Tilekin.Editor
             }
             for(int i=0;i<Desks.Length;i++){if(i==Finder)continue;int j=i;Add(Desks[j],DeskIcons[j],()=>NavigateDesk(j));}
             for(int i=0;i<Sections.Length;i++){int j=i;Add("Editor   /   "+Sections[j],StackGlyph,()=>{BackToDesign();GoTab(j);});}
+            Add("Restore previous export",ClockGlyph,()=>NavigateDesk(SafetyDesk));
+            Add("Unity Standard palette",10,()=>{StartAssistant();standard=true;destination=0;GUIUtility.ExitGUI();});
             Add("Save design",FolderGlyph,()=>Run(SaveDesign));Add("Tutorials",Book,BeginLesson);
             Add("Export assistant",10,StartAssistant);Add("Save portable project",FolderGlyph,()=>Run(SavePortable));
             Add("Checkpoint",ClockGlyph,()=>Run(()=>Checkpoint(D.title)));

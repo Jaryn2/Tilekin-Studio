@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.0.0-beta.6
+
+- Start from a game type, inspect four saved variations and protect individual shuffle settings.
+- Review quality suggestions and apply reusable style collections to working copies.
+- Export fixed Unity tiles without Tilekin runtime references or bake still pieces.
+- Preview seeded levels, jump reach, parallax and framing. Capture a PNG or a two-second GIF.
+- Restore a backed-up native export, inspect project dependencies and test rendering speed.
+- Filter shortcuts and release checks. Review diagnostics before copying. Added illustrated help.
+
 ## 8.0.0-beta.5
 
 - Compare two designs on the same map. Drag the divider, mark changed pixels and check scale, light, collisions and repeated fills.

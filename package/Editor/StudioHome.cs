@@ -76,7 +76,7 @@ namespace Tilekin.Editor
         {
             EditorGUI.DrawRect(new Rect(0,0,TabWidth,TabHeight),Back);
             bool narrow=TabWidth<748;
-            float height=Mathf.Max((narrow?525:490)+(welcome?50:0),TabHeight);
+            float height=Mathf.Max((narrow?570:535)+(welcome?50:0),TabHeight);
             float width=TabWidth-(height>TabHeight?17:0);
             startScroll=GUI.BeginScrollView(new Rect(0,0,TabWidth,TabHeight),startScroll,new Rect(0,0,width,height));
             float w=width-(narrow?24:44), h=height-28;
@@ -100,7 +100,7 @@ namespace Tilekin.Editor
                 var sheet=new Loom(D,season,light).Sheet(0);
                 studioCard=Texture(Loom.Preview(D,draft.map,sheet,out int columns),columns);
             }
-            float top=y+(narrow?105:69), row=y+h-(narrow?140:98);
+            float top=y+(narrow?105:69), row=y+h-(narrow?185:143);
             if(welcome){WelcomeBar(x,top,w);top+=50;}
             float cardH=narrow?(row-top-24)/2:row-top-16;
             var first=new Rect(x,top,narrow?w:half,cardH);
@@ -108,6 +108,8 @@ namespace Tilekin.Editor
             bool left=WorkspaceCard(first,false,classicCard,classicStarted,classic.Draft.title,classic.Draft.recipe.Size,narrow);
             bool right=WorkspaceCard(second,true,studioCard,hasDraft,D.title,D.size,narrow);
 
+            if(NavButton(new Rect(x,row-3,w,34),"New project   ·   Start with a game type",Sprout,true,"Preview a set and build your first palette"))NavigateDesk(StartDesk);
+            row+=45;
             Label(new Rect(x,row,w-110,18),narrow?"Create or open":"Create or open a tileset",14,Honey,true);
             if(!welcome&&w>430&&KeyButton(new Rect(x+w-218,row-6,106,24),"Examples"))FromHome(Showcase);
             if(!welcome&&KeyButton(new Rect(x+w-107,row-6,107,24),"Tutorials",false,"Learn drawing, animation, Rule Tiles and the basics",null,11))BeginLesson();

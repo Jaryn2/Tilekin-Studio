@@ -151,10 +151,13 @@ namespace Tilekin.Editor
             if(Btn("Clear preview cache"))ReleasePreviews();
             if(Btn("Help and updates"))NavigateDesk(HelpDesk);
             Title("Keyboard shortcuts");
+            shortcutQuery=EditorGUILayout.TextField("Filter shortcuts",shortcutQuery);
             Note("Choose a key, then press its replacement. Escape cancels. Reused keys swap places.");
             for(int i=0;i<bindings.Length;i++)
             {
-                Row();GUILayout.Label(i<8?ToolLabels[i]:i==8?"Maximize canvas":i==9?"Play or pause":i>=20?"Stroke   /   "+(Stroke)(i-20):extraBindings[i-10]);
+                string action=i<8?ToolLabels[i]:i==8?"Maximize canvas":i==9?"Play or pause":i>=20?"Stroke   /   "+(Stroke)(i-20):extraBindings[i-10];
+                if((action+" "+bindings[i]).IndexOf(shortcutQuery,StringComparison.OrdinalIgnoreCase)<0)continue;
+                Row();GUILayout.Label(action);
                 if(Btn(listen==i?"Press a key":bindings[i].ToString(),Width(112))){listen=i;GUI.FocusControl(null);}
                 End();
             }

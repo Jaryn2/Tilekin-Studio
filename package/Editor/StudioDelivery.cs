@@ -81,6 +81,7 @@ namespace Tilekin.Editor
                 }
                 if(!string.IsNullOrEmpty(report))Note(report);
                 var backups=Path.Combine(Path.GetDirectoryName(DraftPath),"Backups");
+                if(Directory.Exists(backups)&&Btn("Restore previous export"))NavigateDesk(SafetyDesk);
                 if(Directory.Exists(backups)&&Btn("Show backups"))EditorUtility.RevealInFinder(backups);
             }
         }

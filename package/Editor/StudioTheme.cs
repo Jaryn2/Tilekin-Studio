@@ -55,6 +55,8 @@ namespace Tilekin.Editor
                     Box(7,1,3,2,leaf);Box(8,0,3,2,light);Box(7,3,2,1,leaf);Dot(4,10,sand);break;
                 case 24: Box(1,2,4,8,sea);Box(7,2,4,8,leaf);Box(5,0,2,12,gold);Box(4,5,4,2,paper);break;
                 case 25: for(int i=0;i<3;i++){Box(1,2+i*3,10,1,ice);Box(i==1?7:3,1+i*3,2,3,gold);}break;
+                case 26: Box(2,2,8,6,lilac);Box(3,3,6,3,navy);Box(4,4,4,1,ice);Box(3,8,6,2,violet);Box(2,10,3,2,navy);Box(7,10,3,2,navy);Box(5,0,2,2,gold);break;
+                case 27: Box(1,1,2,4,soil);Box(9,1,2,4,soil);Box(1,3,10,6,sand);Box(3,6,6,3,paper);Dot(3,5,navy);Dot(8,5,navy);Box(5,6,2,1,navy);Box(3,9,6,2,soil);Box(2,11,3,1,navy);Box(7,11,3,1,navy);break;
                 case 23: Box(1,0,10,8,navy);Box(2,1,8,5,gold);Box(3,2,6,3,paper);Box(4,3,1,2,navy);Box(7,3,1,2,navy);Box(2,6,8,4,rose);Box(1,7,2,2,soil);Box(9,7,2,2,soil);Box(2,10,3,2,navy);Box(7,10,3,2,navy);break;
                 case 21: Box(1,4,10,5,lilac);Box(0,6,3,4,violet);Box(9,6,3,4,violet);Box(2,5,3,1,navy);Box(3,4,1,3,navy);Dot(7,6,gold);Dot(9,5,rose);break;
                 case 22: Box(1,2,10,8,sand);Box(2,3,8,6,sea);Box(7,4,2,2,gold);Block(2,6,5,3);break;

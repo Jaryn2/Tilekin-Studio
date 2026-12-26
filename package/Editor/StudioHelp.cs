@@ -16,6 +16,7 @@ namespace Tilekin.Editor
         string manualQuery="",updateMessage="Checks public releases on GitHub only when requested.";
         int manualChoice;
         bool checkingUpdate;
+        string reviewDiagnostics;
         int installMask=1;
         void LoadHelp()
         {
@@ -78,16 +79,24 @@ namespace Tilekin.Editor
             if(Btn("Choose a tutorial"))BeginLesson();
             if(Btn("Install example designs")){if(home)ResumeAdvanced();ShowDesk(Showcase);deskControls=true;GUIUtility.ExitGUI();}
             Title("Updates");
+            bool beta=EditorPrefs.GetBool(Pref("allowBeta"));
+            if(Toggle("Include betas",beta)!=beta)
+            {EditorPrefs.SetBool(Pref("allowBeta"),!beta);updateMessage="Check the selected channel for updates.";}
+            Note("This filter applies to release checks. Git installs follow main, which may contain beta changes.");
             Note(updateMessage);
             using(new EditorGUI.DisabledScope(checkingUpdate))if(Btn("Check for updates"))CheckUpdates();
             if(Btn("Open Version Manager"))VersionManager.Open();
             Title("Troubleshooting");
-            if(Btn("Copy diagnostics")){EditorGUIUtility.systemCopyBuffer=Diagnostics();ShowNotification(new GUIContent("Diagnostics copied"));}
+            if(Btn("Review diagnostics"))reviewDiagnostics=Diagnostics();
+            if(reviewDiagnostics!=null)reviewDiagnostics=EditorGUILayout.TextArea(reviewDiagnostics,Height(122));
+            if(reviewDiagnostics!=null&&Btn("Copy reviewed text")){EditorGUIUtility.systemCopyBuffer=reviewDiagnostics;ShowNotification(new GUIContent("Diagnostics copied"));}
             Note("Copies version, dependencies, renderer, cache and design statistics. No files are uploaded.");
             Health();
         }
-        [Serializable] sealed class ReleaseEntry { public string tag_name="";public bool draft=false; }
+        [Serializable] sealed class ReleaseEntry { public string tag_name="";public bool draft=false,prerelease=false; }
         [Serializable] sealed class ReleaseFeed { public ReleaseEntry[] entries=null; }
+        internal static bool ReleaseAllowed(string tag,bool prerelease,bool includeBeta) =>
+            !string.IsNullOrEmpty(tag)&&(includeBeta||!prerelease&&!tag.Contains("-"));
         internal static bool LaterVersion(string tag,string installed)
         {
             string[] a=tag.TrimStart('v').Split('-'),b=installed.TrimStart('v').Split('-');
@@ -100,7 +109,7 @@ namespace Tilekin.Editor
         async void CheckUpdates()
         {
             if(checkingUpdate)return;
-            checkingUpdate=true;updateMessage="Checking GitHub…";
+            bool allowBeta=EditorPrefs.GetBool(Pref("allowBeta"));checkingUpdate=true;updateMessage="Checking GitHub…";
             try
             {
                 using var client=new HttpClient{Timeout=TimeSpan.FromSeconds(12)};
@@ -108,8 +117,8 @@ namespace Tilekin.Editor
                 string body=await client.GetStringAsync("https://api.github.com/repos/Jaryn2/Tilekin-Studio/releases?per_page=20");
                 var feed=JsonUtility.FromJson<ReleaseFeed>("{\"entries\":"+body+"}");
                 string latest=VersionManager.AssetVersion;
-                foreach(var item in feed.entries)if(!item.draft&&LaterVersion(item.tag_name,latest))latest=item.tag_name;
-                updateMessage=latest==VersionManager.AssetVersion?"You have the latest published version.":"Update available   ·   "+latest;
+                foreach(var item in feed.entries)if(!item.draft&&ReleaseAllowed(item.tag_name,item.prerelease,allowBeta)&&LaterVersion(item.tag_name,latest))latest=item.tag_name;
+                updateMessage=latest==VersionManager.AssetVersion?"No newer version in this channel.":"Update available   ·   "+latest;
             }
             catch(Exception){updateMessage="Could not check GitHub. Check your connection or open Releases in Version Manager.";}
             finally{checkingUpdate=false;if(this)Repaint();}

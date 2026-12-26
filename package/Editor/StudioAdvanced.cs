@@ -481,7 +481,7 @@ namespace Tilekin.Editor
                 draft.design=ArtDirection.Blank(D.size); draft.physicsMaterial=null;
                 ResetPanels(); view=0; FocusLayer(1);
             }
-            if(Btn("Shuffle unlocked layers")) { D.Shuffle(Environment.TickCount); Invalidate(); }
+            if(Btn("Shuffle unlocked layers")) { Run(()=>ShuffleWithLocks(-1)); }
             End();
             var asset=(StudioDesign)EditorGUILayout.ObjectField("Open design",null,typeof(StudioDesign),false);
             if(asset) Open(asset);

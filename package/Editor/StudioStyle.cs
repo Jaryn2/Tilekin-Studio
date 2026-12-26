@@ -41,6 +41,7 @@ namespace Tilekin.Editor
                 UseLook(file.style);
             });
             End();
+            if(Btn("Style library   ›   Share a look across terrains",Height(28)))NavigateDesk(LooksDesk);
             var a = D.look;
             if (!a.enabled) Note("Style is off in the preview and exports. Enable Apply style to edit.");
             if (D.edits.Count > 0) Note("Pixel overrides cover the style on their cells. Clear them in Pixels to show the generated result.");

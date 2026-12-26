@@ -1,7 +1,7 @@
 {
   "name": "com.tilekin.pixel-tileset-maker",
   "displayName": "Tilekin • Pixel Tileset Maker",
-  "version": "8.0.0-beta.5",
+  "version": "8.0.0-beta.6",
   "unity": "6000.3",
   "description": "Build pixel terrain, paint-test its transitions and export animated 8-neighbour brushes. Open Tools > Tilekin > Studio.",
   "dependencies": {

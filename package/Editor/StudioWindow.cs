@@ -160,7 +160,7 @@ namespace Tilekin.Editor
         void RefreshUndo() { QueueSave(); classic.Changed(); FreeCards(); sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
         void OnDisable()
         {
-            SaveLessonResume();ClearNotebook();FreeCompare();ClosePixels();ReleaseDrawing();ClearThumbs();DisposeTexture(ref referenceMap);
+            StopCapture();SaveLessonResume();ClearNotebook();FreeCompare();ClosePixels();ReleaseDrawing();ClearThumbs();DisposeTexture(ref referenceMap);
             SceneView.duringSceneGui-=SceneCard; SceneView.RepaintAll();
             Undo.undoRedoPerformed -= RefreshUndo;
             SaveWorkspace(); classic.Release(); FreeCards();
@@ -201,7 +201,8 @@ namespace Tilekin.Editor
         void Update()
         {
             TickPolish();
-            if(desk==Playtest){TickPlay();if(saveAt>0&&EditorApplication.timeSinceStartup>=saveAt)SaveWorkspace();return;}
+            if(desk==StartDesk&&!reduceMotion&&!starterStill&&EditorApplication.timeSinceStartup>nextStarter){nextStarter=EditorApplication.timeSinceStartup+.12;Repaint();}
+            if(desk==Playtest){if(capturePath!=null&&EditorApplication.timeSinceStartup>=recordNext)Repaint();TickPlay();if(saveAt>0&&EditorApplication.timeSinceStartup>=saveAt)SaveWorkspace();return;}
             if(!reduceMotion)TickExample();
             if(highlightUntil>0&&EditorApplication.timeSinceStartup>=highlightUntil)
             {highlightUntil=0;targetSetting=null;Repaint();}
@@ -279,6 +280,12 @@ namespace Tilekin.Editor
         void OnGUI()
         {
             if(!draft)return;
+            if(capturePath!=null&&desk==Playtest&&Event.current.type==EventType.Repaint&&EditorApplication.timeSinceStartup>=recordNext)
+            {CapturePlay();return;}
+            PaintWindow();
+        }
+        void PaintWindow()
+        {
             if(choosingLesson)
             {
                 var matrix=GUI.matrix;

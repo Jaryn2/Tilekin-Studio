@@ -49,7 +49,7 @@ namespace Tilekin.Editor
         void LayerTable()
         {
             Row();
-            if(Btn("Shuffle unlocked",Width(113))){D.Shuffle(Environment.TickCount);Invalidate();}
+            if(Btn("Shuffle unlocked",Width(113))){Run(()=>ShuffleWithLocks(-1));}
             GUILayout.FlexibleSpace();
             if(Btn("All colors",Width(80))) { gradeAll=true; GoTab(1); }
             if(Btn("Layer color",Width(90))) { gradeAll=false; GoTab(1); }
@@ -117,7 +117,7 @@ namespace Tilekin.Editor
                 if(KeyButton(new Rect(inside-90,y+3,43,22),"Lock",p.locked,"Protect this layer from edits and shuffling",null,10)) p.locked=!p.locked;
                 using(new EditorGUI.DisabledScope(p.locked))
                     if(KeyButton(new Rect(inside-44,y+3,41,22),"Roll",false,"Randomize only "+p.type,null,10))
-                    { p.Shuffle(new System.Random(Environment.TickCount));active=i;browserLayer=-1;Invalidate(); }
+                    { Run(()=>ShuffleWithLocks(i));active=i;browserLayer=-1;Invalidate(); }
             }
             LayerDrop(inside,rowHeight);
             GUI.EndScrollView();

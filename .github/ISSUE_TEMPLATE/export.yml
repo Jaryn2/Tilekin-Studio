@@ -1,0 +1,33 @@
+name: Palette or export problem
+description: Report a painting, animation, import or update issue
+title: "[Export] "
+body:
+  - type: markdown
+    attributes:
+      value: "This form is public. Remove private material and project paths."
+  - type: dropdown
+    id: destination
+    attributes:
+      label: Output
+      options:
+        - Tilekin Native
+        - Unity Standard animated
+        - Unity Standard static
+        - Existing palette
+        - PNG
+        - Other formats
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Unity version, OS, Tilekin version and installation method
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps, expected result and actual result
+      description: Include the brush used, tile size, projection, animation and Scene or Play Mode.
+    validations:
+      required: true

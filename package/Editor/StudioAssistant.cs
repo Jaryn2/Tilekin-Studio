@@ -16,9 +16,12 @@ namespace Tilekin.Editor
         {
             public string name="My export",folder="Assets",pattern="{name}",subfolder="",palette="";
             public int destination,format,gap;
-            public bool compact,rules,lighting,settings,split;
+            public bool standard,staticBake,compact,rules,lighting,settings,split;
             public Collision collision;
         }
+        bool standard,staticBake;
+        bool StandardOutput=>assistantStep>=0&&destination==0&&standard;
+        const string StandardNote="Fixed pieces only. Connected brushes, custom rules, effects, random timing and editable design stay in Tilekin.";
         int assistantStep=-1,destination,outputSlot;
         string paletteTarget="",savedPath,profileName="My export",dependencyNote;
         bool showProfiles;
@@ -26,6 +29,7 @@ namespace Tilekin.Editor
         void StartAssistant()
         {
             if(desk!=Publish)ShowDesk(Publish);
+            standard=EditorPrefs.GetBool(Pref("standard"));staticBake=EditorPrefs.GetBool(Pref("staticBake"));
             completion=savedPath=null;deskControls=true;focusCanvas=false;
             paletteChoices=ProjectPalettes();
             destination=Mathf.Clamp(EditorPrefs.GetInt(Pref("destination")),0,3);
@@ -51,13 +55,13 @@ namespace Tilekin.Editor
             Repaint();
         }
         ExportProfile CaptureProfile()=>new ExportProfile{name=profileName,folder=outputFolder,pattern=namePattern,subfolder=folderPattern,
-            palette=paletteTarget,destination=destination,format=targetPreset,gap=spacing,compact=compactSheet,
+            palette=paletteTarget,destination=destination,format=targetPreset,gap=spacing,standard=standard,staticBake=staticBake,compact=compactSheet,
             rules=!D.rules.omit,lighting=W.lighting,settings=W.manifest,split=W.split,collision=D.collision};
         void RestoreProfile(ExportProfile s)
         {
             Undo.RecordObject(draft,"Load export preset");
             profileName=s.name;outputFolder=s.folder;namePattern=s.pattern;folderPattern=s.subfolder;
-            paletteTarget=s.palette;destination=s.destination;targetPreset=s.format;spacing=s.gap;compactSheet=s.compact;
+            paletteTarget=s.palette;destination=s.destination;targetPreset=s.format;spacing=s.gap;standard=s.standard;staticBake=s.staticBake;compactSheet=s.compact;
             D.rules.omit=!s.rules;W.lighting=s.lighting;W.manifest=s.settings;W.split=s.split;D.collision=s.collision;
             QueueSave();Invalidate();
         }
@@ -93,6 +97,7 @@ namespace Tilekin.Editor
         }
         string PlannedFiles()
         {
+            if(StandardOutput)return "PNG   ·   Sliced artwork\nTile assets   ·   Fixed pieces\nPalette and sample   ·   Unity prefabs\nDependencies.txt   ·   Runtime requirements";
             if(destination==2)return "PNG   ·   Sprite sheet with all frames.";
             if(destination==3)return "Atlas.png   ·   Compact tile grid\nAtlas.json   ·   Timing, masks and map"+
                 (targetPreset==0||targetPreset==1?"\nTerrain.tsx   ·   Tiled tileset":"")+
@@ -143,6 +148,17 @@ namespace Tilekin.Editor
             {
                 case 0:
                     DestinationCards();
+                    if(destination==0)
+                    {
+                        standard=Choose("Unity output",standard?1:0,new[]{"Tilekin Native","Unity Standard"})==1;
+                        if(standard)
+                        {
+                            staticBake=Toggle("Bake static tiles",staticBake);
+                            Note(StandardNote);
+                            Note(staticBake?"Uses built-in Unity tiles, first frame only.":"Moving pieces use Unity 2D Tilemap Extras.");
+                        }
+                        else Note("Connected brushes and effects require the Tilekin runtime.");
+                    }
                     if(destination==1)
                     {
                         var names=new[]{"Select a palette"}.Concat(paletteChoices).ToArray();
@@ -173,22 +189,25 @@ namespace Tilekin.Editor
                     EditorGUI.BeginChangeCheck();
                     if(destination<2)
                     {
-                        D.rules.omit=!Toggle("Include Rule Tile",!D.rules.omit);
+                        if(!StandardOutput)D.rules.omit=!Toggle("Include Rule Tile",!D.rules.omit);
                         D.collision=(Collision)EditorGUILayout.EnumPopup("Collisions",D.collision);
-                        W.split=Toggle("Separate maps",W.split);W.lighting=Toggle("Lighting PNGs",W.lighting);
-                        W.manifest=Toggle("Settings JSON",W.manifest);
+                        if(!StandardOutput){W.split=Toggle("Separate maps",W.split);W.lighting=Toggle("Lighting PNGs",W.lighting);
+                        W.manifest=Toggle("Settings JSON",W.manifest);}
                     }
                     else Note("Unity brushes and colliders stay in Unity. The sheet contains artwork.");
                     D.animate=Toggle("Animate",D.animate);
                     if(D.animate)
                     {
                         D.fps=Slide("Frames/sec",D.fps,1,60);
-                        if(destination<2){D.syncStart=!Toggle("Random starts",!D.syncStart);D.speedVariation=Slide("Speed variation",D.speedVariation,0,MotionCells.MaxVariation);}
+                        if(destination<2&&!StandardOutput){D.syncStart=!Toggle("Random starts",!D.syncStart);D.speedVariation=Slide("Speed variation",D.speedVariation,0,MotionCells.MaxVariation);}
                     }
                     if(EditorGUI.EndChangeCheck()){Invalidate();QueueSave();}
                     Note("Changes here update your design. Use Undo to revert.");
                     Profiles();break;
                 case 3:
+                    if(StandardOutput)Note(StandardNote);
+                    else if(destination<2)Note("The native palette needs the Tilekin runtime. Use Unity Standard for fixed pieces without Tilekin.");
+                    if(Btn("Review tile quality")){Run(()=>{ShowDesk(QualityDesk);qualityReturn=true;});GUIUtility.ExitGUI();}
                     if(issue=="")EditorGUILayout.HelpBox("Design, dimensions and destination passed.",MessageType.Info);
                     if(dependencyNote!="")EditorGUILayout.HelpBox(dependencyNote,MessageType.Warning);
                     if(unsavedCanvas)EditorGUILayout.HelpBox("Unapplied pixels will be excluded. Return to Pixels and apply them first.",MessageType.Warning);
@@ -211,6 +230,7 @@ namespace Tilekin.Editor
                     if(destination<2)
                     {
                         Note(completion);
+                        Note(StandardOutput?"Paint with individual fixed pieces. Select a Tilemap as your target in Unity.":"Select the first brush, choose a Tilemap in Unity and paint connected ground.");
                         if(Btn("Open Tile Palette"))OpenPalette(completedPalette);
                         if(Btn("Select export folder"))Selection.activeObject=AssetDatabase.LoadMainAssetAtPath(completedFolder);
                         if(Btn("Select sample prefab"))Selection.activeObject=AssetDatabase.LoadMainAssetAtPath(completedFolder+"/"+Path.GetFileName(completedFolder)+" Sample.prefab");
@@ -233,14 +253,14 @@ namespace Tilekin.Editor
                     }
                 End();
             }
-            if(Btn("Return to export tools")){assistantStep=-1;panelScroll=Vector2.zero;GUIUtility.ExitGUI();}
+            if(Btn("Return to export tools")){if(StandardOutput)completion=null;assistantStep=-1;panelScroll=Vector2.zero;GUIUtility.ExitGUI();}
         }
         void ExecuteAssistant()
         {
             string issue=AssistantIssue();if(issue!="")throw new InvalidOperationException(issue);
             try
             {
-                if(destination<=1)PublishSet(destination==1?paletteTarget:null);
+                if(destination<=1){PublishSet(destination==1?paletteTarget:null);EditorPrefs.SetBool(Pref("firstPalette"),true);}
                 else if(destination==2)
                 {
                     var path=EditorUtility.SaveFilePanel("Save sprite sheet","",OutputName,"png");
@@ -255,6 +275,7 @@ namespace Tilekin.Editor
                     while(Directory.Exists(dest)||File.Exists(dest))dest=folder+" "+(++n);
                     ExchangeWriter.Write(draft,dest,spacing,targetPreset,cell,true);savedPath=dest;
                 }
+                EditorPrefs.SetBool(Pref("standard"),standard);EditorPrefs.SetBool(Pref("staticBake"),staticBake);
                 RememberOutput();EditorPrefs.SetInt(Pref("destination"),destination);
                 EditorPrefs.SetInt(Pref("external"),targetPreset);EditorPrefs.SetInt(Pref("gap"),spacing);
                 GoAssistant(6);

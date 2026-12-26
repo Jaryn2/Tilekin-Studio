@@ -128,6 +128,8 @@ namespace Tilekin.Editor
         {
             StageCaption(a,side?"Platform run":"Top-down walk",side?"WASD or arrows   ·   Space jumps   ·   R resets":"WASD or arrows   ·   R resets");
             var box=new Rect(a.x,a.y+51,a.width,a.height-90);
+            box=CameraFrame(box);
+            if(Event.current.type==EventType.Repaint&&capturingPlay)frameArea=new Rect((GUIUtility.GUIToScreenPoint(box.position)-captureOrigin)*EditorGUIUtility.pixelsPerPoint,box.size*uiScale*EditorGUIUtility.pixelsPerPoint);
             Spotlight(RunPlayer,box);Spotlight(JumpPlayer,box);
             var e=Event.current;
             if(e.type==EventType.MouseDown&&box.Contains(e.mousePosition))GUI.FocusControl(null);
@@ -136,16 +138,19 @@ namespace Tilekin.Editor
             GUI.BeginGroup(box);
             int w=testMap.w,h=testMap.h;
             float u=Mathf.Max(6,Mathf.Min(box.width/w,box.height/h)*zoomPlay);
+            if(snapCamera)u=Math.Max(1,Mathf.Round(u/D.size))*D.size;
             float Camera(float extent,float target,float size)=>extent*u<=size||!follow?(size-extent*u)/2:Mathf.Clamp(size/2-target*u,size-extent*u,0);
             float ox=Camera(w,ax,box.width)+panX,oy=Camera(h,ay,box.height)+panY;
+            if(cameraTour&&!reduceMotion)ox=(box.width-w*u)*(.5f-.5f*Mathf.Cos(age*travelSpeed));
+            if(snapCamera){ox=Mathf.Round(ox);oy=Mathf.Round(oy);}
             Rect Place(float x,float y,float width,float height)=>new Rect(ox+x*u,oy+y*u,width*u,height*u);
             var bg=new Rect(0,0,box.width,box.height);
             EditorGUI.DrawRect(bg,ColorOf(side?0x639fca:0x122338));
-            if(side)
+            if(side&&hills)
             {
                 for(int k=0;k<3;k++)for(int i=0;i<box.width/6+1;i++)
                 {
-                    float v=.57f+.15f*k+.1f*Mathf.Sin(i*.16f+k+ox*.001f)+.035f*Mathf.Sin(i*.37f+ox*.003f);
+                    float v=.57f+.15f*k+.1f*Mathf.Sin(i*.16f+k+ox*.001f*parallax)+.035f*Mathf.Sin(i*.37f+ox*.003f*parallax);
                     EditorGUI.DrawRect(new Rect(i*6,v*box.height,6,box.height),ColorOf(new[]{0x5386ae,0x426287,0x354863}[k]));
                 }
             }
@@ -160,14 +165,15 @@ namespace Tilekin.Editor
             if(lift&&side)PaintBox(Place(LiftX-1.15f,LiftY,2.3f,.19f),Honey,Back);
             float dusk=sky==0?0:sky==1?.32f:sky==2?.65f:reduceMotion?.35f:.35f+.3f*Mathf.Cos(age*.45f);
             EditorGUI.DrawRect(bg,new Color(.06f,.07f,.28f,dusk));
-            if(weather>0)for(int i=0;i<88;i++)
+            if(weather>0)for(int i=0;i<drops;i++)
             {
                 float t=reduceMotion?0:age;
                 float x=Mathf.Repeat(i*53+Mathf.Sin(i+t)*8,box.width),y=Mathf.Repeat(i*149+t*(weather==1?215:36),box.height);
                 EditorGUI.DrawRect(new Rect(x,y,weather==1?1:3,weather==1?10:3),new Color(1,1,1,.73f));
             }
             var player=Place(ax-personW/2,ay-personH,personW,personH);
-            GUI.DrawTexture(player,Glyph(23),ScaleMode.StretchToFill);
+            if(side&&arc)DrawArc(Place);
+            GUI.DrawTexture(player,Glyph(actorSkin==0?23:25+actorSkin),ScaleMode.StretchToFill);
             if(showBounds)Border(player,Color.white);
             GUI.EndGroup();
             RowPlay(a);
@@ -185,7 +191,7 @@ namespace Tilekin.Editor
         }
         void PlayOptions()
         {
-            Title("Movement");
+            PlayCameraOptions();Title("Movement");
             bool mode=Choose("Mode",side?1:0,new[]{"Top-down","Platformer"})==1;
             if(mode!=side){side=mode;Spawn();}
             Note(side?"Walk on filled cells. A jump uses gravity and the slope under your feet.":"Filled cells are walkable. Your feet stop at their edges.");
@@ -198,6 +204,7 @@ namespace Tilekin.Editor
             follow=Toggle("Follow player",follow);zoomPlay=EditorGUILayout.Slider("Zoom",zoomPlay,.6f,4);
             sky=Choose("Light",sky,new[]{"Day","Dusk","Night","Cycle"});
             weather=Choose("Weather",weather,new[]{"Clear","Rain","Snow"});
+            if(weather!=0)drops=EditorGUILayout.IntSlider("Density",drops,8,180);
             Note("Scroll to zoom. Alt-drag to pan. This square test grid uses local collisions. Test your final colliders in Unity.");
             if(!testMap.bits.Any(v=>v))Note("The map is empty. Use Edit map to add land.");
             if(Btn("Read current sample")){testMap=null;InitMap(false);Spawn();}

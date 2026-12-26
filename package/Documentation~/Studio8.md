@@ -1,6 +1,54 @@
 # Studio 8 beta
 
-Start in **Tools → Tilekin → Studio**. Back up your project before changing versions. A public test build may write settings that a previous release does not understand. Use a copy of your project to test upgrades.
+Start in **Tools → Tilekin → Studio**. Back up your project before updating.
+
+## What’s new in Beta 6
+
+### Start a project
+
+On Home, choose **New project**. Pick Adventure for islands and caves, Roads for connected paths, Platformer for ledges and Isometric for diamond tiles. Check the moving preview, choose your size and material, then open the layers or follow the export assistant. A previous Advanced draft gets a checkpoint. Classic stays separate. On narrow tabs, switch between Example and Customize.
+
+### Try a ledge
+
+Choose Platformer. Change the material and check the edges of the raised platforms. Grid collision is the starting point. The preview uses a square grid, including for isometric designs. Verify actual physics in a Unity scene.
+
+### Compare four variations
+
+In Advanced, open **Tools → Variations**. Name the current version, save it to a slot, then shuffle. Protect the seed or colors separately. Pick a slot to compare, open a working copy or restore just one field. Matching uses layer type and its order among layers of that type. Replacing a slot keeps the older record in History.
+
+### Transfer a look
+
+Open **Tools → Style library**. The thumbnails use your current map. Combine a pattern stack, layer ramps and Workshop finish. The finish carries pixel blocks, outline, levels, detail, brightness, contrast and temperature. Color locks protect the layer ramp, while global pattern and grading can still affect the result. Save a look to include it in a .tilekinstyles collection.
+
+### Build a biome collection
+
+Select several Studio Design assets in Unity’s Project window. Choose **Style copies of selected designs** to create new assets under Assets/Styled terrains. The source assets stay intact. Export saved looks to share all custom entries in one file. The six built-in examples stay local.
+
+### Check the tiles
+
+Open **Tools → Quality check**. Select a finding to see the affected piece when one is available. The checker looks for clear connection shapes, missing rule coverage, repeated fills, opposing border differences, polygon issues, missing references and frames that disappear. Inspect intentional art choices before accepting fixes. Color and alpha checks use the full fill on frame one and skip isometric borders.
+
+### Preview a level
+
+Open **Tools → Playtest**. Choose a character and frame, then generate a test level from a seed. Use WASD and Space. The jump guide estimates an unobstructed rightward jump. Pixel snap uses integer tile scaling. Camera sweep and parallax are preview effects. Save a PNG or record a two-second GIF with 16 frames. Keep the preview visible throughout.
+
+### Choose an export
+
+In **Tools → Export assistant**, choose Unity set. Native includes the Tilekin runtime for smart brushes and effects. **Unity Standard** generates fixed Unity tiles. Moving pieces need 2D Tilemap Extras. Enable Bake static tiles for still pieces without Extras. The sheet still contains all source frames. Use PNG sheet for artwork only.
+
+### Paint the result
+
+Select Open Tile Palette after export. Create or select a Grid with an active Tilemap. Choose the first connected brush in a native set or select individual Standard pieces. Paint a corner, erase the center and test the result in Play Mode. Standard tiles keep fixed shapes and the global collider. Custom rules, random timing, per-shape overrides, weather and editable designs require Native.
+
+### Restore previous artwork
+
+In **Tools → Project safety** choose a restore point by date and check the original path. Only native artwork updated in place with a Beta 6 identity record can be restored automatically. Save changes first. A safety copy is created before replacement. Other project files and the current draft are separate. Inspect older backups manually.
+
+### Find tools and control updates
+
+Use Settings to save the panel widths, zoom and navigation of a named layout or filter keyboard shortcuts. Open Help to preview and edit diagnostic text before copying. Check for updates contacts the public GitHub API only on request. Include betas is off by default. This setting filters notifications only. Git updates still follow the selected branch.
+
+[Installation, recovery and export help](Troubleshooting.md)
 
 ## What’s new in Beta 5
 

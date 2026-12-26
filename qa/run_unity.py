@@ -36,7 +36,7 @@ def verify(editor):
     manifest = {"dependencies": {CONFIG["name"]: "file:../" + archive.name}}
     (root / "Packages/manifest.json").write_text(json.dumps(manifest))
     (root / "AllowTilekinQA").touch()
-    checks = ["StudioPolishCheck", "TutorialCheck", "FeatureLessonCheck"]
+    checks = ["LaunchCheck", "StudioPolishCheck", "TutorialCheck", "FeatureLessonCheck"]
     for name in checks:
         shutil.copy2(ROOT / "qa" / (name + ".cs"), scripts)
     for name in checks + ["FeatureLessonCheck-compact"]:

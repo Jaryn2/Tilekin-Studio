@@ -146,7 +146,7 @@ namespace Tilekin.Editor
             return tile;
         }
 
-        static void MakePrefab(string path, Patch patch, TerrainBrush terrain, TerrainBrush ground, bool palette, StudioDesign studio = null, TileBase rule = null, TileBase animated = null, SheetLayout layout = null)
+        static void MakePrefab(string path, Patch patch, TerrainBrush terrain, TerrainBrush ground, bool palette, StudioDesign studio = null, TileBase rule = null, TileBase animated = null, SheetLayout layout = null, TileBase[] standardTiles = null)
         {
             var root = new GameObject(Path.GetFileNameWithoutExtension(path), typeof(Grid));
             try
@@ -163,7 +163,27 @@ namespace Tilekin.Editor
                 var map = layer.AddComponent<Tilemap>();
                 map.animationFrameRate = 1;
                 layer.AddComponent<TilemapRenderer>();
-                if (palette)
+                if (standardTiles!=null)
+                {
+                    if(palette)
+                    {
+                        for(int y=0;y<8;y++)for(int x=0;x<layout.Columns;x++)
+                        {
+                            int k=layout.Cell(x,y);
+                            if(k>=0&&standardTiles[k])map.SetTile(new Vector3Int(x,-y,0),standardTiles[k]);
+                        }
+                    }
+                    else
+                    {
+                        for(int i=0;i<patch.paint.Length;i++)
+                        {
+                            int x=i%Patch.Width,y=i/Patch.Width;
+                            map.SetTile(new Vector3Int(x,Patch.Height-1-y,0),standardTiles[patch.Index(x,y,studio.design.seed)]);
+                        }
+                        if(studio.design.collision!=Collision.None)layer.AddComponent<TilemapCollider2D>();
+                    }
+                }
+                else if (palette)
                 {
                     PlaceTiles(map,Vector3Int.zero,terrain,ground,rule,animated,layout);
                 }

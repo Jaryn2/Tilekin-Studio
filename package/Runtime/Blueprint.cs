@@ -33,6 +33,7 @@ namespace Tilekin
         public bool classic;
         public bool visible = true, locked, lockColor, flip, internalLines;
         public int tint;
+        public int protectedSettings;
         public bool flat;
         public int choice, seed, opacity = 100, hue, saturation, brightness, contrast, temperature;
         public int density = 35, width = 2, roughness = 30, radius = 4, sharpness = 50, erosion = 10;
