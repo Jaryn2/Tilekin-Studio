@@ -89,6 +89,13 @@ namespace Tilekin.Editor
                 Tour(draft,pickedTour);ResetPanels();BackToDesign();ResumeAdvanced();GoTab(0);view=0;advancedControls=false;GUIUtility.ExitGUI();
             }
             Note("Your current Advanced design gets a checkpoint. Classic stays separate.");
+            Title("Example installer");
+            installMask=EditorGUILayout.MaskField("Designs",installMask,TourNames);
+            if(Btn("Select this example"))installMask=1<<pickedTour;
+            using(new EditorGUI.DisabledScope((installMask&1023)==0))
+                if(Btn("Install selected designs…"))Run(()=>{string folder=Parent();if(folder!=null)InstallExamples(folder,installMask);});
+            Note("Creates editable design assets in a new folder. Open them from Projects.");
+            Title("Scenes and palettes");
             if(Btn("Build Unity scene and palette"))Run(()=>BuildTours(pickedTour));
             if(Btn("Build all ten scenes…"))Run(()=>BuildTours(-1));
             Note("Builds into a new folder in Assets. Double-click a saved scene to explore it.");

@@ -72,7 +72,7 @@ namespace Tilekin.Editor
         {
             var r=new Rect(x,y,w,44);
             PaintBox(r,Selected,Rule);
-            if(w>655)Label(new Rect(x+12,y,w-326,44),"Follow the highlights to make your first tileset.",13,Chalk,true);
+            if(w>655)Label(new Rect(x+12,y,w-326,44),"New to Tilekin? Choose a lesson or explore a sample.",13,Chalk,true);
             float l=x+w-310;
             if(KeyButton(new Rect(l,y+7,154,30),"Choose a tutorial",false,"Follow the highlighted controls",Jade))BeginLesson();
             if(KeyButton(new Rect(l+159,y+7,99,30),"Examples")){DismissWelcome();FromHome(Showcase);}
@@ -117,9 +117,10 @@ namespace Tilekin.Editor
             {
                 if(findQuery.Trim().Split(' ').All(t=>name.IndexOf(t,StringComparison.OrdinalIgnoreCase)>=0||t.Equals("water",StringComparison.OrdinalIgnoreCase)&&name.Contains("Ripples")||t.Equals("slope",StringComparison.OrdinalIgnoreCase)&&name.Contains("Rise %")))rows.Add((name,id,go));
             }
-            for(int i=0;i<Finder;i++){int j=i;Add(Desks[j],DeskIcons[j],()=>NavigateDesk(j));}
+            for(int i=0;i<Desks.Length;i++){if(i==Finder)continue;int j=i;Add(Desks[j],DeskIcons[j],()=>NavigateDesk(j));}
             for(int i=0;i<Sections.Length;i++){int j=i;Add("Editor   /   "+Sections[j],StackGlyph,()=>{BackToDesign();GoTab(j);});}
             Add("Save design",FolderGlyph,()=>Run(SaveDesign));Add("Tutorials",Book,BeginLesson);
+            Add("Export assistant",10,StartAssistant);Add("Save portable project",FolderGlyph,()=>Run(SavePortable));
             Add("Checkpoint",ClockGlyph,()=>Run(()=>Checkpoint(D.title)));
             Add("Undo",ClockGlyph,Undo.PerformUndo);Add("Redo",ClockGlyph,Undo.PerformRedo);
             Add("User guide",Book,OpenGuide);Add("Version manager",LayoutGlyph,VersionManager.Open);

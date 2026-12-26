@@ -1,5 +1,16 @@
 # Changelog
 
+## 8.0.0-beta.5
+
+- Compare two designs on the same map. Drag the divider, mark changed pixels and check scale, light, collisions and repeated fills.
+- Pair Workshop examples, return to recent controls, favorite settings and try combinations with a checkpoint.
+- Review the seven export stages, save presets and cancel generation before committing a palette.
+- Organize versions with local tags and folders. Save portable projects with imported pixels and drawing layers.
+- Search lessons, resume an unfinished practice session and try challenges with hints hidden.
+- Detach the pixel canvas, draw across seams, pulse onion skins and preview color differences.
+- Added searchable offline help, optional update checks, selective example installation and an expanded illustrated guide.
+- Refined shared controls, light theme, reduced motion, keyboard bindings, preview memory and compatibility checks.
+
 ## 8.0.0-beta.4
 
 - Added 20 interactive tutorials with 77 new actions. Browse 24 lessons under Start here, Terrain, Effects and Unity.

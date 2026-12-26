@@ -82,7 +82,7 @@ namespace Tilekin.Editor
         }
         void BeginLesson()
         {
-            pendingPractice=-1;choosingLesson=true;lessonScroll=Vector2.zero;Repaint();
+            pendingPractice=-1;lessonQuery="";practiceChallenge=false;choosingLesson=true;lessonScroll=Vector2.zero;Repaint();
         }
         // Preview real generated pixels. Keep this separate from the active draft and its caches.
         Texture2D LessonTile(int id,int frame=0)
@@ -169,18 +169,25 @@ namespace Tilekin.Editor
             }
             bool restore=File.Exists(returnCheckpoint);
             float groupWidth=(width+5)/LessonGroups.Length;
-            int count=0,finished=0;
+            int count=0,finished=0,recommend=-1;
             for(int i=0;i<LessonGroups.Length;i++)
             {
                 if(KeyButton(new Rect(left+i*groupWidth,54,groupWidth-5,30),LessonGroups[i],lessonGroup==i,"",null,narrow?11:13))
-                {lessonGroup=i;lessonScroll=Vector2.zero;Repaint();}
+                {lessonQuery="";lessonGroup=i;lessonScroll=Vector2.zero;Repaint();}
             }
-            for(int i=0;i<Lessons.Length;i++)if(Lessons[i].group==lessonGroup)
-            {count++;if(EditorPrefs.GetBool(CompletedKey(i)))finished++;}
-            Label(new Rect(left+144,16,width-231,30),finished+" / "+count+(width<325?"":" complete"),12,Faint);
-            float top=94,footer=restore?54:0;
-            float artHeight=narrow||h-footer<495?0:Mathf.Clamp((h-top-footer)/2-142,72,148);
-            float stride=narrow?132:142+artHeight;
+            float top=LessonSearch(left,width,91,narrow);
+            for(int i=0;i<Lessons.Length;i++)
+            {
+                bool completed=EditorPrefs.GetBool(CompletedKey(i));
+                if(completed)finished++;
+                if(MatchesLesson(i)){count++;if(!completed&&recommend<0)recommend=i;}
+            }
+            Label(new Rect(left+144,16,width-231,30),finished+" / "+Lessons.Length+(width<325?"":" complete"),12,Faint);
+            float footer=restore?54:0;
+            h=Mathf.Max(h,top+footer+65);
+            if(count==0)Label(new Rect(left,top,width,34),"No lessons found. Try water, edges or palette.",12,Faint);
+            float artHeight=narrow||h-footer<495?0:Mathf.Clamp((h-top-footer)/2-164,68,144);
+            float stride=narrow?150:164+artHeight;
             int columns=narrow?1:width>=920?3:2;
             float total=stride*((count+columns-1)/columns);
             float restoreY=Mathf.Min(h-48,top+total+4);
@@ -191,7 +198,7 @@ namespace Tilekin.Editor
             for(int i=0;i<Lessons.Length;i++)
             {
                 var info=Lessons[i];
-                if(info.group!=lessonGroup)continue;
+                if(!MatchesLesson(i))continue;
                 var r=new Rect((slot%columns)*(cardWidth+10),(slot/columns)*stride,cardWidth,stride-10);
                 slot++;
                 bool onScreen=r.yMax>=lessonScroll.y&&r.y<=lessonScroll.y+h-top-footer;
@@ -207,7 +214,12 @@ namespace Tilekin.Editor
                 GUI.Label(new Rect(r.x+13,r.y+36,r.width-24,narrow?50:49),info.summary,note);
                 float y=r.yMax-33;
                 bool done=EditorPrefs.GetBool(CompletedKey(i));
-                string label=done?"Replay  ›":"Start  ›";
+                string label=done?"Replay  ›":recommend==i?"Next up  ›":"Start  ›";
+                string level=Level(i);
+                int minutes=info.steps.Length+(level=="Advanced"?2:0);
+                Label(new Rect(r.x+13,y-22,r.width-25,20),level+"    ·    About "+minutes+" min",11,Faint);
+                if(EditorPrefs.GetBool(CompletedKey(i)+".challenge"))
+                    Label(new Rect(r.xMax-118,y-22,105,20),"Challenge ✓",11,Aqua,true,TextAnchor.MiddleRight);
                 Label(new Rect(r.x+13,y,r.width-90,24),info.steps.Length+" steps   ·   "+info.project,11,Honey,true);
                 Label(new Rect(r.xMax-80,y,66,24),label,12,Aqua,true,TextAnchor.MiddleRight);
             }
@@ -219,6 +231,7 @@ namespace Tilekin.Editor
             }
             if(choice>=0)
             {
+                GUI.FocusControl(null);EditorGUIUtility.editingTextField=false;
                 if(hasDraft&&PracticeSet(choice)){pendingPractice=choice;Repaint();}
                 else Run(()=>StartLesson(choice));
                 GUIUtility.ExitGUI();
@@ -229,6 +242,7 @@ namespace Tilekin.Editor
         void StartLesson(int id)
         {
             if(PracticeSet(id)&&!ConfirmCanvas())return;
+            SaveLessonResume();challengeMode=practiceChallenge;
             practicePalette=null;
             lessonGroup=Lessons[id].group;
             lessonCheckpoint=hasDraft;

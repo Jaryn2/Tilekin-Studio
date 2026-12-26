@@ -135,7 +135,7 @@ namespace Tilekin.Editor
         static readonly string[] RuleHelp={"Rule Tile","Connections","Interior fills","Rule animation","Test neighbors","Custom rules"};
         bool Section(string title,bool initial=true)
         {
-            var id=workPage+"/"+title;
+            var id=(workshop?workPage:-(tab+1))+"/"+title;
             if(reveal||WorkshopTour&&lessonReveal&&workPage==CurrentLesson.page)
             {
                 if(initial)folds.Remove(id);else folds.Add(id);
@@ -382,7 +382,7 @@ namespace Tilekin.Editor
             SearchBox(new Rect(x+left+8,top,w-left-layout-8,31));
             if(workshop)
             {
-                if(KeyButton(new Rect(x+w-66,top,30,31),"★",false,"Favorite settings"))StarMenu();
+                if(KeyButton(new Rect(x+w-66,top,30,31),"★",false,"Favorites, recent settings and tutorials"))StarMenu();
                 var button=new Rect(x+w-32,top,32,31);
                 if(NavButton(button,"",LayoutGlyph,false,"Workshop layout"))NavMenu(button,true);
             }

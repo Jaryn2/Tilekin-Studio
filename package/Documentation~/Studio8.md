@@ -2,6 +2,52 @@
 
 Start in **Tools → Tilekin → Studio**. Back up your project before changing versions. A public test build may write settings that a previous release does not understand. Use a copy of your project to test upgrades.
 
+## What’s new in Beta 5
+
+### Compare a change
+
+Open Advanced and choose **Compare** above the map. Choose **Pin current set**, return to the editor and move a slider. Open Compare again. Drag the vertical divider, use its slider or choose **Side by side**. **Changed pixels** marks different pixels in pink when both images match in size and projection. To isolate a slider adjustment, choose **Show changes since** for the last captured control. Comparisons use the current map and frame 1. The pin lasts until you close the window.
+
+### Try a different environment
+
+Choose the map, season and time of day. Cycle daylight steps through four lighting phases. Scroll to zoom, Alt-drag to pan and choose Fit to reset. Place a player with the column, row and height controls. Collision outlines and matching adjacent fill IDs marked with an equals sign appear on the current side. These previews leave exported artwork unchanged.
+
+### Compare Workshop settings
+
+In Advanced, use **Tools → Workshop** for large sample tiles. Click a setting to see a related control or choose **Pair** to pick the second setting. Numbers show sample endpoints and descriptive captions show examples. Freeze stops the animated wipe. Use **Edit setting** to open that control in the editor. Switch off Relevant only to browse settings that require another option first.
+
+### Customize faster
+
+Right-click a Workshop slider to favorite it, open a lesson or pin a design. Double-click the slider label to restore its value from when you first opened that control on this design. An amber mark and reset arrow indicate an edit. **Apply and compare** saves a checkpoint before trying a combination. Check weather in Unity Play Mode with World Effects.
+
+### Use the export assistant
+
+Choose **Advanced → Tools → Export assistant**. Select a new Unity set, an existing palette, a PNG or another format. Set the layout and behavior. Presets store destination, folder, name template, layout, spacing, rules, lighting, split maps, JSON and default collision. Animation timing stays with the design. Other formats use a compact grid. Aseprite ignores spacing.
+
+### Check the result
+
+Review warnings, inspect the preview and read the file list. Only confirm an append when the correct palette is selected. Cancellation is available during generation before the palette is written. Unity may need to finish an individual import before the next cancellation point. Finish opens the palette, output folder or sample prefab. Quick export is still available in the editor.
+
+### Keep your projects
+
+Use **Projects** to name checkpoints and browse recent assets, History, Presets and visual Undo. Assign a local folder or tags under the selected record. Compare an Advanced version with the current draft before restoring. History includes rolling recovery copies. **File → Save portable project** embeds design pixels, imports, the current scratch bitmap, drawing layers and map. Unity prefabs, sounds and material links require the matching assets with their original GUIDs. A tracing reference is temporary.
+
+### Learn at your own pace
+
+Search across all 24 lessons by title, action or level. Each category recommends the next incomplete lesson. Durations are estimates. Turn on **Challenge** to practice without the pointer. **Show me** reveals a hint. Close a lesson with × and use Resume in Tutorials to reopen the latest unfinished practice snapshot in this project. Resuming backs up your current draft.
+
+### Work across seams
+
+Open **Pixels → Detach canvas** to draw in a second window. Keep Pixels open in the main editor to access the inspector. Turn on **Neighbors** and **Wrap** to draw through a seam with Pencil, Erase or Stamp. Mirror controls show axes. Use selection handles or one-pixel nudge buttons. Color previews are approximations and leave the original pixels intact. Reference and comparison controls include opacity and a draggable divider. With animation enabled, try Pulse ghost. Remap tools and strokes in Settings.
+
+### Find help and samples
+
+Choose **Search help** on Home to browse the installed guides and changelog. **Check for updates** sends a request to the public GitHub releases API only when clicked. It does not install anything. Copy diagnostics to the clipboard for support. In Examples, select designs to install as editable assets. Scene generation is a separate action.
+
+### Control preview performance
+
+Use Settings to change performance, reduce motion or clear the preview cache. Lower performance modes slow live slider refreshes and retain fewer rendered frames. Some animations still need all source frames to draw neighboring cells correctly.
+
 ## First launch
 
 Open **Tools → Tilekin → Tutorials**. You can also choose **Choose a tutorial** on the welcome strip or **Tutorials** on Home. **Show me** brings a hidden control back. **Back** keeps your edits and **Skip** moves on. Close with × to keep editing. A tutorial shows Replay after you complete every action.

@@ -32,7 +32,7 @@ namespace Tilekin.Editor
             for(int i=0;i<result.Length;i++){token.ThrowIfCancellationRequested();result[i]=loom.Sheet(i);}
             return result;
         }
-        static int[] Padded(int[][] frames,int n,int gap)
+        internal static int[] Padded(int[][] frames,int n,int gap)
         {
             int w=8*(n+gap)-gap;
             var pixels=Enumerable.Repeat(-1,w*(frames.Length*8*(n+gap)-gap)).ToArray();

@@ -42,7 +42,7 @@ namespace Tilekin.Editor
                 EditorGUIUtility.AddCursorRect(r,MouseCursor.Link);
             }
             bool click=Activate(r,hint);
-            ControlFace(r,chosen,hover,hover&&GUIUtility.hotControl!=0,background);
+            StudioFace(r,chosen,hover,hover&&GUIUtility.hotControl!=0,background);
             if (text.Length>0) Label(r,text,font,!GUI.enabled ? Faint : chosen ? Aqua : Chalk,true,TextAnchor.MiddleCenter);
             return click;
         }
@@ -301,7 +301,8 @@ namespace Tilekin.Editor
             float x=12,w=width-24, col=(w+4)/4;
             float y=41;
             if(KeyButton(new Rect(x+w-64,8,64,26),"Map",false,"Open the map sandbox"))NavigateDesk(Sandbox);
-            if(KeyButton(new Rect(x,8,w-69,26),folded?"+   Starting sets    /    "+Layouts[CurrentLayout]:"−   Hide starting sets"))
+            if(KeyButton(new Rect(x+w-150,8,81,26),"Compare",false,"Pin a design or inspect changed pixels"))NavigateDesk(CompareDesk);
+            if(KeyButton(new Rect(x,8,w-155,26),folded?"+   Starting sets":"−   Hide sets"))
             {
                 if(shortTab||workshop)showStartingSets=!showStartingSets;
                 else foldShelf=!foldShelf;

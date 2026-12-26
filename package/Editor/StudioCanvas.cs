@@ -105,15 +105,19 @@ namespace Tilekin.Editor
                 GUI.DrawTexture(new Rect(tile.x+x*size,tile.y+y*size,size,size),pixelTex);
             GUI.DrawTexture(tile,pixelTex);Onions(tile);DrawingGuides(tile);
             if(grid&&size/canvas.size>=4)Lines(tile,canvas.size,canvas.size);
-            Border(tile,Aqua);
+            Border(tile,Aqua);MirrorGuides(tile);
             var e=Event.current;
             if(bounds.Contains(e.mousePosition)||dragging||resizing)PixelEvent(tile);
-            if(tile.Contains(e.mousePosition)&&bounds.Contains(e.mousePosition)&&tool!=Tool.Move&&tool!=Tool.Select)
+            if((tile.Contains(e.mousePosition)||repeatView&&wrap)&&bounds.Contains(e.mousePosition)&&tool!=Tool.Move&&tool!=Tool.Select)
             {
                 float unit=size/canvas.size;
                 var p=(e.mousePosition-tile.position)/unit;
                 var brush=new Rect(tile.x+(Mathf.Floor(p.x)-brushSize/2)*unit,tile.y+(Mathf.Floor(p.y)-brushSize/2)*unit,brushSize*unit,brushSize*unit);
-                Border(brush,Color.black,3);Border(brush,Color.white);
+                void Mark(Rect b){Border(b,Color.black,3);Border(b,Color.white);}
+                Mark(brush);
+                var flip=brush;flip.x=2*tile.center.x-brush.xMax;
+                if(mx)Mark(flip);
+                if(my){brush.y=flip.y=2*tile.center.y-brush.yMax;Mark(brush);if(mx)Mark(flip);}
             }
             if(e.type==EventType.MouseMove)Repaint();
             GUI.EndGroup();
@@ -126,9 +130,10 @@ namespace Tilekin.Editor
             {
                 bool right=i%2==1,bottom=i>=2;
                 var h=new Rect(tile.x+(right?r+1:l)*unit-5,tile.y+(bottom?b+1:t)*unit-5,10,10);
-                PaintBox(h,Aqua,Back);
-                EditorGUIUtility.AddCursorRect(h,MouseCursor.ResizeUpLeft);
-                if(h.Contains(e.mousePosition)&&e.type==EventType.MouseDown&&e.button==0)
+                var hit=new Rect(h.x-3,h.y-3,16,16);
+                PaintBox(h,hit.Contains(e.mousePosition)?Honey:Aqua,Back);
+                EditorGUIUtility.AddCursorRect(hit,right==bottom?MouseCursor.ResizeUpLeft:MouseCursor.ResizeUpRight);
+                if(hit.Contains(e.mousePosition)&&e.type==EventType.MouseDown&&e.button==0)
                 {
                     resizeFixed=new Vector2Int(right?l:r,bottom?t:b);
                     resizeStart=new Vector2Int(l,t);resizeEnd=new Vector2Int(r,b);resizing=true;e.Use();

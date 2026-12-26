@@ -20,7 +20,7 @@ namespace Tilekin.Editor
 
         internal void GoHome()
         {
-            choosingLesson=false;BackToDesign();lesson=-1;SaveWorkspace(); FreeCards();
+            choosingLesson=false;BackToDesign();StopLesson(false);SaveWorkspace(); FreeCards();
             home=true; classicMode=creating=false; startScroll=Vector2.zero;
             painting=sourceDrag=dragging=false;
             Repaint();
@@ -28,7 +28,7 @@ namespace Tilekin.Editor
 
         void ResumeClassic()
         {
-            BackToDesign();lesson=-1;SaveWorkspace(); FreeCards();
+            BackToDesign();StopLesson(false);SaveWorkspace(); FreeCards();
             classicMode=classicStarted=true; home=creating=false;
             QueueSave(); Repaint();
         }
@@ -86,7 +86,7 @@ namespace Tilekin.Editor
             Label(new Rect(x+55,y+21,220,32),"Your workspaces",23,Chalk,true);
             float bar=narrow?w:417, start=x+w-bar, line=y+(narrow?62:12);
             if (NavButton(new Rect(start,line,bar*.36f-5,32),"Projects",FolderGlyph,false,"Recent designs, checkpoints and history"))NavigateDesk(Projects);
-            if (NavButton(new Rect(start+bar*.36f,line,bar*.28f-5,32),bar<400?"Guide":"User guide",Book,false,"Open the offline handbook")) OpenGuide();
+            if (NavButton(new Rect(start+bar*.36f,line,bar*.28f-5,32),bar<400?"Help":"Search help",Book,false,"Search installed guides, updates and tutorials"))NavigateDesk(HelpDesk);
             if (KeyButton(new Rect(start+bar*.64f,line,bar*.36f,32),bar<400?"Versions":"Version Manager",false,"",null,narrow?11:12)) VersionManager.Open();
 
             if (!classicCard)

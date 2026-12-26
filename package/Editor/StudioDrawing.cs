@@ -117,7 +117,7 @@ namespace Tilekin.Editor
                 var left=new Rect(r.x,r.y,r.width*splitImage,r.height);
                 EditorGUI.DrawRect(left,Back);
                 GUI.DrawTextureWithTexCoords(left,originalImage,new Rect(0,0,splitImage,1));
-                EditorGUI.DrawRect(new Rect(left.xMax,r.y,2,r.height),Honey);
+                DragDivider(r,ref splitImage);
             }
             if(region==null||region.Length!=canvas.pixels.Length||Event.current.type!=EventType.Repaint)return;
             float u=r.width/canvas.size;
@@ -130,7 +130,7 @@ namespace Tilekin.Editor
             bool shape=mode!=Stroke.Freehand;
             if(shape)Array.Copy(strokeStart,canvas.pixels,n*n);
             var from=shape?anchor:previous;
-            bool prune=!shape&&perfect&&tool==Tool.Pencil&&brushSize==1&&!mx&&!my&&!radial&&
+            bool prune=!wrap&&!shape&&perfect&&tool==Tool.Pencil&&brushSize==1&&!mx&&!my&&!radial&&
                 (previous-penultimate).sqrMagnitude==1&&(pos-previous).sqrMagnitude==1&&(pos-penultimate).sqrMagnitude==2;
             void Paint(int x,int y,int c)
             {

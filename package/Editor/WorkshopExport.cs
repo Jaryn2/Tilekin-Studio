@@ -75,7 +75,7 @@ namespace Tilekin.Editor
                 taken.Add(pos);
             }
         }
-        internal static void Maps(Blueprint d,SheetLayout layout,string prefix)
+        internal static void Maps(Blueprint d,SheetLayout layout,string prefix,Action<float,string> progress=null)
         {
             var s=d.tools;int n=d.size;
             var loom=new Loom(d);
@@ -105,6 +105,7 @@ namespace Tilekin.Editor
             string[] names={"Normal","Emission","Height","Occlusion","Alpha"};
             for(int i=0;i<names.Length;i++)
             {
+                progress?.Invoke(.7f+.24f*i/names.Length,"Rendering "+names[i]);
                 var path=prefix+" "+names[i]+".png";
                 File.WriteAllBytes(path,EncodeFrames(f=>Map(f,i),n,1,d.Frames,layout,null));
                 AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);

@@ -56,7 +56,7 @@ namespace Tilekin.Editor
             try
             {
                 EditorUtility.DisplayProgressBar("Tilekin", "Generating sprites and brush assets", .3f);
-                string result = StudioBuild(draft, parent,Layout);
+                string result = BuildChecked(draft,parent,Layout,null,Progress);
                 Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(result);
                 EditorGUIUtility.PingObject(Selection.activeObject);
                 ShowNotification(new GUIContent("Built " + result));

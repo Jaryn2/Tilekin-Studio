@@ -9,7 +9,7 @@ namespace Tilekin.Editor
 {
     public sealed partial class StudioWindow
     {
-        static readonly KeyCode[] DefaultKeys={KeyCode.B,KeyCode.E,KeyCode.G,KeyCode.R,KeyCode.I,KeyCode.S,KeyCode.M,KeyCode.T,KeyCode.F,KeyCode.Space,KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4,KeyCode.Alpha5,KeyCode.Alpha6,KeyCode.Alpha7,KeyCode.Alpha8,KeyCode.Alpha9,KeyCode.K};
+        static readonly KeyCode[] DefaultKeys={KeyCode.B,KeyCode.E,KeyCode.G,KeyCode.R,KeyCode.I,KeyCode.S,KeyCode.M,KeyCode.T,KeyCode.F,KeyCode.Space,KeyCode.Alpha1,KeyCode.Alpha2,KeyCode.Alpha3,KeyCode.Alpha4,KeyCode.Alpha5,KeyCode.Alpha6,KeyCode.Alpha7,KeyCode.Alpha8,KeyCode.Alpha9,KeyCode.K,KeyCode.F1,KeyCode.F2,KeyCode.F3,KeyCode.F4,KeyCode.F5,KeyCode.F6,KeyCode.F7,KeyCode.F8,KeyCode.F9,KeyCode.F10};
         KeyCode[] bindings;
         int listen=-1;
         int accent;
@@ -19,6 +19,7 @@ namespace Tilekin.Editor
         string resetId;
         void LoadComfort()
         {
+            lastSettings.Clear();lastSettings.AddRange(EditorPrefs.GetString(Pref("lastSettings"),"").Split('|').Where(t=>t.Contains("/")));
             LoadOptions();uiScale=Mathf.Clamp(EditorPrefs.GetFloat(Pref("zoom"),1),.8f,1.5f);
             editorSplit=EditorPrefs.GetFloat(Pref("split"),.45f);
             divider=EditorPrefs.GetFloat(Pref("deskSplit"),.54f);
@@ -39,11 +40,11 @@ namespace Tilekin.Editor
         void Theme()
         {
             Back=ColorOf(bright?0xe2ebf1:0x121820);Panel=ColorOf(bright?0xf7fafc:0x202932);
-            Card=ColorOf(bright?0xfafcff:0x303e4b);Rule=ColorOf(bright?0x869eaf:0x485969);
-            Chalk=ColorOf(bright?0x162630:0xf5f6ed);Faint=ColorOf(bright?0x41586a:0xb1c1cd);
+            Card=ColorOf(bright?0xfafcff:0x303e4b);Rule=ColorOf(bright?0x607a8f:0x566b7d);
+            Chalk=ColorOf(bright?0x162630:0xf5f6ed);Faint=ColorOf(bright?0x354f62:0xbacbd8);
             Honey=ColorOf(bright?0x844510:0xffd28a);
             Color tint=ColorOf(accent);
-            Aqua=bright?Color.Lerp(tint,Color.black,.62f):Color.Lerp(tint,Color.white,.24f);
+            Aqua=bright?Color.Lerp(tint,Color.black,.71f):Color.Lerp(tint,Color.white,.24f);
             Selected=Color.Lerp(Panel,tint,bright?.18f:.16f);
             Jade=bright?Color.Lerp(Color.white,tint,.4f):Color.Lerp(Back,tint,.34f);
             Clay=ColorOf(bright?0xffdfbf:0x66482e);AccessColors();
@@ -71,6 +72,11 @@ namespace Tilekin.Editor
             if(desk<0&&e.keyCode==KeyCode.Escape&&focusCanvas){focusCanvas=false;e.Use();Repaint();return;}
             int k=Array.IndexOf(bindings,e.keyCode);
             if(k<0)return;
+            if(k>=20)
+            {
+                if(tab==3&&desk<0){tool=Tool.Pencil;stroke=(Stroke)(k-20);selected=false;e.Use();Repaint();}
+                return;
+            }
             if(k>=10){e.Use();NavigateDesk(k-10);}
             if(k<8&&tab==3&&desk<0)tool=(Tool)k;
             else if(k==8){focusCanvas=!focusCanvas;advancedControls=deskControls=false;}
@@ -113,6 +119,9 @@ namespace Tilekin.Editor
         void StarMenu()
         {
             var menu=new GenericMenu();
+            menu.AddItem(new GUIContent("Workshop favorites and recent settings"),false,()=>ShowDesk(WorkshopDesk));
+            menu.AddItem(new GUIContent("Tutorial for this page"),false,LessonForPage);
+            menu.AddItem(new GUIContent("Enlarge this example"),false,()=>ShowDesk(WorkshopDesk));
             if(stars.Count==0)menu.AddDisabledItem(new GUIContent("Right-click a Workshop setting to add it"));
             foreach(var s in stars)
             {
@@ -139,11 +148,13 @@ namespace Tilekin.Editor
             if(simple!=easy){easy=simple;EditorPrefs.SetBool(Pref("easy"),easy);}
             Note("Beginner mode opens Guided when you enter Advanced. Choose Advanced there for all controls.");
             if(Btn("Browse tutorials"))BeginLesson();
+            if(Btn("Clear preview cache"))ReleasePreviews();
+            if(Btn("Help and updates"))NavigateDesk(HelpDesk);
             Title("Keyboard shortcuts");
             Note("Choose a key, then press its replacement. Escape cancels. Reused keys swap places.");
             for(int i=0;i<bindings.Length;i++)
             {
-                Row();GUILayout.Label(i<8?ToolLabels[i]:i==8?"Maximize canvas":i==9?"Play or pause":extraBindings[i-10]);
+                Row();GUILayout.Label(i<8?ToolLabels[i]:i==8?"Maximize canvas":i==9?"Play or pause":i>=20?"Stroke   /   "+(Stroke)(i-20):extraBindings[i-10]);
                 if(Btn(listen==i?"Press a key":bindings[i].ToString(),Width(112))){listen=i;GUI.FocusControl(null);}
                 End();
             }
@@ -157,10 +168,18 @@ namespace Tilekin.Editor
         T FieldMenu<T>(string name,T previous,ref Rect rect)
         {
             if(desk>=0||!advanced||home)return previous;
+            CheckLastField(name,rect);
             string key=watching?workPage+"/"+name:"editor/"+tab+"/"+active+"/"+name;
             if(!originals.ContainsKey(key))originals[key]=previous;
+            var input=Event.current;
+            if(GUI.enabled&&input.type==EventType.MouseDown&&input.button==0&&input.clickCount==2&&
+                rect.Contains(input.mousePosition)&&input.mousePosition.x<rect.x+EditorGUIUtility.labelWidth)
+            {
+                Undo.RecordObject(draft,"Reset "+name);resetId=key;input.Use();
+            }
             if(originals[key] is T original&&!EqualityComparer<T>.Default.Equals(original,previous)&&rect.width>215)
             {
+                EditorGUI.DrawRect(new Rect(rect.x-3,rect.y+3,2,rect.height-6),Honey);
                 var reset=new Rect(rect.xMax-24,rect.y,24,21);
                 rect.xMax-=28;
                 if(KeyButton(reset,"↶",false,"Restore "+name+" to "+original,null,14))resetId=key;
@@ -183,8 +202,13 @@ namespace Tilekin.Editor
                     menu.AddItem(new GUIContent("Reset "+name+" to "+originals[key]),false,()=>{
                         Undo.RegisterCompleteObjectUndo(draft,"Reset "+name);resetId=key;Repaint();
                     });
+                    menu.AddItem(new GUIContent("Pin design for comparison"),false,()=>{PinDesign(D,"Before "+name);ShowNotification(new GUIContent("Pinned. Edit the value and open Compare."));});
+                    if(lastFieldName==name&&lastFieldDesign!=null)
+                        menu.AddItem(new GUIContent("Highlight changes"),false,()=>{PinDesign(lastFieldDesign,"Before "+name);compareMode=2;ShowDesk(CompareDesk);});
                     if(watching)
                     {
+                        menu.AddItem(new GUIContent("Compare examples"),false,()=>{ShowDesk(WorkshopDesk);PickExample(page+"/"+name);});
+                        menu.AddItem(new GUIContent("Tutorial for this page"),false,LessonForPage);
                         bool on=stars.Contains(key);
                         menu.AddItem(new GUIContent(on?"Remove favorite":"Add to favorites"),false,()=>{
                             if(!stars.Remove(key))stars.Add(key);

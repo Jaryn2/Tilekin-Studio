@@ -33,7 +33,27 @@ namespace Tilekin.Editor
             s.normal.textColor = color; s.hover.textColor = color; return s;
         }
         internal static void Label(Rect rect, string text, int size, Color color, bool bold = false, TextAnchor align = TextAnchor.MiddleLeft)
-            => GUI.Label(rect, text, Font(size,color,bold,align));
+            {
+            if(rect.width<=0||rect.height<=0)return;
+            var style=Font(Math.Max(11,size),color,bold,align);
+            var content=new GUIContent(text);
+            if(!string.IsNullOrEmpty(text)&&style.CalcSize(content).x>rect.width)
+            {
+                content.tooltip=text;
+                while(style.fontSize>11&&style.CalcSize(content).x>rect.width)style.fontSize--;
+                if(style.CalcSize(content).x>rect.width&&rect.width>=28)
+                {
+                    int start=0,end=text.Length;
+                    while(start<end)
+                    {
+                        int mid=(start+end+1)/2;content.text=text.Substring(0,mid)+"…";
+                        if(style.CalcSize(content).x<=rect.width)start=mid;else end=mid-1;
+                    }
+                    content.text=text.Substring(0,start)+"…";
+                }
+            }
+            GUI.Label(rect,content,style);
+        }
         internal static bool ActionButton(Rect r, string title, bool accent = false, string hint = "")
         {
             if(string.IsNullOrEmpty(hint))hint=ToolHint(title);

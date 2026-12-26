@@ -109,7 +109,11 @@ namespace Tilekin.Editor
         T Explain<T>(string key,T previous,T value,int index=0)
         {
             if(!watching||!workshop)return value;
-            if(!pinned&&!EqualityComparer<T>.Default.Equals(previous,value))SelectExample(key,index);
+            if(!EqualityComparer<T>.Default.Equals(previous,value))
+            {
+                RememberSetting(key);
+                if(!pinned)SelectExample(key,index);
+            }
             var r=GUILayoutUtility.GetLastRect();
             TrackSetting(key,r);
             if(index==0)GuideSetting(key,r,!EqualityComparer<T>.Default.Equals(previous,value));
@@ -173,6 +177,7 @@ namespace Tilekin.Editor
             EditorGUI.DrawRect(r,Back);
             if(KeyButton(pin,pinned?"Unpin":"Pin",pinned,"Keep this preview while you adjust other settings",null,11))
             {pinned=!pinned;Repaint();}
+            if(Activate(new Rect(r.x,r.y,small?116:142,r.height),"Compare setting examples"))NavigateDesk(WorkshopDesk);
             if(Event.current.type!=EventType.Repaint)return;
             double now=EditorApplication.timeSinceStartup;
             if(exampleDirty||example==null||!beforeExample||!afterExample)
@@ -182,7 +187,7 @@ namespace Tilekin.Editor
                 WriteExample(ref beforeExample,example.left);
                 WriteExample(ref afterExample,example.right);
             }
-            if(example.motion!=null&&!paused)
+            if(example.motion!=null&&!paused&&!reduceMotion)
             {
                 WriteExample(ref afterExample,example.motion(now-exampleStart));
                 if(example.reference!=null)WriteExample(ref beforeExample,example.reference(now-exampleStart));

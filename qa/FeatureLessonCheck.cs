@@ -111,7 +111,7 @@ public static class FeatureLessonCheck
                 case 4:
                     Click(compact?325:920,68);phase++;break;
                 case 5:
-                    Click(compact?166:241,136);phase=1;break;
+                    Click(compact?166:241,190);phase=1;break;
                 case 3:
                     if((int)Read("lesson")!=-1)throw new Exception("Finish failed");
                     Debug.Log("Finished "+Counts.Sum()+" feature steps with "+errors+" errors");

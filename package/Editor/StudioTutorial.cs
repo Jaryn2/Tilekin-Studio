@@ -19,7 +19,7 @@ namespace Tilekin.Editor
 
         void VisitLesson(int index)
         {
-            lessonIndex=index;lesson=CurrentLesson.steps[index].id;
+            hintRequested=false;lessonIndex=index;lesson=CurrentLesson.steps[index].id;
             lessonDone=(lessonProgress&(1<<index))!=0;
             if(lesson==0)shelfPage=0;
             if(lesson==DrawSourcePixels&&FromTile&&System.Array.TrueForAll(InputPart.art.pixels,c=>c==sourceColor))
@@ -81,7 +81,11 @@ namespace Tilekin.Editor
         {
             if(lesson!=step||lessonDone)return;
             lessonProgress|=1<<lessonIndex;
-            if(lessonProgress==(1<<CurrentLesson.steps.Length)-1)EditorPrefs.SetBool(CompletedKey(course),true);
+            if(lessonProgress==(1<<CurrentLesson.steps.Length)-1)
+            {
+                EditorPrefs.SetBool(CompletedKey(course),true);
+                if(challengeMode)EditorPrefs.SetBool(CompletedKey(course)+".challenge",true);
+            }
             lessonDone=true;revealPasses=0;Repaint();
         }
 
@@ -114,6 +118,7 @@ namespace Tilekin.Editor
                 if(RuleTour&&!D.rules.omit&&NeedsPattern)text="Click Add rule from test first to create a custom rule.";
                 if(lesson==3&&desk==Gallery&&Frozen(cell))text="Use Inspect tile to select an unlocked tile, or skip this step.";
             }
+            if(HideHint)text="Challenge   ·   Try this action on your own. Show me reveals the next hint.";
             var style=Font(12,Faint);style.wordWrap=true;
             GUI.Label(new Rect(12,compact?27:25,(compact?w:end)-16,compact?34:33),text,style);
             float y=compact?63:16;
@@ -123,18 +128,18 @@ namespace Tilekin.Editor
                 lessonIndex==0?"Choose another tutorial":"Previous step, keeping your edits",null,11))
             {if(lessonIndex==0)BeginLesson();else VisitLesson(lessonIndex-1);GUIUtility.ExitGUI();}
             if(!lessonDone&&KeyButton(new Rect(x+unit+6,y,unit,30),"Show me",!lessonVisible,"Find the control for this step",null,11))
-            {RevealLesson();GUIUtility.ExitGUI();}
+            {hintRequested=true;RevealLesson();GUIUtility.ExitGUI();}
             if(lessonDone&&lessonIndex!=0&&KeyButton(new Rect(x+unit+6,y,unit,30),"Tutorials",false,"Choose a tutorial",null,11))
             {BeginLesson();GUIUtility.ExitGUI();}
             bool final=lessonIndex==steps.Length-1;
             string action=lessonDone?(final?"Finish":"Next"):"Skip";
             if(KeyButton(new Rect(x+2*unit+12,y,unit,30),action,lessonDone,lessonDone?"Continue the tutorial":"Continue without doing this step"))
             {
-                if(final)lesson=-1;else VisitLesson(lessonIndex+1);
+                if(final)StopLesson(true);else VisitLesson(lessonIndex+1);
                 Repaint();GUIUtility.ExitGUI();
             }
             if(KeyButton(new Rect(w-37,compact?3:16,29,30),"×",false,"End tutorial and keep editing"))
-            {lesson=-1;Repaint();GUIUtility.ExitGUI();}
+            {StopLesson(false);Repaint();GUIUtility.ExitGUI();}
             if(Event.current.type==EventType.Repaint){lessonClip=lessonTarget=default;lessonOrigin=GUIUtility.GUIToScreenPoint(Vector2.zero);}
         }
 
@@ -192,7 +197,7 @@ namespace Tilekin.Editor
                 if(r.width>12&&r.height>8)
                 {
                     lessonVisible=true;lessonSpot=r;
-                    DrawLessonFocus(area,lessonSpot);
+                    if(!HideHint)DrawLessonFocus(area,lessonSpot);
                 }
             }
             if(previous!=lessonVisible||lessonReveal)Repaint();

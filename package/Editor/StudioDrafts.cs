@@ -48,7 +48,7 @@ namespace Tilekin.Editor
             if (draft.map?.paint?.Length != 108 || D?.parts == null || D.parts.Count==0)
                 throw new InvalidDataException("Invalid Advanced draft.");
             D.Accept();Relink(draft,state.references);
-            ResetDrawing();drawing=state.inks??new DrawingStack();
+            lastFieldDesign=null;ResetDrawing();drawing=state.inks??new DrawingStack();
             if(drawing.layers==null||drawing.opacity==null||drawing.layers.Count!=drawing.opacity.Count||
                 drawing.layers.Count>12||drawing.layers.Count>0&&((uint)drawing.active>=drawing.layers.Count||
                 drawing.layers.Exists(t=>t==null||!t.Valid||t.size!=state.canvas?.size)))throw new InvalidDataException("Damaged drawing layers.");
@@ -82,7 +82,7 @@ namespace Tilekin.Editor
                 File.WriteAllText(temp,json);
                 if (File.Exists(path)) File.Replace(temp,path,path+".bak");
                 else File.Move(temp,path);
-                lastSnapshot=json; saveNotice=null;RotateBackup(json);
+                lastSnapshot=json; saveNotice=null;RotateBackup(json);SaveLessonResume();
                 SessionState.EraseString(SessionKey);
                 SessionState.EraseString("Tilekin.draft.v1");
             }

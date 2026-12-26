@@ -53,6 +53,8 @@ namespace Tilekin.Editor
                 case 11:case FolderGlyph:Box(1,2,4,2,gold);Box(1,4,10,7,soil);Box(1,5,10,5,gold);Box(1,5,10,1,paper);break;
                 case Sprout: Block(1,6,10,6);Box(5,3,2,3,leaf);Box(2,1,3,2,light);Box(3,3,2,1,leaf);
                     Box(7,1,3,2,leaf);Box(8,0,3,2,light);Box(7,3,2,1,leaf);Dot(4,10,sand);break;
+                case 24: Box(1,2,4,8,sea);Box(7,2,4,8,leaf);Box(5,0,2,12,gold);Box(4,5,4,2,paper);break;
+                case 25: for(int i=0;i<3;i++){Box(1,2+i*3,10,1,ice);Box(i==1?7:3,1+i*3,2,3,gold);}break;
                 case 23: Box(1,0,10,8,navy);Box(2,1,8,5,gold);Box(3,2,6,3,paper);Box(4,3,1,2,navy);Box(7,3,1,2,navy);Box(2,6,8,4,rose);Box(1,7,2,2,soil);Box(9,7,2,2,soil);Box(2,10,3,2,navy);Box(7,10,3,2,navy);break;
                 case 21: Box(1,4,10,5,lilac);Box(0,6,3,4,violet);Box(9,6,3,4,violet);Box(2,5,3,1,navy);Box(3,4,1,3,navy);Dot(7,6,gold);Dot(9,5,rose);break;
                 case 22: Box(1,2,10,8,sand);Box(2,3,8,6,sea);Box(7,4,2,2,gold);Block(2,6,5,3);break;
@@ -114,7 +116,7 @@ namespace Tilekin.Editor
                 if(selected||hover)EditorGUI.DrawRect(r,selected?Selected:Card);
                 if(selected)EditorGUI.DrawRect(new Rect(r.x,r.y+4,3,r.height-8),Aqua);
             }
-            else ControlFace(r,selected,hover,hover&&GUIUtility.hotControl!=0);
+            else StudioFace(r,selected,hover,hover&&GUIUtility.hotControl!=0);
             var icon=new Rect(r.x+9,r.center.y-9,18,18);
             if(text=="")icon.x=r.center.x-9;
             GUI.DrawTexture(icon,Glyph(glyph));

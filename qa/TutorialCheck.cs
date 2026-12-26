@@ -30,7 +30,7 @@ public static class TutorialCheck
                 Expect(-1);
                 Picker();phase++;break;
             case 1:
-                Click(course==1?550:course==2?861:240,course==3?443:130);phase++;break;
+                Click(course==1?550:course==2?861:240,course==3?455:190);phase++;break;
             case 2:
                 if((int)Read("pendingPractice")!=course)throw new Exception("Wrong practice set");
                 Click(652,405);phase++;break;
@@ -91,7 +91,7 @@ public static class TutorialCheck
             studio.Repaint();
             if(++tick%7!=0)return;
             int stage=tick/7;
-            if(stage==2){Click(300,130);return;}
+            if(stage==2){Click(300,190);return;}
             if(stage>16){Practice();return;}
             switch(stage==1?1:stage-1)
             {

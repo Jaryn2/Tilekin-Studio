@@ -186,7 +186,7 @@ namespace Tilekin.Editor
             const string parent="Assets/Tilekin Exports";
             if(!AssetDatabase.IsValidFolder(parent)) AssetDatabase.CreateFolder("Assets","Tilekin Exports");
             string dir=fromClassic ? TilesetExport.Build(classic.Draft,parent,Layout,target) :
-                TilesetExport.StudioBuild(draft,parent,Layout,target);
+                TilesetExport.BuildChecked(draft,parent,Layout,target,TilesetExport.Progress);
             return target ?? dir+"/"+Path.GetFileName(dir)+" Palette.prefab";
         }
 

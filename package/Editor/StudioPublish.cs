@@ -22,7 +22,7 @@ namespace Tilekin.Editor
             namePattern=EditorPrefs.GetString(Pref("pattern"),"{name}");
             if(EditorPrefs.GetString(Pref("lastTitle"),"")!=D.title)updateTarget=null;
             else if(!updateTarget)updateTarget=AssetDatabase.LoadAssetAtPath<TerrainBrush>(EditorPrefs.GetString(Pref("brush"),""));
-            completion=null;estimateRevision=-1;
+            assistantStep=-1;completion=null;estimateRevision=-1;
         }
         string ExportError()
         {
@@ -30,7 +30,7 @@ namespace Tilekin.Editor
             {
                 D.Accept();
                 if(string.IsNullOrWhiteSpace(namePattern)||string.IsNullOrWhiteSpace(OutputName))return "Add a name or use {name}.";
-                if(outputFolder!="Assets"&&(!outputFolder.StartsWith("Assets/",StringComparison.Ordinal)||!AssetDatabase.IsValidFolder(outputFolder)))
+                if((assistantStep<0||destination<2)&&outputFolder!="Assets"&&(!outputFolder.StartsWith("Assets/",StringComparison.Ordinal)||!AssetDatabase.IsValidFolder(outputFolder)))
                     return "Choose an existing project folder under Assets.";
                 if(!D.parts.Any(p=>p.visible))return "Enable a visible layer before building.";
                 if(D.size*8*D.Frames>SystemInfo.maxTextureSize&&SystemInfo.maxTextureSize>0)return "Reduce frame count or resolution to fit the texture limit.";
@@ -58,6 +58,19 @@ namespace Tilekin.Editor
                 }
             var box=new Rect(r.x,r.y+40,r.width,r.height-99);
             EditorGUI.DrawRect(box,Back);
+            if(assistantStep>=0&&destination==3&&exportView==0)
+            {
+                int n=D.size+spacing,atlasWidth=8*n-spacing,h=8*D.Frames*n-spacing;
+                var atlas=Thumb(14900+spacing,()=>{
+                    var render=new Loom(D);
+                    var frames=Enumerable.Range(0,D.Frames).Select(render.Sheet).ToArray();
+                    return Texture(ExchangeWriter.Padded(frames,D.size,spacing),atlasWidth);
+                });
+                GUI.DrawTexture(box,atlas,ScaleMode.ScaleToFit);
+                Label(new Rect(r.x,r.yMax-52,r.width,24),"Atlas.png   ·   "+atlasWidth+" × "+h+" px",13,Chalk,true);
+                Label(new Rect(r.x,r.yMax-27,r.width,22),"Compact atlas   /   "+spacing+" px spacing",12,Faint);
+                return;
+            }
             if(exportView==2)GUI.DrawTexture(box,MapTexture,ScaleMode.ScaleToFit);
             else
             {
@@ -123,7 +136,7 @@ namespace Tilekin.Editor
                     if(!AssetDatabase.IsValidFolder(parent+"/"+sub))parent=Folder(parent,sub);
                     else parent+="/"+sub;
                 }
-                FinishBuild(StudioBuild(temp,parent,Layout,palette),palette);
+                FinishBuild(BuildChecked(temp,parent,Layout,palette,Progress),palette);
             }
             finally{DestroyImmediate(temp);EditorUtility.ClearProgressBar();}
         }
@@ -158,6 +171,8 @@ namespace Tilekin.Editor
         bool exchange;
         void ExportOptions()
         {
+            if(assistantStep>=0){AssistantOptions();return;}
+            if(lesson<0&&completion==null&&Primary("Export assistant   ›")){StartAssistant();GUIUtility.ExitGUI();}
             if(completion!=null)
             {
                 Title("Export complete");Note(completion);

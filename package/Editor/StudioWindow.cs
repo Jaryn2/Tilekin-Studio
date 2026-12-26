@@ -59,6 +59,14 @@ namespace Tilekin.Editor
             ExampleAction(text,r);TrackSetting(text,r);
             bool clicked=KeyButton(r,text,false,"",null,12);
             if(watching||InspectorTour)GuideSetting(text,r,clicked);
+            if(!GUI.enabled&&r.Contains(Event.current.mousePosition))
+            {
+                if(text.Contains("canvas")||text=="Apply pixels")hoverMessage="Draw or load an image in Pixels first.";
+                else if(text.Contains("stamp"))hoverMessage="Save a component in Pixels to use it here.";
+                else if(text=="Paste settings")hoverMessage="Copy settings from a layer first.";
+                else if(text=="Load preset")hoverMessage="Choose a saved preset slot first.";
+                else if(text=="Earlier"||text=="Later")hoverMessage="There is no available layer in that direction.";
+            }
             if(!clicked)return false;
             GUI.changed=true; return true;
         }
@@ -78,6 +86,7 @@ namespace Tilekin.Editor
         int Slide(string label,int value,int min,int max)
         {
             var rect=EditorGUILayout.GetControlRect(false,22);
+            SliderHelp(label,rect,min,max);
             int v=FieldMenu(label,value,ref rect);
             int next=EditorGUI.IntSlider(rect,label,Mathf.Clamp(v,min,max),min,max);
             if(InspectorTour)GuideSetting(label,rect,next!=value);
@@ -105,6 +114,7 @@ namespace Tilekin.Editor
         static void Run(Action act)
         {
             try { act(); }
+            catch(OperationCanceledException){Debug.Log("Tilekin canceled the operation.");}
             catch (Exception e) when (!(e is ExitGUIException)) { if(Application.isBatchMode)throw;
                 EditorUtility.DisplayDialog("Tilekin could not finish", e.Message+"\n\nCheck your selection and destination, then try again.", "Close"); }
         }
@@ -150,7 +160,7 @@ namespace Tilekin.Editor
         void RefreshUndo() { QueueSave(); classic.Changed(); FreeCards(); sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
         void OnDisable()
         {
-            ReleaseDrawing();ClearThumbs();DisposeTexture(ref referenceMap);
+            SaveLessonResume();ClearNotebook();FreeCompare();ClosePixels();ReleaseDrawing();ClearThumbs();DisposeTexture(ref referenceMap);
             SceneView.duringSceneGui-=SceneCard; SceneView.RepaintAll();
             Undo.undoRedoPerformed -= RefreshUndo;
             SaveWorkspace(); classic.Release(); FreeCards();
@@ -171,7 +181,7 @@ namespace Tilekin.Editor
         void Invalidate() { revision++; exampleDirty=true; onionKey=null; dirty = true; Repaint(); }
         void ResetPanels()
         {
-            ResetDrawing();testMap=null;mapUndo.Clear();originals.Clear();unsavedCanvas=false;
+            lastFieldDesign=null;ResetDrawing();testMap=null;mapUndo.Clear();originals.Clear();unsavedCanvas=false;
             workshop=false;filterText="";targetSetting=null;reveal=false;priorTab=0;options.Clear();ClearMiniatures();junctionKey=null;
             browserLayer = -1; canvas = null; selected = false;
             active = 1; frame = 0; epoch = EditorApplication.timeSinceStartup; rightScroll = Vector2.zero;
@@ -190,6 +200,7 @@ namespace Tilekin.Editor
         double nextRender;
         void Update()
         {
+            TickPolish();
             if(desk==Playtest){TickPlay();if(saveAt>0&&EditorApplication.timeSinceStartup>=saveAt)SaveWorkspace();return;}
             if(!reduceMotion)TickExample();
             if(highlightUntil>0&&EditorApplication.timeSinceStartup>=highlightUntil)
@@ -211,6 +222,9 @@ namespace Tilekin.Editor
         {
             if (dirty || maps == null)
             {
+                if(dirty&&Event.current?.type==EventType.MouseDrag&&performance<2&&maps?.Length==D.Frames&&
+                    (uint)frame<maps.Length&&maps[frame]&&sheets[frame]&&EditorApplication.timeSinceStartup<previewAt)return;
+                previewAt=EditorApplication.timeSinceStartup+(performance==0?.12:.05);
                 Release(); loom = new Loom(D, season, light); maps = new Texture2D[D.Frames]; sheets = new Texture2D[D.Frames];
                 rawFrames = new int[D.Frames][];
                 mapTicks = Enumerable.Repeat(-1,D.Frames).ToArray();
@@ -222,6 +236,7 @@ namespace Tilekin.Editor
             // A held or reversed frame can have different neighbours on each tick.
             if (tick >= times.Length || times[tick] != frame) tick = Math.Max(0, Array.IndexOf(times, frame));
             int phase = D.syncStart ? frame : tick;
+            LimitFrames();
             if (maps[frame] && mapTicks[frame] == phase) return;
             int[] FrameAt(int f) => rawFrames[f] ?? (rawFrames[f] = loom.Sheet(f));
             if (varied != null && sheets[frame]) return;

@@ -11,8 +11,8 @@ namespace Tilekin.Editor
     public sealed partial class StudioWindow
     {
         const int Gallery=0, AnimationDesk=1, Sandbox=2, RuleDesk=3, Publish=4, Projects=5, Preferences=6;
-        static readonly string[] Desks={"Tiles","Timeline","Map","Rules","Export","Projects","Settings","Playtest","Examples","Find"};
-        static readonly int[] DeskIcons={GridGlyph,6,0,4,10,11,LayoutGlyph,21,22,Lens};
+        static readonly string[] Desks={"Tiles","Timeline","Map","Rules","Export","Projects","Settings","Playtest","Examples","Find","Compare","Workshop","Help"};
+        static readonly int[] DeskIcons={GridGlyph,6,0,4,10,11,LayoutGlyph,21,22,Lens,24,25,Book};
         int desk=-1,revision;
         bool pausedBeforeTools;
         internal static string ToolHint(string text)
@@ -58,6 +58,7 @@ namespace Tilekin.Editor
                 int id=i;menu.AddItem(new GUIContent(Desks[i]),desk==i,()=>ShowDesk(id));
             }
             menu.AddSeparator("");
+            menu.AddItem(new GUIContent("Export assistant"),false,StartAssistant);
             menu.AddItem(new GUIContent("Tutorials"),false,BeginLesson);
             menu.AddItem(new GUIContent("User guide"),false,OpenGuide);
             menu.ShowAsContext();
@@ -65,6 +66,8 @@ namespace Tilekin.Editor
         void FilesMenu()
         {
             var menu=new GenericMenu();
+            menu.AddItem(new GUIContent("Save portable project…"),false,()=>Run(SavePortable));
+            menu.AddItem(new GUIContent("Open portable project…"),false,()=>Run(OpenPortable));
             menu.AddItem(new GUIContent("Open JSON"),false,()=>Run(ImportDesign));
             menu.AddItem(new GUIContent("Share JSON"),false,()=>Run(Share));
             menu.AddItem(new GUIContent("Save checkpoint"),false,()=>Run(()=>Checkpoint(D.title)));
@@ -84,6 +87,9 @@ namespace Tilekin.Editor
             if(next==Publish)StartExport();
             if(next==Sandbox||next==RuleDesk)InitMap(next==RuleDesk);
             if(next==Gallery)paused=true;
+            if(next==WorkshopDesk)OpenNotebook();
+            if(next!=CompareDesk)FreeCompare();
+            if(next==HelpDesk)LoadHelp();
             if(next==RuleDesk||next==Sandbox)mapFrom=-1;
             Repaint();
         }
@@ -128,15 +134,19 @@ namespace Tilekin.Editor
             hoverMessage="";watching=false;
             EditorGUI.DrawRect(new Rect(0,0,w,h),Back);
             if(KeyButton(new Rect(10,10,82,32),home?"‹ Home":"‹ Editor",false,"Return to your draft"))DeskHome();
-            if(narrow||home||w<1120)
+            float menuWidth=narrow||home?w-202:Math.Min(215,w-680);
+            if(NavButton(new Rect(98,10,menuWidth,32),Desks[desk]+(home?"":"   ▾"),DeskIcons[desk],true)&&!home)ToolsMenu();
+            if(!narrow&&!home)
             {
-                if(NavButton(new Rect(98,10,w-202,32),Desks[desk]+(home?"":"   ▾"),DeskIcons[desk],true)&&!home)ToolsMenu();
-            }
-            else
-            {
-                float unit=Mathf.Min((w-207)/Desks.Length,132);
-                for(int i=0;i<Desks.Length;i++)
-                    if(NavButton(new Rect(100+i*unit,10,unit-4,32),Desks[i],DeskIcons[i],i==desk,Desks[i]))NavigateDesk(i);
+                float x=105+menuWidth;
+                int[] quick={Gallery,AnimationDesk,Sandbox,CompareDesk,Publish,Projects,HelpDesk};
+                float span=Mathf.Min(127,(w-x-104)/Math.Min(6,Mathf.Floor((w-x-104)/103)));
+                foreach(int id in quick)
+                {
+                    if(id==desk||x+span>w-103)continue;
+                    if(NavButton(new Rect(x,10,span-4,32),Desks[id],DeskIcons[id],false))NavigateDesk(id);
+                    x+=span;
+                }
             }
             if(KeyButton(new Rect(w-99,10,88,32),focusCanvas?"Restore":"Maximize",focusCanvas,"Hide the controls. Esc restores them.")){focusCanvas=!focusCanvas;deskControls=false;}
             float top=52;
@@ -148,7 +158,7 @@ namespace Tilekin.Editor
             {
                 if(e.type==EventType.MouseDown||e.type==EventType.MouseDrag||e.type==EventType.KeyDown)
                     Undo.RecordObject(draft,"Edit "+Desks[desk]);
-                if(desk<=Publish||desk==Playtest)Cache();
+                if(desk<=Publish||desk==Playtest||desk==CompareDesk)Cache();
             }
             using var changes=new EditorGUI.ChangeCheckScope();
             if(!one||!deskControls)
@@ -168,6 +178,9 @@ namespace Tilekin.Editor
                     case Playtest:PlayStage(area);break;
                     case Showcase:ExampleStage(area);break;
                     case Finder:FindStage(area);break;
+                    case CompareDesk:CompareStage(area);break;
+                    case WorkshopDesk:NotebookStage(area);break;
+                    case HelpDesk:HelpStage(area);break;
                 }
                 GUI.EndGroup();
             }
@@ -195,6 +208,9 @@ namespace Tilekin.Editor
                         case Playtest:PlayOptions();break;
                         case Showcase:ShowcaseOptions();break;
                         case Finder:FindOptions();break;
+                        case CompareDesk:CompareOptions();break;
+                        case WorkshopDesk:NotebookOptions();break;
+                        case HelpDesk:HelpOptions();break;
                     }
                 }
                 finally{EditorGUIUtility.labelWidth=old;}

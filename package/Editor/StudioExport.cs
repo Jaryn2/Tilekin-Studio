@@ -12,11 +12,16 @@ namespace Tilekin.Editor
     {
         public static byte[] StudioPng(Blueprint d, SheetLayout layout=null) => StudioFrames(d,layout,null);
 
-        static byte[] StudioFrames(Blueprint d, SheetLayout layout,int[] changes)
+        static byte[] StudioFrames(Blueprint d, SheetLayout layout,int[] changes,Action<float,string> progress=null)
         {
             d.Accept();
             var loom=new Loom(d);
-            return EncodeFrames(loom.Sheet,d.size,1,d.Frames,layout??SheetLayout.Hollow,changes);
+            int[] Frame(int i)
+            {
+                progress?.Invoke(.05f+.35f*i/d.Frames,"Drawing frame "+(i+1)+" of "+d.Frames);
+                return loom.Sheet(i);
+            }
+            return EncodeFrames(Frame,d.size,1,d.Frames,layout??SheetLayout.Hollow,changes);
         }
         public static string Folder(string parent, string name)
         {
@@ -78,16 +83,39 @@ namespace Tilekin.Editor
             return asset;
         }
         public static string StudioBuild(StudioDesign source, string parent, SheetLayout layout=null, string palettePath=null)
+            =>BuildChecked(source,parent,layout,palettePath,null);
+
+        internal static void Progress(float fraction,string task)
+        {
+            if(!Application.isBatchMode&&EditorUtility.DisplayCancelableProgressBar("Tilekin Studio",task,fraction))
+                throw new OperationCanceledException();
+        }
+        internal static string BuildChecked(StudioDesign source,string parent,SheetLayout layout,string palettePath,Action<float,string> progress)
         {
             layout ??= SheetLayout.Hollow;
             var d = source.design; d.Accept();
             string dir = Folder(parent, d.title), prefix = dir + "/" + Path.GetFileName(dir);
+            try
+            {
+                return WriteChecked(source,layout,palettePath,progress,dir,prefix);
+            }
+            catch(OperationCanceledException)
+            {
+                // Checkpoints only run before the target palette is touched.
+                AssetDatabase.DeleteAsset(dir);throw;
+            }
+        }
+        static string WriteChecked(StudioDesign source,SheetLayout layout,string palettePath,Action<float,string> progress,string dir,string prefix)
+        {
+            var d=source.design;
             var copy = Object.Instantiate(source); copy.hideFlags = HideFlags.None;
             AssetDatabase.CreateAsset(copy, prefix + " Design.asset");
             var changes=new int[Connections.Cells];
-            File.WriteAllBytes(prefix + ".png", StudioFrames(d,layout,changes));
+            File.WriteAllBytes(prefix + ".png", StudioFrames(d,layout,changes,progress));
+            progress?.Invoke(.43f,"Slicing the sprite sheet");
             bool hasBase = d.HasBackground;
             var raw = Slice(prefix + ".png", d.size, d.Frames, hasBase, d.Ppu, d, layout);
+            progress?.Invoke(.6f,"Preparing connected brushes");
             var cells = SeasonPlayer.Order(d, raw.Select(c => c.frames).ToArray());
             if(d.tools.customFriction)
             {
@@ -103,13 +131,14 @@ namespace Tilekin.Editor
             var rule = Rules(d, tile); if(rule)AssetDatabase.CreateAsset(rule, prefix + " Rules.asset");
             var motion=PaintAnimation(prefix,tile,changes);
             MakePrefab(prefix + " Sample.prefab", source.map, tile, bg, false, copy);
-            WritePalette(prefix,palettePath,layout,tile,bg,copy,rule,motion);
-            if(d.tools.lighting)Maps(d,layout,prefix);
+            if(d.tools.lighting)Maps(d,layout,prefix,progress);
             if(d.tools.manifest)
             {
                 File.WriteAllText(prefix+" Settings.json",JsonUtility.ToJson(d,true));
                 AssetDatabase.ImportAsset(prefix+" Settings.json");
             }
+            progress?.Invoke(.95f,"Ready to write the palette");
+            WritePalette(prefix,palettePath,layout,tile,bg,copy,rule,motion);
             AssetDatabase.SaveAssets(); return dir;
         }
     }

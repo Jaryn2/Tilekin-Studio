@@ -35,7 +35,7 @@ namespace Tilekin.Editor
             if (paintDirty || !pixelTex)
             {
                 if (pixelTex) DestroyImmediate(pixelTex);
-                pixelTex = Texture(Composite().pixels, canvas.size); paintDirty = false;
+                pixelTex = Texture(DisplayPixels(), canvas.size); paintDirty = false;
             }
             CanvasBar();
             float w = Mathf.Max(180, Mathf.Min(pixelWidth,pixelHeight));
@@ -50,6 +50,7 @@ namespace Tilekin.Editor
             mx = GUILayout.Toggle(mx, "Mirror X", "Button"); my = GUILayout.Toggle(my, "Mirror Y", "Button"); End();
             Row(); if (Btn("Rotate 90°")) TransformPixels(false, false, true);
             if (Btn("Flip X")) TransformPixels(true, false, false); if (Btn("Flip Y")) TransformPixels(false, true, false); End();
+            if(repeatView)Note(wrap?"Draw across the seam with Pencil, Erase or Stamp.":"Enable Wrap to paint across neighboring tiles.");
             Note("Scroll to zoom. Alt-drag to pan. Right-click to sample. Drag selection corners to resize or use Move.");
             Note("The canvas is a scratch copy. Apply it or save a component before loading another tile.");
         }
@@ -58,7 +59,12 @@ namespace Tilekin.Editor
         {
             int n = canvas.size;
             var e = Event.current;
-            int x = Mathf.Clamp((int)((e.mousePosition.x - r.x) / r.width * n), 0, n - 1), y = Mathf.Clamp((int)((e.mousePosition.y - r.y) / r.height * n), 0, n - 1);
+            bool tiled=repeatView&&wrap&&(tool==Tool.Pencil||tool==Tool.Erase||tool==Tool.Stamp);
+            var local=(e.mousePosition-r.position)*(n/r.width);
+            int x=Mathf.FloorToInt(local.x),y=Mathf.FloorToInt(local.y);
+            bool continuous=tiled&&e.button==0&&(tool!=Tool.Pencil||stroke!=Stroke.SameColor&&stroke!=Stroke.Wand);
+            if(!tiled){x=Mathf.Clamp(x,0,n-1);y=Mathf.Clamp(y,0,n-1);}
+            else if(!continuous){x=(x%n+n)%n;y=(y%n+n)%n;}
             var pos = new Vector2Int(x, y);
             int left = Math.Min(start.x, end.x), top = Math.Min(start.y, end.y), right = Math.Max(start.x, end.x), bottom = Math.Max(start.y, end.y);
             if (selected)
@@ -80,7 +86,8 @@ namespace Tilekin.Editor
                 }
                 dragging = false; Repaint();
             }
-            if (!r.Contains(e.mousePosition)||e.alt||e.button==2) return;
+            if ((!tiled&&!r.Contains(e.mousePosition))||e.alt||e.button==2)return;
+            if(tiled&&!new Rect(r.x-r.width,r.y-r.height,3*r.width,3*r.height).Contains(e.mousePosition))return;
             if (e.type == EventType.MouseDown)
             {
                 if (e.button == 1 || tool == Tool.Pick) { color = canvas.pixels[x + n * y]; RememberInk(color);if (color < 0) { tool = Tool.Erase; color = 0; } e.Use(); Repaint(); return; }
@@ -116,7 +123,7 @@ namespace Tilekin.Editor
         {
             if (canvas == null || !canvas.Valid) LoadTile();
             Title(PieceName(cell)+"   ·   Frame "+(frame+1));
-            DrawingOptions();OnionPanel();
+            PixelExtras();DrawingOptions();OnionPanel();
             Title("Scratch bitmap");
             Row(); if (Btn("Blank")) Canvas(PixelTools.Blank(D.size));
             if (Btn("Load PNG")) Run(() => { var b = ReadPng(false); if (b != null) Canvas(b); });

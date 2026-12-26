@@ -206,8 +206,8 @@ namespace Tilekin.Editor
             bool hover = b.Contains(Event.current.mousePosition);
             if(string.IsNullOrEmpty(hint))hint=StudioWindow.ToolHint(label);
             bool hit=StudioWindow.Activate(b,hint);
-            StudioWindow.ControlFace(b,selected,hover,hover&&GUIUtility.hotControl!=0,color);
-            Text(b, label, selected ? Mint : White, center);
+            host.StudioFace(b,selected,hover,hover&&GUIUtility.hotControl!=0,color);
+            StudioWindow.Label(b,label,12,selected?Mint:White,true,TextAnchor.MiddleCenter);
             EditorGUIUtility.AddCursorRect(b, MouseCursor.Link);
             return hit;
         }

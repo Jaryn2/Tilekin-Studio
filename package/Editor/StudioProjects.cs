@@ -13,6 +13,7 @@ namespace Tilekin.Editor
         readonly List<string> records=new List<string>();
         readonly List<string> undoSteps=new List<string>(),undoLabels=new List<string>();
         int projectMode,chosenProject,projectPage,recordRevision=-1;
+        string[] folderList=Array.Empty<string>();
         string checkpointName="First pass",projectFilter="";
         bool onlyStars;
         string PresetRoot=>Path.Combine(DataRoot,"Presets");
@@ -42,6 +43,7 @@ namespace Tilekin.Editor
         string RecordLabel(string id)
         {
             if(id.StartsWith("#"))return undoLabels[int.Parse(id.Substring(1))];
+            if(id.StartsWith(Rotations+Path.DirectorySeparatorChar))return "Recovery   ·   "+File.GetLastWriteTime(id).ToString("MMM d   HH:mm:ss");
             if(id.EndsWith(".bak"))return "Previous autosave";
             var name=Path.GetFileNameWithoutExtension(id);
             int cut=name.IndexOf("  ",StringComparison.Ordinal);
@@ -66,9 +68,15 @@ namespace Tilekin.Editor
             {
                 var folder=projectMode==1?HistoryFolder:PresetRoot;
                 if(Directory.Exists(folder))records.AddRange(Directory.GetFiles(folder,"*.json").OrderByDescending(x=>x));
-                if(projectMode==1&&File.Exists(DraftPath+".bak"))records.Insert(0,DraftPath+".bak");
+                if(projectMode==1)
+                {
+                    if(File.Exists(DraftPath+".bak"))records.Insert(0,DraftPath+".bak");
+                    if(Directory.Exists(Rotations))records.AddRange(Directory.GetFiles(Rotations,"*.json").OrderByDescending(f=>f));
+                }
             }
-            records.RemoveAll(id=>(onlyStars&&projectMode!=3&&!IsFavorite(id))||RecordLabel(id).IndexOf(projectFilter,StringComparison.OrdinalIgnoreCase)<0);
+            folderList=projectMode==3?Array.Empty<string>():records.Select(id=>Property(id,"folder")).Where(s=>s!="").Distinct().OrderBy(s=>s).ToArray();
+            if(!folderList.Contains(filterFolder))filterFolder="";
+            records.RemoveAll(id=>filterFolder!=""&&Property(id,"folder")!=filterFolder||(onlyStars&&projectMode!=3&&!IsFavorite(id))||RecordSearch(id).IndexOf(projectFilter,StringComparison.OrdinalIgnoreCase)<0);
         }
         WorkspaceState ReadRecord(string id)=>JsonUtility.FromJson<WorkspaceState>(id.StartsWith("#")?undoSteps[int.Parse(id.Substring(1))]:File.ReadAllText(id));
         Texture2D ProjectImage(string id)
@@ -169,7 +177,7 @@ namespace Tilekin.Editor
         }
         void ProjectOptions()
         {
-            Title("Current draft");
+            Title("Current draft");Note(DraftStatus);RecordFolders();
             Note(D.title+"   ·   "+D.size+" px   ·   "+D.Frames+" frames");
             if(hasDraft)
             {
@@ -186,8 +194,12 @@ namespace Tilekin.Editor
                 string id=records[chosenProject];Note(RecordLabel(id));
                 Row();if(Btn(projectMode==0?"Open design":"Restore"))Run(()=>OpenRecord(id,false));
                 if(Btn("Duplicate"))Run(()=>OpenRecord(id,true));End();
+                RecordDetails(id);
                 if(projectMode!=3&&Btn(IsFavorite(id)?"Remove favorite":"Favorite")){EditorPrefs.SetBool(Pref("star."+id),!IsFavorite(id));RefreshProjects();}
             }
+            Title("Portable projects");
+            Note("Includes imported pixels, layers and scratch artwork. Unity object links need matching assets in the destination project.");
+            Row();if(Btn("Save portable…"))Run(SavePortable);if(Btn("Open portable…"))Run(OpenPortable);End();
             if(Btn("Browse tutorials"))BeginLesson();
         }
     }

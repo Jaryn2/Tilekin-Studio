@@ -205,6 +205,7 @@ namespace Tilekin.Editor
                 onionKey=key;
             }
             var old=GUI.color;float opacity=onionAlpha*.01f;
+            if(pulseGhosts&&!reduceMotion)opacity*=.56f+.44f*Mathf.Cos((float)EditorApplication.timeSinceStartup*4);
             GUI.color=showNext?new Color(1,.6f,.5f,opacity):new Color(.4f,1,1,opacity);
             GUI.DrawTexture(r,onionTex);
             if(bothGhosts&&D.Frames>2)
@@ -219,7 +220,8 @@ namespace Tilekin.Editor
         {
             Title("Onion skin");
             onion=Toggle("Show ghost",onion);
-            if(onion){bothGhosts=Toggle("Both sides",bothGhosts);if(!bothGhosts)showNext=Toggle("Next frame",showNext);onionAlpha=Slide("Opacity",onionAlpha,5,90);}
+            if(onion&&D.Frames<2)Note("Enable animation and add a second frame to see a ghost.");
+            if(onion){pulseGhosts=Toggle("Pulse ghost",pulseGhosts);bothGhosts=Toggle("Both sides",bothGhosts);if(!bothGhosts)showNext=Toggle("Next frame",showNext);onionAlpha=Slide("Opacity",onionAlpha,5,90);}
             Row();
             if(Btn("Previous cel")&&ConfirmCanvas()){frame=(frame+D.Frames-1)%D.Frames;LoadTile();}
             if(Btn("Next cel")&&ConfirmCanvas()){frame=(frame+1)%D.Frames;LoadTile();}End();
