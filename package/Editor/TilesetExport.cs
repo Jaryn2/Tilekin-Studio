@@ -178,7 +178,7 @@ namespace Tilekin.Editor
                         for(int i=0;i<patch.paint.Length;i++)
                         {
                             int x=i%Patch.Width,y=i/Patch.Width;
-                            map.SetTile(new Vector3Int(x,Patch.Height-1-y,0),standardTiles[patch.Index(x,y,studio.design.seed)]);
+                            map.SetTile(new Vector3Int(x,Patch.Height-1-y,0),standardTiles[patch.Index(x,y,studio.design)]);
                         }
                         if(studio.design.collision!=Collision.None)layer.AddComponent<TilemapCollider2D>();
                     }
@@ -233,6 +233,7 @@ namespace Tilekin.Editor
             if (!(parent == "Assets" || parent.StartsWith("Assets/", StringComparison.Ordinal)) ||
                 !AssetDatabase.IsValidFolder(parent)) throw new ArgumentException("Choose a folder inside Assets.");
             layout ??= SheetLayout.Hollow;
+            if(palettePath!=null)CheckTarget(palettePath,false);
             (source.recipe.rules ??= new RuleSettings()).Validate();
             string name = SafeName(source.title);
             string id = AssetDatabase.CreateFolder(parent, name);

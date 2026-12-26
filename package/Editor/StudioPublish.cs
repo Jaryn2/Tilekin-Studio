@@ -165,6 +165,7 @@ namespace Tilekin.Editor
             if(unsavedCanvas)Note("Apply your drawing first to include it.");
             using(new EditorGUI.DisabledScope(issue!=""))
             if(Btn("Export to new folder…",Height(32)))Run(()=>{
+                if(!ConfirmAppliedArt())return;
                 var parent=EditorUtility.OpenFolderPanel("Choose a destination","","");
                 if(parent.Length==0)return;
                 string folder=Path.Combine(parent,OutputName+" Exchange");
@@ -223,24 +224,25 @@ namespace Tilekin.Editor
                 if(Btn("Measure PNG size"))Run(()=>{encoded=StudioPng(D,Layout);estimateRevision=revision;LessonAction(MeasureSize);});
                 Spotlight(MeasureSize,GUILayoutUtility.GetLastRect());
                 var action=GUILayoutUtility.GetRect(1,34,GUILayout.ExpandWidth(true));
-                if(KeyButton(action,"Build Unity set",false,"Create a new folder. Existing exports stay intact.",Jade))Run(()=>{RememberOutput();PublishSet();});
+                if(KeyButton(action,"Build Unity set",false,"Create a new folder. Existing exports stay intact.",Jade))Run(()=>{if(!ConfirmAppliedArt())return;RememberOutput();PublishSet();});
                 Row();if(Btn("Append to palette"))Run(()=>{
                     var menu=new GenericMenu();var paths=ProjectPalettes();
-                    foreach(var path in paths)menu.AddItem(new GUIContent(path),false,()=>Run(()=>PublishSet(path)));
+                    foreach(var path in paths)menu.AddItem(new GUIContent(path),false,()=>Run(()=>{if(ConfirmAppliedArt())PublishSet(path);}));
                     if(paths.Length==0)menu.AddDisabledItem(new GUIContent("Build a palette first"));menu.ShowAsContext();
                 });
                 if(Btn("Save PNG"))Run(()=>{
+                    if(!ConfirmAppliedArt())return;
                     var path=EditorUtility.SaveFilePanel("Save sprite sheet",Path.GetFullPath(outputFolder),OutputName,"png");
                     if(path!=""){File.WriteAllBytes(path,StudioPng(D,Layout));AssetDatabase.Refresh();}
                 });End();
             }
             Title("Update painted artwork");
             updateTarget=(TerrainBrush)EditorGUILayout.ObjectField("Existing brush",updateTarget,typeof(TerrainBrush),false);
+            if(Btn("Restore previous export"))NavigateDesk(SafetyDesk);
             using(new EditorGUI.DisabledScope(!updateTarget))
             {
-                if(Btn("Restore previous export"))NavigateDesk(SafetyDesk);
                 if(Btn("Re-export artwork with backup",Height(29)))Run(()=>{
-                    if(!EditorUtility.DisplayDialog("Update painted tiles?",UpdateSet(draft,updateTarget,false)+"\nA backup is saved before replacing generated artwork and rules.","Update","Cancel"))return;
+                    if(!ConfirmAppliedArt()||!EditorUtility.DisplayDialog("Update painted tiles?",UpdateSet(draft,updateTarget,false)+"\nA backup is saved before replacing generated artwork and rules.","Update","Cancel"))return;
                     string result=UpdateSet(draft,updateTarget,true);
                     completedFolder=Path.GetDirectoryName(AssetDatabase.GetAssetPath(updateTarget)).Replace('\\','/');
                     completedPalette=EditorPrefs.GetString(Pref("palette."+completedFolder),completedFolder+"/"+Path.GetFileName(completedFolder)+" Palette.prefab");

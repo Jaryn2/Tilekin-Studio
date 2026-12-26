@@ -102,14 +102,14 @@ namespace Tilekin.Editor
             }
             float top=y+(narrow?105:69), row=y+h-(narrow?185:143);
             if(welcome){WelcomeBar(x,top,w);top+=50;}
+            if(NavButton(new Rect(x,top,w,34),"New project   ·   Start with a game type",Sprout,false,"Preview a set and build your first palette"))NavigateDesk(StartDesk);
+            top+=45;row+=45;
             float cardH=narrow?(row-top-24)/2:row-top-16;
             var first=new Rect(x,top,narrow?w:half,cardH);
             var second=narrow?new Rect(x,top+cardH+10,w,cardH):new Rect(x+half+16,top,half,cardH);
             bool left=WorkspaceCard(first,false,classicCard,classicStarted,classic.Draft.title,classic.Draft.recipe.Size,narrow);
             bool right=WorkspaceCard(second,true,studioCard,hasDraft,D.title,D.size,narrow);
 
-            if(NavButton(new Rect(x,row-3,w,34),"New project   ·   Start with a game type",Sprout,true,"Preview a set and build your first palette"))NavigateDesk(StartDesk);
-            row+=45;
             Label(new Rect(x,row,w-110,18),narrow?"Create or open":"Create or open a tileset",14,Honey,true);
             if(!welcome&&w>430&&KeyButton(new Rect(x+w-218,row-6,106,24),"Examples"))FromHome(Showcase);
             if(!welcome&&KeyButton(new Rect(x+w-107,row-6,107,24),"Tutorials",false,"Learn drawing, animation, Rule Tiles and the basics",null,11))BeginLesson();
@@ -123,7 +123,13 @@ namespace Tilekin.Editor
             if (NavButton(ButtonAt(0),"One tile",Pen,false,"Draw or import a new source")) { creating=true; homeTab=0; }
             if (NavButton(ButtonAt(1),narrow?"Presets":"Browse presets",GridGlyph)) { creating=true; homeTab=1; }
             if (NavButton(ButtonAt(2),"Guided",StackGlyph,false,"Step through the Advanced draft")) EnterGuide(guidedPage);
-            if (NavButton(ButtonAt(3),"Open JSON",11)) Run(ImportDesign);
+            if (NavButton(ButtonAt(3),"Open file ▾",11,false,"Open a portable project or a shared JSON design"))
+            {
+                var menu=new GenericMenu();
+                menu.AddItem(new GUIContent("Open portable project…"),false,()=>Run(OpenPortable));
+                menu.AddItem(new GUIContent("Open JSON…"),false,()=>Run(ImportDesign));
+                menu.ShowAsContext();
+            }
             if (NavButton(ButtonAt(4),"Open design",FolderGlyph)) Run(OpenSavedAsset);
             Label(new Rect(x,y+h-31,w,23),saveNotice ?? (narrow?"Both drafts autosave in this project.":"Both drafts autosave in this project. Choose Continue in Advanced from Classic to bring your tiles and map across."),
                 12,saveNotice == null ? Faint : Honey);

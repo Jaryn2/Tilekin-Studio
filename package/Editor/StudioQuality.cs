@@ -142,7 +142,7 @@ namespace Tilekin.Editor
             if(externalSheet)qualityGap=EditorGUILayout.IntSlider("Test spacing",qualityGap,0,8);
             if(EditorGUI.EndChangeCheck())scanRevision=-1;
             if(Primary("Check my tileset"))Run(ScanDesign);
-            if(scanRevision!=revision){Note("Run the checks again for this design.");return;}
+            if(scanRevision!=revision){Note("Run the checks again for this design.");QualityExit();return;}
             Title(findings.Count==0?"No issues detected":findings.Count+" to review");
             for(int i=0;i<findings.Count;i++)
             {
@@ -156,6 +156,10 @@ namespace Tilekin.Editor
                 GUILayout.Space(8);
             }
             Health();
+            QualityExit();
+        }
+        void QualityExit()
+        {
             if(qualityReturn)
             {
                 if(Primary("Back to export checks"))

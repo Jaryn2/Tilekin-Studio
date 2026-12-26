@@ -144,7 +144,7 @@ namespace Tilekin.Editor
         }
         void LessonPicker()
         {
-            float w=position.width/uiScale,h=position.height/uiScale;
+            float w=position.width/DisplayScale,h=position.height/DisplayScale;
             bool narrow=w<716;
             if(Event.current.type==EventType.MouseMove)Repaint();
             if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape)

@@ -64,7 +64,7 @@ namespace Tilekin.Editor
             string backup=Checkpoint("Before resuming tutorial");
             try{ApplySnapshot(state.workspace);}
             catch{ApplySnapshot(old);throw;}
-            returnCheckpoint=backup??state.checkpoint;
+            returnCheckpoint=File.Exists(state.checkpoint)?state.checkpoint:backup;
             choosingLesson=false;BackToDesign();ResumeAdvanced();paintDirty=true;
             course=state.course;lessonGroup=CurrentLesson.group;lessonProgress=state.progress;
             challengeMode=state.challenge;sourceColor=state.ink;sourceRevision++;

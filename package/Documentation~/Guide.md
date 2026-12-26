@@ -112,7 +112,7 @@ Square source tiles can be up to 256 px. A larger PNG sheet can supply a sliced 
 
 **Browse presets** filters by terrain type and searches biome or material names. **Source → Turn fill into source** flattens the current interior and keeps the scratch map. Use **Advanced → Pixels → Generate connected set from canvas** to start from an existing sketch. Both start a new design. Save the layered original first.
 
-**Open design** loads a project asset and **Open JSON** reads an entire portable design. Share the design from **Export → Share editable JSON**. The next sections describe the Advanced workspace.
+**Open design** loads a project asset and **Open file → Open JSON** reads a shared design. Share the design from **Export → Share editable JSON**. The next sections describe the Advanced workspace.
 
 ## Advanced workspace
 

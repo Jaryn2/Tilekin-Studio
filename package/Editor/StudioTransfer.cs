@@ -47,7 +47,7 @@ namespace Tilekin.Editor
             ArchiveAdvanced();
             Undo.RegisterCompleteObjectUndo(draft,"Continue in Advanced");
             draft.design = next;
-            draft.physicsMaterial = null;
+            ClearSceneLinks();
             draft.map = map;
             ResetPanels();
             keepStyle = false; paused = false; view = shelf = shelfPage = guidedPage = 0;

@@ -143,6 +143,7 @@ namespace Tilekin.Editor
             }
             Note("Native inspector fields follow the Unity theme.");
             float scale=EditorGUILayout.Slider("Interface scale",uiScale,.8f,1.5f);
+            if(DisplayScale<uiScale-.001f)Note("Zoom fits this tab at "+Mathf.RoundToInt(DisplayScale*100)+"%. Widen or undock it to use your chosen scale.");
             if(scale!=uiScale){uiScale=scale;EditorPrefs.SetFloat(Pref("zoom"),scale);Repaint();}
             bool simple=Toggle("Beginner mode",easy);
             if(simple!=easy){easy=simple;EditorPrefs.SetBool(Pref("easy"),easy);}

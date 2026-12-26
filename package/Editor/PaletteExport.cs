@@ -192,6 +192,7 @@ namespace Tilekin.Editor
 
         void AddToPalette(bool fromClassic,string target,bool guided=false)
         {
+            if(!fromClassic&&!ConfirmAppliedArt())return;
             Run(()=>
             {
                 string result;
@@ -213,11 +214,11 @@ namespace Tilekin.Editor
         internal void OpenPalette(string path)
         {
             var palette=AssetDatabase.LoadAssetAtPath<GameObject>(path);
-            if(!palette) return;
+            if(!palette){if(this)ShowNotification(new GUIContent("Palette missing. Check the export folder."));return;}
             EditorGUIUtility.PingObject(palette);
             EditorApplication.ExecuteMenuItem("Window/2D/Tile Palette");
             UnityEditor.Tilemaps.GridPaintingState.palette=palette;
-            if(this)ShowNotification(new GUIContent("Added to "+palette.name+" · Zoom out to see appended rows"));
+            if(this)ShowNotification(new GUIContent("Opened "+palette.name+" · Select a Tilemap to paint"));
         }
     }
 }

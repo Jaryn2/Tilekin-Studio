@@ -1,8 +1,16 @@
-# Studio 8 beta
+# Studio 8 RC1
 
 Start in **Tools → Tilekin → Studio**. Back up your project before updating.
 
-## What’s new in Beta 6
+## Getting started in RC1
+
+Choose New project above Classic and Advanced. In a narrow tab, switch between Example and Set up. Scroll the choices while the next action stays at the bottom. Widen the tab to restore your preferred zoom.
+
+Use Open file on Home to load a portable project or shared JSON. In a compact editor, choose More for portable saves and the export assistant. Save a portable project to keep unfinished pixels. Apply drawings in Pixels before exporting a sheet or saving a Unity design.
+
+Check Projects → History after resuming a tutorial. The original return point stays available while you practice. Saving a checkpoint clears active library filters so you can find it immediately.
+
+## New project and export tools
 
 ### Start a project
 
@@ -42,11 +50,11 @@ Select Open Tile Palette after export. Create or select a Grid with an active Ti
 
 ### Restore previous artwork
 
-In **Tools → Project safety** choose a restore point by date and check the original path. Only native artwork updated in place with a Beta 6 identity record can be restored automatically. Save changes first. A safety copy is created before replacement. Other project files and the current draft are separate. Inspect older backups manually.
+In **Tools → Project safety** choose a restore point by date and check the original path. Only native artwork updated in place with an identity record from Beta 6 or later can be restored automatically. Save changes first. A safety copy is created before replacement. Other project files and the current draft are separate. Inspect older backups manually.
 
 ### Find tools and control updates
 
-Use Settings to save the panel widths, zoom and navigation of a named layout or filter keyboard shortcuts. Open Help to preview and edit diagnostic text before copying. Check for updates contacts the public GitHub API only on request. Include betas is off by default. This setting filters notifications only. Git updates still follow the selected branch.
+Use Settings to save the panel widths, zoom and navigation of a named layout or filter keyboard shortcuts. Open Help to preview and edit diagnostic text before copying. Check for updates contacts the public GitHub API only on request. Include previews is off by default. This setting filters notifications only. Git updates still follow the selected branch.
 
 [Installation, recovery and export help](Troubleshooting.md)
 

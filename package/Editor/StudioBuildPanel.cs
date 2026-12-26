@@ -11,8 +11,11 @@ namespace Tilekin.Editor
     {
         bool unityBatch, styleBatch;
         int batchMode, variants = 6;
+        bool ConfirmAppliedArt()=>!unsavedCanvas||!HasCanvas||Application.isBatchMode||EditorUtility.DisplayDialog(
+            "Drawing hasn’t been applied","This file will only include applied artwork. Go back and apply your changes in Pixels, or save a portable project to keep the unfinished drawing.","Continue without changes","Go back");
         void SaveDesign()
         {
+            if(!ConfirmAppliedArt())return;
             var path = EditorUtility.SaveFilePanelInProject("Save Studio design", SafeName(D.title) + " Design", "asset", "Keep an editable copy");
             if (path.Length == 0) return;
             var copy = Instantiate(draft); copy.hideFlags = HideFlags.None;
@@ -21,6 +24,7 @@ namespace Tilekin.Editor
         }
         void Share()
         {
+            if(!ConfirmAppliedArt())return;
             var path = EditorUtility.SaveFilePanel("Share design", "", SafeName(D.title), "json");
             if (path.Length == 0) return;
             File.WriteAllText(path, JsonUtility.ToJson(new Bundle { blueprint = D, map = draft.map }, true));
@@ -35,10 +39,11 @@ namespace Tilekin.Editor
             if (hasDraft && !EditorUtility.DisplayDialog("Open shared design?", "This replaces your Advanced and Guided draft. Classic stays unchanged.", "Open", "Cancel")) return;
             Checkpoint("Before import");
             Undo.RegisterCompleteObjectUndo(draft, "Open shared design");
-            draft.design = bundle.blueprint; draft.map = bundle.map; draft.physicsMaterial = null; ResetPanels(); EnterGuide();
+            draft.design = bundle.blueprint; draft.map = bundle.map; ClearSceneLinks(); ResetPanels(); EnterGuide();
         }
         void SavePng()
         {
+            if(!ConfirmAppliedArt())return;
             string path = EditorUtility.SaveFilePanel("Export sheet", "", SafeName(D.title), "png");
             if (path.Length > 0) { File.WriteAllBytes(path, StudioPng(D,Layout)); if ((FileUtil.GetProjectRelativePath(path) ?? "").StartsWith("Assets/")) AssetDatabase.Refresh(); }
         }
@@ -52,6 +57,7 @@ namespace Tilekin.Editor
         }
         void Build()
         {
+            if(!ConfirmAppliedArt())return;
             string parent = Parent(); if (parent == null) return;
             try
             {

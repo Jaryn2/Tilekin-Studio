@@ -178,17 +178,11 @@ namespace Tilekin.Editor
             if(KeyButton(new Rect(w-60,7,60,30),"More"))
             {
                 var menu=new GenericMenu();
-                if(studio)
-                {
-                    for(int i=0;i<Desks.Length;i++)
-                    {
-                        int index=i;menu.AddItem(new GUIContent(Desks[i]),false,()=>ShowDesk(index));
-                    }
-                    menu.AddSeparator("");
-                }
+                AddFiles(menu);
+                menu.AddSeparator("");
+                AddTools(menu);
+                menu.AddSeparator("");
                 menu.AddItem(new GUIContent("Classic"),false,ResumeClassic);
-                menu.AddItem(new GUIContent("Open JSON"),false,()=>Run(ImportDesign));
-                menu.AddItem(new GUIContent("Share JSON"),false,()=>Run(Share));
                 menu.ShowAsContext();
             }
             D.title=EditorGUI.TextField(new Rect(0,47,w-176,22),D.title);
@@ -256,7 +250,8 @@ namespace Tilekin.Editor
             }
             else if(KeyButton(new Rect(x+w-99,top,99,23),"Blank terrain",false,"Start a flat design and retain your map",null,11))
             {
-                var blank=ArtDirection.Blank(D.size); draft.design=blank; draft.physicsMaterial=null; ResetPanels();
+                Checkpoint("Before blank terrain");
+                var blank=ArtDirection.Blank(D.size); draft.design=blank; ClearSceneLinks(); ResetPanels();
                 view=0; FocusLayer(1); return;
             }
             int columns=shelf==0?6:shelf==1?4:3;
@@ -478,7 +473,8 @@ namespace Tilekin.Editor
             Row();
             if(Btn("New blank terrain"))
             {
-                draft.design=ArtDirection.Blank(D.size); draft.physicsMaterial=null;
+                Checkpoint("Before blank terrain");
+                draft.design=ArtDirection.Blank(D.size); ClearSceneLinks();
                 ResetPanels(); view=0; FocusLayer(1);
             }
             if(Btn("Shuffle unlocked layers")) { Run(()=>ShuffleWithLocks(-1)); }

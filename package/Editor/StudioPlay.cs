@@ -129,7 +129,7 @@ namespace Tilekin.Editor
             StageCaption(a,side?"Platform run":"Top-down walk",side?"WASD or arrows   ·   Space jumps   ·   R resets":"WASD or arrows   ·   R resets");
             var box=new Rect(a.x,a.y+51,a.width,a.height-90);
             box=CameraFrame(box);
-            if(Event.current.type==EventType.Repaint&&capturingPlay)frameArea=new Rect((GUIUtility.GUIToScreenPoint(box.position)-captureOrigin)*EditorGUIUtility.pixelsPerPoint,box.size*uiScale*EditorGUIUtility.pixelsPerPoint);
+            if(Event.current.type==EventType.Repaint&&capturingPlay)frameArea=new Rect((GUIUtility.GUIToScreenPoint(box.position)-captureOrigin)*EditorGUIUtility.pixelsPerPoint,box.size*DisplayScale*EditorGUIUtility.pixelsPerPoint);
             Spotlight(RunPlayer,box);Spotlight(JumpPlayer,box);
             var e=Event.current;
             if(e.type==EventType.MouseDown&&box.Contains(e.mousePosition))GUI.FocusControl(null);

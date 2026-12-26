@@ -27,7 +27,12 @@ public static class TourCheck
                 throw new InvalidDataException(prefix);
             Debug.Log("WORLD8 "+i+" "+prefix);
         }
+#if UNITY_6000_7_OR_NEWER
+        UnityEditor.AssetPackage.Package.Export(new UnityEditor.AssetPackage.ExportPackageParameters(
+            root,"Worlds.unitypackage",null,ExportPackageOptions.Recurse));
+#else
         AssetDatabase.ExportPackage(root,"Worlds.unitypackage",ExportPackageOptions.Recurse);
+#endif
         Debug.Log("WORLD8 passed");
     }
 }

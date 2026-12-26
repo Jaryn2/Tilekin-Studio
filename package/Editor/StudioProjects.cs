@@ -37,7 +37,7 @@ namespace Tilekin.Editor
             string file=Path.Combine(root,DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fffffff")+"  "+SafeName(title)+".json");
             using(var output=new StreamWriter(new FileStream(file,FileMode.CreateNew,FileAccess.Write)))
                 output.Write(JsonUtility.ToJson(AdvancedSnapshot()));
-            if(desk==Projects){projectMode=preset?2:1;RefreshProjects();}
+            if(desk==Projects){projectMode=preset?2:1;onlyStars=false;projectFilter=filterFolder="";RefreshProjects();}
             return file;
         }
         string RecordLabel(string id)
@@ -155,7 +155,13 @@ namespace Tilekin.Editor
             float w=(r.width-16)/cols;
             var box=new Rect(r.x,r.y+74,r.width,r.height-112);
             int start=projectPage*12,count=Math.Min(records.Count-start,12);
-            if(count==0)Label(new Rect(box.x,box.y,box.width,32),"No projects here yet. Try another tab or save a copy.",12,Faint);
+            if(count==0)
+            {
+                bool filtered=onlyStars||filterFolder!=""||projectFilter!="";
+                Label(new Rect(box.x,box.y,box.width,28),filtered?"No results match your filters.":"Nothing saved here yet. Try another tab.",12,Faint);
+                if(filtered&&KeyButton(new Rect(box.x,box.y+31,120,28),"Clear filters"))
+                {onlyStars=false;projectFilter=filterFolder="";RefreshProjects();GUIUtility.ExitGUI();}
+            }
             deskScroll=GUI.BeginScrollView(box,deskScroll,new Rect(0,0,w*cols,Mathf.Ceil(count/(float)cols)*154));
             int open=-1;
             for(int j=0;j<count;j++)
@@ -171,8 +177,10 @@ namespace Tilekin.Editor
             }
             GUI.EndScrollView();
             if(open>=0)Run(()=>OpenRecord(records[open],false));
+            using(new EditorGUI.DisabledScope(projectPage==0))
             if(KeyButton(new Rect(r.x,r.yMax-30,68,28),"Previous",false,"",null,11)&&projectPage>0){projectPage--;chosenProject-=12;deskScroll=Vector2.zero;}
-            Label(new Rect(r.x+72,r.yMax-30,r.width-144,28),records.Count+(records.Count==1?" design":" designs")+"    ·    Page "+(projectPage+1),12,Faint,false,TextAnchor.MiddleCenter);
+            Label(new Rect(r.x+72,r.yMax-30,r.width-144,28),records.Count+(records.Count==1?" design":" designs")+"   ·   "+(projectPage+1)+" / "+Math.Max(1,(records.Count+11)/12),12,Faint,false,TextAnchor.MiddleCenter);
+            using(new EditorGUI.DisabledScope(start+12>=records.Count))
             if(KeyButton(new Rect(r.xMax-68,r.yMax-30,68,28),"Next")&&start+12<records.Count){projectPage++;chosenProject=start+12;deskScroll=Vector2.zero;}
         }
         void ProjectOptions()
@@ -199,7 +207,7 @@ namespace Tilekin.Editor
             }
             Title("Portable projects");
             Note("Includes imported pixels, layers and scratch artwork. Unity object links need matching assets in the destination project.");
-            Row();if(Btn("Save portable…"))Run(SavePortable);if(Btn("Open portable…"))Run(OpenPortable);End();
+            Row();using(new EditorGUI.DisabledScope(!hasDraft))if(Btn("Save portable…"))Run(SavePortable);if(Btn("Open portable…"))Run(OpenPortable);End();
             if(Btn("Browse tutorials"))BeginLesson();
         }
     }

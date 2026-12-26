@@ -94,6 +94,7 @@ namespace Tilekin.Editor
         {
             layout ??= SheetLayout.Hollow;
             var d = source.design; d.Accept();
+            if(palettePath!=null)CheckTarget(palettePath,d.view==View.Isometric);
             string dir = Folder(parent, d.title), prefix = dir + "/" + Path.GetFileName(dir);
             try
             {

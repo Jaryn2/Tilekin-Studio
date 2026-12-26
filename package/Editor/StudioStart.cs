@@ -194,11 +194,16 @@ namespace Tilekin.Editor
             classicMode=creating=false; hasDraft=true; home=advanced=false; guidedPage=pageIndex; view=0;
             guidedControls=true; guideScroll=Vector2.zero; sourceRevision++; QueueSave(); Invalidate();
         }
+        void ClearSceneLinks()
+        {
+            draft.physicsMaterial=null;draft.prop=null;draft.stepSound=null;draft.particles=null;
+            draft.propChance=20;draft.propSpacing=3;
+        }
         void NewDesign(Blueprint next)
         {
             Checkpoint("Before new design");
             next.Accept(); Undo.RegisterCompleteObjectUndo(draft,"New Tilekin design");
-            draft.design=next; draft.physicsMaterial=null; draft.map=new Patch();
+            draft.design=next; ClearSceneLinks(); draft.map=new Patch();
             draft.map.Reset(next.road?1:next.view==View.Platformer?2:0);
             ResetPanels(); paused=false;
         }

@@ -19,6 +19,14 @@ namespace Tilekin
         {
             for (int i = 0; i < paint.Length; i++) paint[i] = mode == 3 || (mode < 3 && Maps[mode][i / Width][i % Width] == '#');
         }
+        // Patch coordinates run down from the top. Variant weights use Tilemap coordinates.
+        public int Index(int x,int y,Blueprint design)
+        {
+            int k=Index(x,y,design.seed);
+            if(!design.randomFill&&k>=46)k=k<56?46:56;
+            var distribution=design.tools?.variants;
+            return k>=46&&k<56&&distribution?.weighted==true?distribution.Fill(x,Height-1-y,design.seed):k;
+        }
         public int Index(int x, int y, int seed)
         {
             int m = 0;

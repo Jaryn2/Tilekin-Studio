@@ -266,16 +266,18 @@ namespace Tilekin.Editor
 
         // Narrow tabs share the large preview and inspector, one at a time.
         // Keep the navigation outside their scroll views so it stays reachable.
-        internal bool PaneSwitch(float x,float y,float width,bool controls,string preview="Preview")
+        internal bool PaneSwitch(float x,float y,float width,bool controls,string preview="Preview",string action="Customize")
         {
             float half=(width-6)/2;
             if(KeyButton(new Rect(x,y,half,28),preview,!controls)) controls=false;
-            if(KeyButton(new Rect(x+half+6,y,half,28),"Customize",controls)) controls=true;
+            if(KeyButton(new Rect(x+half+6,y,half,28),action,controls)) controls=true;
             return controls;
         }
 
-        internal float TabWidth => Mathf.Max(MinimumSize.x,position.width/uiScale);
-        internal float TabHeight => Mathf.Max(MinimumSize.y,position.height/uiScale-LessonHeight);
+        // Keep the chosen zoom for larger docks, but always leave space for the minimum layout.
+        internal float DisplayScale => Mathf.Min(uiScale,Mathf.Max(.8f,Mathf.Min(position.width/MinimumSize.x,position.height/MinimumSize.y)));
+        internal float TabWidth => Mathf.Max(MinimumSize.x,position.width/DisplayScale);
+        internal float TabHeight => Mathf.Max(MinimumSize.y,position.height/DisplayScale-LessonHeight);
 
         void OnGUI()
         {
@@ -289,7 +291,7 @@ namespace Tilekin.Editor
             if(choosingLesson)
             {
                 var matrix=GUI.matrix;
-                GUI.matrix=Matrix4x4.Scale(new Vector3(uiScale,uiScale,1))*matrix;
+                GUI.matrix=Matrix4x4.Scale(new Vector3(DisplayScale,DisplayScale,1))*matrix;
                 try{LessonPicker();}finally{GUI.matrix=matrix;}
                 return;
             }
@@ -297,12 +299,12 @@ namespace Tilekin.Editor
             Shortcuts();
             if(home||classicMode||!advanced&&!DrawingTour)lesson=-1;
             var old=GUI.matrix;
-            GUI.matrix=Matrix4x4.Scale(new Vector3(uiScale,uiScale,1))*old;
+            GUI.matrix=Matrix4x4.Scale(new Vector3(DisplayScale,DisplayScale,1))*old;
             float top=LessonHeight;
             try
             {
                 if(lesson>=0)LessonBar();
-                var box=new Rect(0,top,position.width/uiScale,Math.Max(1,position.height/uiScale-top));
+                var box=new Rect(0,top,position.width/DisplayScale,Math.Max(1,position.height/DisplayScale-top));
                 bool scroll=box.width<MinimumSize.x||box.height<MinimumSize.y;
                 if(scroll)mainScroll=GUI.BeginScrollView(box,mainScroll,new Rect(0,0,TabWidth,TabHeight));
                 else GUI.BeginGroup(box);

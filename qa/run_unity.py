@@ -37,12 +37,16 @@ def verify(editor):
     (root / "Packages/manifest.json").write_text(json.dumps(manifest))
     (root / "AllowTilekinQA").touch()
     checks = ["LaunchCheck", "StudioPolishCheck", "TutorialCheck", "FeatureLessonCheck"]
-    for name in checks:
+    regression = ["CandidateCheck", "RegressionCheck", "FirstProjectCheck", "PaintPlaybackCheck", "FastPlayCheck"]
+    helpers = ["StudioToolsCheck", "RuleTileCheck", "WorkshopPreviews", "ReleaseCheck", "TourCheck"]
+    for name in checks + regression + helpers:
         shutil.copy2(ROOT / "qa" / (name + ".cs"), scripts)
-    for name in checks + ["FeatureLessonCheck-compact"]:
+    for name in checks + ["FeatureLessonCheck-compact"] + regression:
         method = name.split("-")[0] + ".Run"
         log = root / (name + ".log")
         args = [str(editor), "-batchmode", "-projectPath", str(root), "-logFile", str(log), "-executeMethod", method]
+        if name in ("CandidateCheck", "RegressionCheck"):
+            args.append("-quit")
         if name.endswith("-compact"):
             args.append("-compactLessons")
         subprocess.run(args, check=True, timeout=600)

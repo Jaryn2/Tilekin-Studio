@@ -501,10 +501,8 @@ namespace Tilekin
             Array.Fill(data, -1);
             for (int row = 0; row < 108; row++)
             {
-                int x = 11 - row % 12, y = row / 12, k = map.Index(x, y, d.seed);
-                if (!d.randomFill && k >= 46) k = k < 56 ? 46 : 56;
+                int x = 11 - row % 12, y = row / 12, k = map.Index(x,y,d);
                 var distribution=d.tools?.variants;
-                if(k>=46 && k<56 && distribution?.weighted==true) k=distribution.Fill(x,8-y,d.seed);
                 var source = frameAt == null ? sheet : frameAt(x, Patch.Height - 1 - y);
                 int ox = iso ? (x + y) * n / 2 : x * n, oy = iso ? (11 - x + y) * n / 4 : y * n;
                 for (int j = 0; j < n; j++) for (int i = 0; i < n; i++)

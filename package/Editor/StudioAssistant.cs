@@ -62,7 +62,14 @@ namespace Tilekin.Editor
             Undo.RecordObject(draft,"Load export preset");
             profileName=s.name;outputFolder=s.folder;namePattern=s.pattern;folderPattern=s.subfolder;
             paletteTarget=s.palette;destination=s.destination;targetPreset=s.format;spacing=s.gap;standard=s.standard;staticBake=s.staticBake;compactSheet=s.compact;
-            D.rules.omit=!s.rules;W.lighting=s.lighting;W.manifest=s.settings;W.split=s.split;D.collision=s.collision;
+            if(destination<2)
+            {
+                D.collision=s.collision;
+                if(!StandardOutput)
+                {
+                    D.rules.omit=!s.rules;W.lighting=s.lighting;W.manifest=s.settings;W.split=s.split;
+                }
+            }
             QueueSave();Invalidate();
         }
         void Profiles()
@@ -120,7 +127,7 @@ namespace Tilekin.Editor
         void DestinationCards()
         {
             int[] icons={FolderGlyph,GridGlyph,LayoutGlyph,10};
-            string[] captions={"Brushes, prefab and palette","Append below existing tiles","Artwork only","Tiled, Godot and Aseprite"};
+            string[] captions={"Create a palette","Add rows below","Artwork only","Tiled, Godot and more"};
             var area=GUILayoutUtility.GetRect(1,118,GUILayout.ExpandWidth(true));
             float span=(area.width+6)/2;
             for(int i=0;i<4;i++)
@@ -240,23 +247,25 @@ namespace Tilekin.Editor
                     break;
             }
             if(issue!="")EditorGUILayout.HelpBox(issue+" Return to Destination to change output settings.",MessageType.Error);
-            if(assistantStep<6)
-            {
-                GUILayout.Space(12);Row();
-                if(assistantStep>0&&Btn("Back",Height(32))){GoAssistant(assistantStep-1);GUIUtility.ExitGUI();}
-                using(new EditorGUI.DisabledScope(issue!=""||assistantStep==0&&destination==1&&paletteTarget==""))
-                    if(Primary(assistantStep==5?new[]{"Build Unity set","Append to palette","Save PNG…","Export files…"}[destination]:"Next   ›"))
-                    {
-                        if(assistantStep==5)Run(()=>ExecuteAssistant());
-                        else GoAssistant(assistantStep+1);
-                        GUIUtility.ExitGUI();
-                    }
-                End();
-            }
             if(Btn("Return to export tools")){if(StandardOutput)completion=null;assistantStep=-1;panelScroll=Vector2.zero;GUIUtility.ExitGUI();}
+        }
+        void AssistantFooter()
+        {
+            string issue=assistantStep>=3?AssistantIssue():"";
+            GUILayout.Space(5);Row();
+            if(assistantStep>0&&Btn("Back",Width(75),Height(32))){GoAssistant(assistantStep-1);GUIUtility.ExitGUI();}
+            using(new EditorGUI.DisabledScope(issue!=""||assistantStep==0&&destination==1&&paletteTarget==""))
+                if(Primary(assistantStep==5?new[]{"Build Unity set","Append to palette","Save PNG…","Export files…"}[destination]:"Next   ›"))
+                {
+                    if(assistantStep==5)Run(()=>ExecuteAssistant());
+                    else GoAssistant(assistantStep+1);
+                    GUIUtility.ExitGUI();
+                }
+            End();
         }
         void ExecuteAssistant()
         {
+            if(!ConfirmAppliedArt())return;
             string issue=AssistantIssue();if(issue!="")throw new InvalidOperationException(issue);
             try
             {

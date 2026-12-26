@@ -1,5 +1,14 @@
 # Changelog
 
+## 8.0.0-rc.1
+
+- Start a project above the workspace cards. Keep setup and export navigation visible on short docks. Restore the preferred zoom when the tab grows.
+- Open portable files from Home. Use More for portable saves, history, tutorials and the export assistant in compact tabs.
+- Keep the original recovery point when resuming practice. Clear library filters when saving a checkpoint. Warn about unapplied artwork before exporting.
+- Clear old scene links on fresh designs and Classic transfers. Keep brush settings when loading an image export preset.
+- Match Standard sample fill choices to the preview. Reject invalid palette destinations before creating export folders.
+- Compare beta, release candidate and stable versions in order. Keep prerelease notifications optional.
+
 ## 8.0.0-beta.6
 
 - Start from a game type, inspect four saved variations and protect individual shuffle settings.

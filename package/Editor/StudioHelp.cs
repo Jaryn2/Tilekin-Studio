@@ -80,9 +80,9 @@ namespace Tilekin.Editor
             if(Btn("Install example designs")){if(home)ResumeAdvanced();ShowDesk(Showcase);deskControls=true;GUIUtility.ExitGUI();}
             Title("Updates");
             bool beta=EditorPrefs.GetBool(Pref("allowBeta"));
-            if(Toggle("Include betas",beta)!=beta)
+            if(Toggle("Include previews",beta)!=beta)
             {EditorPrefs.SetBool(Pref("allowBeta"),!beta);updateMessage="Check the selected channel for updates.";}
-            Note("This filter applies to release checks. Git installs follow main, which may contain beta changes.");
+            Note("This filter applies to release checks. Git installs follow main, which may include beta or release candidate builds.");
             Note(updateMessage);
             using(new EditorGUI.DisabledScope(checkingUpdate))if(Btn("Check for updates"))CheckUpdates();
             if(Btn("Open Version Manager"))VersionManager.Open();
@@ -99,12 +99,22 @@ namespace Tilekin.Editor
             !string.IsNullOrEmpty(tag)&&(includeBeta||!prerelease&&!tag.Contains("-"));
         internal static bool LaterVersion(string tag,string installed)
         {
-            string[] a=tag.TrimStart('v').Split('-'),b=installed.TrimStart('v').Split('-');
+            if(string.IsNullOrWhiteSpace(tag)||string.IsNullOrWhiteSpace(installed))return false;
+            string[] Parts(string s)=>s.TrimStart('v').Split('+')[0].Split(new[]{'-'},2);
+            var a=Parts(tag);var b=Parts(installed);
             if(!Version.TryParse(a[0],out var left)||!Version.TryParse(b[0],out var right))return false;
             if(left!=right)return left>right;
             if(b.Length==1)return false;
             if(a.Length==1)return true;
-            return int.TryParse(a[1].Split('.').Last(),out int newer)&&int.TryParse(b[1].Split('.').Last(),out int current)&&newer>current;
+            var x=a[1].Split('.');var y=b[1].Split('.');
+            for(int i=0;i<Math.Min(x.Length,y.Length);i++)
+            {
+                if(x[i]==y[i])continue;
+                bool nx=int.TryParse(x[i],out int n),ny=int.TryParse(y[i],out int m);
+                if(nx!=ny)return !nx;
+                return nx?n>m:string.CompareOrdinal(x[i],y[i])>0;
+            }
+            return x.Length>y.Length;
         }
         async void CheckUpdates()
         {

@@ -52,7 +52,10 @@ namespace Tilekin.Editor
         string DataRoot=>Path.Combine(Path.GetDirectoryName(DraftPath),"Studio");
         void ToolsMenu()
         {
-            var menu=new GenericMenu();
+            var menu=new GenericMenu();AddTools(menu);menu.ShowAsContext();
+        }
+        void AddTools(GenericMenu menu)
+        {
             for(int i=0;i<Desks.Length;i++)
             {
                 if(i==7||i==10||i==13)menu.AddSeparator("");
@@ -62,18 +65,19 @@ namespace Tilekin.Editor
             menu.AddItem(new GUIContent("Export assistant"),false,StartAssistant);
             menu.AddItem(new GUIContent("Tutorials"),false,BeginLesson);
             menu.AddItem(new GUIContent("User guide"),false,OpenGuide);
-            menu.ShowAsContext();
         }
         void FilesMenu()
         {
-            var menu=new GenericMenu();
+            var menu=new GenericMenu();AddFiles(menu);menu.ShowAsContext();
+        }
+        void AddFiles(GenericMenu menu)
+        {
             menu.AddItem(new GUIContent("Save portable project…"),false,()=>Run(SavePortable));
             menu.AddItem(new GUIContent("Open portable project…"),false,()=>Run(OpenPortable));
             menu.AddItem(new GUIContent("Open JSON"),false,()=>Run(ImportDesign));
             menu.AddItem(new GUIContent("Share JSON"),false,()=>Run(Share));
             menu.AddItem(new GUIContent("Save checkpoint"),false,()=>Run(()=>Checkpoint(D.title)));
             menu.AddItem(new GUIContent("Projects and history"),false,()=>ShowDesk(Projects));
-            menu.ShowAsContext();
         }
         void ShowDesk(int next)
         {
@@ -83,6 +87,7 @@ namespace Tilekin.Editor
             if(desk==Gallery&&next!=Gallery)paused=pausedBeforeTools;
             listen=-1;desk=next;deskScroll=panelScroll=Vector2.zero;deskControls=false;watching=false;
             focusCanvas=false;hoverMessage="";painting=dragging=false;
+            deskControls=next==StartDesk||next==Preferences||next==SafetyDesk||next==QualityDesk||next==Publish;
             if(next==StartDesk){startStep=0;RefreshStarter();}
             if(next==VariationDesk)LoadBranches();
             if(next==QualityDesk){qualityReturn=false;externalSheet=assistantStep>=0&&destination==3;qualityGap=externalSheet?spacing:EditorPrefs.GetInt(Pref("gap"),0);Run(ScanDesign);}
@@ -157,7 +162,8 @@ namespace Tilekin.Editor
             }
             if(KeyButton(new Rect(w-99,10,88,32),focusCanvas?"Restore":"Maximize",focusCanvas,"Hide the controls. Esc restores them.")){focusCanvas=!focusCanvas;deskControls=false;}
             float top=52;
-            if(narrow&&!focusCanvas){deskControls=PaneSwitch(10,top,w-20,deskControls,desk==Projects?"Library":desk==StartDesk?"Example":desk==QualityDesk?"Tiles":"Preview");top+=36;}
+            if(narrow&&!focusCanvas){deskControls=PaneSwitch(10,top,w-20,deskControls,desk==Projects?"Library":desk==StartDesk?"Example":desk==QualityDesk?"Tiles":"Preview",
+                desk==StartDesk?"Set up":desk==Projects?"Open & save":desk==Publish?"Export":desk==QualityDesk?"Findings":desk==Preferences?"Settings":desk==SafetyDesk?"Recovery":"Customize");top+=36;}
             bool one=narrow||focusCanvas;
             float left=one?w-20:Mathf.Clamp((w-30)*divider,360,w-400);
             if(!one)ResizeBar(new Rect(left+10,top,10,h-top-10),ref divider,w-30);
@@ -204,7 +210,10 @@ namespace Tilekin.Editor
                 var controls=new Rect(x+10,top+8,panel.width-20,panel.height-16);
                 if(lesson==3||OptionsTour||TimelineTour||RuleTour&&(lesson!=PaintRules||D.rules.omit))LessonViewport(controls);
                 GUILayout.BeginArea(controls);
-                panelScroll=EditorGUILayout.BeginScrollView(panelScroll);
+                bool wizard=desk==StartDesk,assistant=desk==Publish&&assistantStep>=0&&assistantStep<6;
+                panelScroll=wizard||assistant
+                    ?EditorGUILayout.BeginScrollView(panelScroll,GUILayout.Height(controls.height-(wizard&&startStep==2?80:44)))
+                    :EditorGUILayout.BeginScrollView(panelScroll);
                 EditorGUILayout.BeginVertical(GUILayout.MaxWidth(panel.width-38));
                 float old=EditorGUIUtility.labelWidth;EditorGUIUtility.labelWidth=121;
                 try
@@ -231,7 +240,10 @@ namespace Tilekin.Editor
                     }
                 }
                 finally{EditorGUIUtility.labelWidth=old;}
-                EditorGUILayout.EndVertical();EditorGUILayout.EndScrollView();GUILayout.EndArea();
+                EditorGUILayout.EndVertical();EditorGUILayout.EndScrollView();
+                if(wizard)StarterFooter();
+                if(assistant)AssistantFooter();
+                GUILayout.EndArea();
             }
             if(changes.changed&&!home&&desk<Publish){Invalidate();QueueSave();}
             if(e.type==EventType.MouseMove)Repaint();

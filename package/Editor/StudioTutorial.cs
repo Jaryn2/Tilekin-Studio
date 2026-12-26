@@ -13,7 +13,7 @@ namespace Tilekin.Editor
         bool lessonReveal=>revealPasses>0;
         Rect lessonTarget,lessonClip,lessonSpot;
         Vector2 lessonSize,lessonOrigin;
-        float LessonWidth=>position.width/uiScale;
+        float LessonWidth=>position.width/DisplayScale;
         bool CompactLesson=>LessonWidth<680;
         float LessonHeight=>lesson<0?0:CompactLesson?102:66;
 
@@ -93,7 +93,7 @@ namespace Tilekin.Editor
         {
             float w=LessonWidth,h=LessonHeight;
             bool compact=CompactLesson;
-            var size=new Vector2(w,position.height/uiScale);
+            var size=new Vector2(w,position.height/DisplayScale);
             if(size!=lessonSize){revealPasses=RevealPassCount;lessonSize=size;}
             var accent=lessonDone?Aqua:Honey;
             EditorGUI.DrawRect(new Rect(0,0,w,h),Panel);

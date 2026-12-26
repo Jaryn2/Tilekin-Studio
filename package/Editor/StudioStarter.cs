@@ -98,11 +98,18 @@ namespace Tilekin.Editor
                 Title(starter.size+" px   /   "+starter.parts.Count+" layers");
                 Note("Explore Layers to see how the example was made. For a first palette, follow the export steps, then paint on a Tilemap.");
                 if(hasDraft)Note("Your current Advanced draft will be checkpointed. Classic stays unchanged.");
-                if(Primary("Create and edit layers")){Run(()=>StartFromExample(false));GUIUtility.ExitGUI();}
-                if(Btn("Create and guide my export",Height(31))){Run(()=>StartFromExample(true));GUIUtility.ExitGUI();}
             }
-            GUILayout.Space(8);Row();
-            if(startStep>0&&Btn("Back",Height(32))){startStep--;panelScroll=Vector2.zero;GUIUtility.ExitGUI();}
+        }
+        void StarterFooter()
+        {
+            GUILayout.Space(5);
+            if(startStep==2)
+            {
+                if(Primary("Create and edit layers")){Run(()=>StartFromExample(false));GUIUtility.ExitGUI();}
+            }
+            Row();
+            if(startStep>0&&Btn("Back",Width(75),Height(32))){startStep--;panelScroll=Vector2.zero;GUIUtility.ExitGUI();}
+            if(startStep==2&&Btn("Create and guide my export",Height(32))){Run(()=>StartFromExample(true));GUIUtility.ExitGUI();}
             if(startStep<2&&Primary(startStep==0?"Customize   ›":"Review   ›")){startStep++;panelScroll=Vector2.zero;GUIUtility.ExitGUI();}
             End();
         }
