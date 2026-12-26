@@ -124,6 +124,11 @@ namespace Tilekin.Editor
             GUI.BeginGroup(r);
             float step=Mathf.Min(r.width/m.w,r.height/m.h)*mapZoom;
             Vector2 origin=new Vector2((r.width-step*m.w)*.5f,(r.height-step*m.h)*.5f)+mapPan;
+            if(rules&&lesson==PaintRules)
+            {
+                var board=new Rect(origin,new Vector2(step*m.w,step*m.h));
+                Spotlight(PaintRules,VisibleLessonPart(board,new Rect(0,0,r.width,r.height)));
+            }
             Vector2 point=(e.mousePosition-origin)/step;
             int u=Mathf.FloorToInt(point.x),v=Mathf.FloorToInt(point.y);
             bool inside=(uint)u<m.w&&(uint)v<m.h&&new Rect(0,0,r.width,r.height).Contains(e.mousePosition);
@@ -139,6 +144,7 @@ namespace Tilekin.Editor
             if(mapFrom>=0&&e.rawType==EventType.MouseUp)
             {
                 if(inside&&(paintTool==1||paintTool==2))StudioEditing.Paint(m.bits,m.w,m.h,mapFrom,at,paintTool,mapInk);
+                if(rules&&mapUndo.Count>0&&!m.bits.SequenceEqual(mapUndo.Peek().bits))LessonAction(PaintRules);
                 mapFrom=-1;Repaint();
             }
             if(inside&&rules&&(e.type==EventType.Used||e.rawType==EventType.MouseUp))studioRules.test=StudioEditing.Neighbors(m.bits,m.w,m.h,u,v);
@@ -257,7 +263,9 @@ namespace Tilekin.Editor
             {
                 var slot=new Rect(area.x+(1+Connections.Dx[i])*px,area.y+(1-Connections.Dy[i])*px,px-3,px-3);
                 bool on=(studioRules.test&(1<<i))!=0;
-                if(KeyButton(slot,on?"":"+",on,"Toggle neighbor "+(i+1)))studioRules.test^=1<<i;
+                if(i==0)Spotlight(TestNeighbor,slot);
+                if(KeyButton(slot,on?"":"+",on,"Toggle neighbor "+(i+1)))
+                {studioRules.test^=1<<i;LessonAction(TestNeighbor);}
                 if(on)GUI.DrawTextureWithTexCoords(new Rect(slot.x+4,slot.y+4,42,42),sheets[frame],SheetUV(46));
             }
             var center=new Rect(area.x+px,area.y+px,50,50);

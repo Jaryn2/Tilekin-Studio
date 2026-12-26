@@ -4,7 +4,17 @@ Start in **Tools → Tilekin → Studio**. Back up your project before changing 
 
 ## First launch
 
-Choose **Start tutorial** on the welcome strip or **Tutorial** on Home to practice in Advanced. Each step highlights the control to use. **Show me** returns to it if you switch tabs or scroll away. **Back** repeats a step and keeps your edits. **Skip** moves on. Close the strip with × to keep editing.
+Open **Tools → Tilekin → Tutorials**. You can also choose **Choose a tutorial** on the welcome strip or **Tutorials** on Home. **Show me** brings a hidden control back. **Back** keeps your edits and **Skip** moves on. Close with × to keep editing. A tutorial shows Replay after you complete every action.
+
+**Practice sets** open in your Advanced and Guided workspace. If you have an existing draft, confirm **Start practice** to checkpoint it first. Open Tutorials again and choose **Restore pre-tutorial draft** to return to the original set in this window. The current practice set gets a checkpoint too. After closing Unity, use **Projects → History → Before tutorial**. Save any design you want to keep as a Unity asset. Classic stays separate.
+
+**Draw your own tile** starts with a blank square at your current pixel size. Fill it, choose a contrasting ink and draw a few small marks. Pick a new edge style, then paint or erase on the map to see the generated corners.
+
+**Animate water** starts with four frames. Enable Animate and find a moving tile. Set the export FPS, hold a frame for extra ticks, turn on Random starts and try 5–10% speed variation. Press Play to compare neighboring tiles. Use Add to Tile Palette when you are ready to paint in Unity.
+
+**Build a Rule Tile** starts on a grass sample. Enable rules, click the top neighbor, add the pattern, then change its output using the arrow or the piece list. Test the rule and paint on the separate test map. Earlier matching rules take priority. The exported Rule Tile uses the third slot in the top row.
+
+**Your first tileset** works with your current design.
 
 1. Click a highlighted starting set to replace the terrain. To keep the current set, choose Skip. An existing Advanced draft gets a Before tutorial checkpoint under Projects → History.
 2. Click empty space on the map to paint. Right-click a filled cell to erase. Watch how neighboring edges change.

@@ -138,7 +138,7 @@ namespace Tilekin.Editor
             bool simple=Toggle("Beginner mode",easy);
             if(simple!=easy){easy=simple;EditorPrefs.SetBool(Pref("easy"),easy);}
             Note("Beginner mode opens Guided when you enter Advanced. Choose Advanced there for all controls.");
-            if(Btn("Start interactive tutorial"))BeginLesson();
+            if(Btn("Browse tutorials"))BeginLesson();
             Title("Keyboard shortcuts");
             Note("Choose a key, then press its replacement. Escape cancels. Reused keys swap places.");
             for(int i=0;i<bindings.Length;i++)

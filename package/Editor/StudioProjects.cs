@@ -28,15 +28,16 @@ namespace Tilekin.Editor
             while(undoSteps.Count>1&&(undoSteps.Count>25||undoSteps.Sum(s=>(long)s.Length)>12000000))
             {undoSteps.RemoveAt(undoSteps.Count-1);undoLabels.RemoveAt(undoLabels.Count-1);}
         }
-        void Checkpoint(string title,bool preset=false)
+        string Checkpoint(string title,bool preset=false)
         {
-            if(!hasDraft)return;
+            if(!hasDraft)return null;
             string root=preset?PresetRoot:HistoryFolder;
             Directory.CreateDirectory(root);
             string file=Path.Combine(root,DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fffffff")+"  "+SafeName(title)+".json");
             using(var output=new StreamWriter(new FileStream(file,FileMode.CreateNew,FileAccess.Write)))
                 output.Write(JsonUtility.ToJson(AdvancedSnapshot()));
             if(desk==Projects){projectMode=preset?2:1;RefreshProjects();}
+            return file;
         }
         string RecordLabel(string id)
         {
@@ -178,7 +179,7 @@ namespace Tilekin.Editor
                 if(Btn("Duplicate"))Run(()=>OpenRecord(id,true));End();
                 if(projectMode!=3&&Btn(IsFavorite(id)?"Remove favorite":"Favorite")){EditorPrefs.SetBool(Pref("star."+id),!IsFavorite(id));RefreshProjects();}
             }
-            if(Btn("Start interactive tutorial"))BeginLesson();
+            if(Btn("Browse tutorials"))BeginLesson();
         }
     }
 }

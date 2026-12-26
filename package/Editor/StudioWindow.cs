@@ -21,6 +21,9 @@ namespace Tilekin.Editor
         }
     }
 
+#if UNITY_6000_7_OR_NEWER
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public sealed partial class StudioWindow : EditorWindow
     {
         const string SessionKey = "Tilekin.Studio4";
@@ -257,9 +260,16 @@ namespace Tilekin.Editor
         void OnGUI()
         {
             if(!draft)return;
+            if(choosingLesson)
+            {
+                var matrix=GUI.matrix;
+                GUI.matrix=Matrix4x4.Scale(new Vector3(uiScale,uiScale,1))*matrix;
+                try{LessonPicker();}finally{GUI.matrix=matrix;}
+                return;
+            }
             if(desk==Playtest&&Event.current.type==EventType.KeyUp)HandlePlay(Event.current);
             Shortcuts();
-            if(home||classicMode||!advanced)lesson=-1;
+            if(home||classicMode||!advanced&&!DrawingTour)lesson=-1;
             var old=GUI.matrix;
             GUI.matrix=Matrix4x4.Scale(new Vector3(uiScale,uiScale,1))*old;
             float top=LessonHeight;
@@ -341,7 +351,7 @@ namespace Tilekin.Editor
             for(int j=1;j<=count;j++)
             {
                 int index=Mathf.RoundToInt(Mathf.Lerp(x0,x,j/(float)count))+12*Mathf.RoundToInt(Mathf.Lerp(y0,y,j/(float)count));
-                if(draft.map.paint[index]!=fill)LessonAction(1);
+                if(draft.map.paint[index]!=fill)LessonAction(DrawingTour?PaintSource:1);
                 draft.map.paint[index]=fill;
             }
             last = x + y * 12; Invalidate(); e.Use();

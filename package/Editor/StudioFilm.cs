@@ -79,7 +79,12 @@ namespace Tilekin.Editor
         {
             Title("Playback");
             Note("Tile "+cell+"  ·  "+PieceName(cell)+"     "+(D.Timeline().Length/(float)D.fps).ToString("0.00")+" s per cycle");
-            Row();if(Btn(paused?"Play":"Pause")){paused=!paused;epoch=EditorApplication.timeSinceStartup;}
+            Row();if(Btn(paused?"Play":"Pause"))
+            {
+                paused=!paused;epoch=EditorApplication.timeSinceStartup;
+                if(!paused&&D.Frames>1){LessonAction(WatchLoop);if(lesson==WatchLoop)deskControls=false;}
+            }
+            if(lesson==WatchLoop&&D.Frames>1)Spotlight(WatchLoop,GUILayoutUtility.GetLastRect());
             if(Btn("Edit frame"))EditCel(cell,frame);End();
             cell=Slide("Tile",cell,0,63);
             if(D.Frames>1&&Btn("Find a moving tile"))
@@ -88,16 +93,26 @@ namespace Tilekin.Editor
                 for(int i=1;i<D.Frames;i++)MotionCells.Compare(first,loom.Sheet(i),D.size,changes);
                 int[] moving=MotionCells.Moving(changes).Where(k=>D.HasBackground||k<56).ToArray();
                 if(moving.Length==0)ShowNotification(new GUIContent("No changing pixels. Try Motion effects."));
-                else cell=moving[(Array.IndexOf(moving,cell)+1)%moving.Length];
+                else {cell=moving[(Array.IndexOf(moving,cell)+1)%moving.Length];LessonAction(FindMotion);}
             }
+            if(lesson==FindMotion&&D.Frames>1)Spotlight(FindMotion,GUILayoutUtility.GetLastRect());
             motionPatch=Toggle("4 × 4 timing test",motionPatch);
-            D.animate=Toggle("Animate",D.animate);
-            D.fps=Slide("Export FPS",D.fps,1,16);
+            bool animate=Toggle("Animate",D.animate);
+            if(animate&&!D.animate)LessonAction(EnableMotion);
+            D.animate=animate;
+            if(TimelineTour&&(lesson==EnableMotion||!animate))Spotlight(lesson,GUILayoutUtility.GetLastRect());
+            int fps=Slide("Export FPS",D.fps,1,16);
+            if(animate&&fps!=D.fps)LessonAction(LoopFPS);
+            D.fps=fps;
+            if(lesson==LoopFPS&&animate)Spotlight(LoopFPS,GUILayoutUtility.GetLastRect());
             playRate=EditorGUILayout.Slider("Preview speed",playRate,.25f,2);
             D.pingPong=Toggle("Ping-pong",D.pingPong);
             AnimationTiming();
             Title("Frame "+(frame+1));
-            D.holds[frame]=Slide("Hold in ticks",D.holds[frame],1,8);
+            int hold=Slide("Hold in ticks",D.holds[frame],1,8);
+            if(animate&&hold!=D.holds[frame]&&hold>1)LessonAction(FrameHold);
+            D.holds[frame]=hold;
+            if(lesson==FrameHold&&animate)Spotlight(FrameHold,GUILayoutUtility.GetLastRect());
             Row();
             using(new EditorGUI.DisabledScope(!D.animate||D.Frames>=16))
             {

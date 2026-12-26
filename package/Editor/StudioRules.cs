@@ -16,6 +16,7 @@ namespace Tilekin.Editor
             public int test=124, row;
             public float Height(RuleSettings s) => !open||s.omit?56:s.custom.Count==0?318:509;
         }
+        bool NeedsPattern=>(lesson==ChangePiece||lesson==TestPattern)&&D.rules.custom.Count==0;
         readonly RuleView studioRules=new RuleView(),classicRules=new RuleView();
         static readonly int[] RuleOffsets={7,56,81,129,159,286};
         static readonly string[] RulePieces=Enumerable.Range(0,56).Select(PieceName).ToArray();
@@ -90,9 +91,12 @@ namespace Tilekin.Editor
                 bool Press(Rect r,string name,bool active=false,string hint="")=>
                     KeyButton(r,name,active,hint,null,11);
                 float half=(w-6)/2;
-                if(Press(new Rect(8,7,half,25),s.omit?"Rule Tiles off":"Rule Tiles on",!s.omit,"Include the Unity Rule Tile"))
+                var toggle=new Rect(8,7,half,25);
+                if(RuleTour&&(s.omit||lesson==EnableRules))Spotlight(lesson,toggle);
+                if(Press(toggle,s.omit?"Rule Tiles off":"Rule Tiles on",!s.omit,"Include the Unity Rule Tile"))
                 {
                     s.omit=!s.omit;
+                    if(RuleTour&&!s.omit){ui.open=true;LessonAction(EnableRules);if(lesson==PaintRules)deskControls=false;}
                     GUI.changed=true;
                 }
                 int count=(s.layout==RuleLayout.EightNeighbors?47:s.layout==RuleLayout.FourSides?16:0)+s.custom.Count(c=>!c.muted);
@@ -140,10 +144,12 @@ namespace Tilekin.Editor
                 Label(new Rect(x+62,186,span-62,21),match>=0?"Rule "+(match+1):manual?"Fallback":"Auto",11,Aqua,true);
                 Help(new Rect(x+62,207,span-62,34),random?"Fills 1–10":RulePieces[result]);
                 Help(new Rect(x,244,span,38),"Click squares to toggle neighbors.");
+                if(RuleTour&&(lesson==CapturePattern||NeedsPattern))Spotlight(lesson,Line(284,25));
                 using(new EditorGUI.DisabledScope(s.custom.Count>=RuleSettings.Limit))
                     if(Press(Line(284,25),"Add rule from test",false,"Custom rules take priority"))
                     {
                         ui.row=s.custom.Count;
+                        if(RuleTour)LessonAction(CapturePattern);
                         s.custom.Add(new TileCondition{required=ui.test,excluded=255^ui.test,piece=result});
                         GUI.changed=true;
                     }
@@ -159,7 +165,15 @@ namespace Tilekin.Editor
                     else row.required|=bit;
                     GUI.changed=true;
                 });
-                row.piece=EditorGUI.Popup(new Rect(x,347,span,19),row.piece,RulePieces);
+                int previousPiece=row.piece;
+                var nextPiece=new Rect(x+span-28,345,28,23);
+                row.piece=EditorGUI.Popup(new Rect(x,347,span-33,19),row.piece,RulePieces);
+                if(Press(nextPiece,"›",false,"Preview the next output piece")){row.piece=(row.piece+1)%RulePieces.Length;GUI.changed=true;}
+                if(RuleTour)
+                {
+                    Spotlight(ChangePiece,nextPiece);
+                    if(previousPiece!=row.piece)LessonAction(ChangePiece);
+                }
                 float col=Mathf.Min(65,span*.39f);
                 Label(new Rect(x,372,col,20),"Collider",11,Faint);
                 row.collision=(RuleCollision)EditorGUI.Popup(new Rect(x+col,372,span-col,19),(int)row.collision,RuleColliders);
@@ -169,7 +183,9 @@ namespace Tilekin.Editor
                 using(new EditorGUI.DisabledScope(frames==1||s.freeze))
                     row.still=EditorGUI.Toggle(new Rect(x+75,397,18,18),row.still);
                 Label(new Rect(x+94,395,span-94,21),"Still",11,Chalk);
-                if(Press(new Rect(x,418,span,22),"Test this rule"))ui.test=row.required;
+                var testRule=new Rect(x,418,span,22);
+                if(RuleTour)Spotlight(TestPattern,testRule);
+                if(Press(testRule,"Test this rule")){ui.test=row.required;if(RuleTour)LessonAction(TestPattern);}
                 string legend="+  Same tile     −  Other or empty     ·  Any";
                 bool shadowed=s.custom.Take(ui.row).Any(c=>!c.muted &&
                     (c.required&row.required)==c.required && (c.excluded&row.excluded)==c.excluded);

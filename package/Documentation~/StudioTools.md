@@ -62,7 +62,7 @@ For compatible changes choose the existing brush and **Re-export artwork with ba
 
 Open **Home → Projects** or **Tools → Projects**. Recent lists saved assets by modification time. Use thumbnails, favorites and Duplicate to find or branch a design. **History** includes checkpoints and the previous autosave. **Presets** stores reusable starting points. **Undo** shows up to 25 recent session states recorded after editing pauses.
 
-Choose **Save checkpoint** with a descriptive name before experimenting. Restoring archives your current design. Local drafts and checkpoints live under UserSettings/Tilekin on this machine. Use **Save** for a permanent Unity asset or **File → Share JSON** to transfer the design. Classic keeps its own draft. Choose **Tutorial** on Home and follow the highlighted controls. To practice on your current design, skip the first step.
+Choose **Save checkpoint** with a descriptive name before experimenting. Restoring archives your current design. Local drafts and checkpoints live under UserSettings/Tilekin on this machine. Use **Save** for a permanent Unity asset or **File → Share JSON** to transfer the design. Classic keeps its own draft. Choose **Tutorials → Your first tileset** on Home and follow the highlighted controls. To practice on your current design, skip the first step.
 
 ## 9. Set up your workspace
 

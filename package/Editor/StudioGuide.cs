@@ -55,6 +55,7 @@ namespace Tilekin.Editor
                 float width=cut-(content>h-top?17:0);
                 var box=new Rect(0,top,cut,h-top);
                 EditorGUI.DrawRect(box,Slate);
+                if(lesson==PaintSource)LessonViewport(box);
                 guidedMain=GUI.BeginScrollView(box,guidedMain,new Rect(0,0,width,content));
                 DrawPreview(width,content);
                 GUI.EndScrollView();
@@ -67,6 +68,7 @@ namespace Tilekin.Editor
             for(int i=0;i<Steps.Length;i++)
                 if(KeyButton(new Rect(strip.x+unit*i,strip.y,unit-4,30),Steps[i],i==guidedPage,"",null,11))ChangeStep(i);
             GUILayout.Space(5);
+            if(DrawingTour&&lesson!=PaintSource)LessonViewport(new Rect(0,35,w-start-17,h-top-92));
             guideScroll=EditorGUILayout.BeginScrollView(guideScroll,Height(h-top-92));
             EditorGUI.BeginChangeCheck();
             if(guidedPage==0) { if (FromTile) DrawSource(); else PresetBasics(); }
@@ -101,6 +103,7 @@ namespace Tilekin.Editor
             if(view==2) GUI.DrawTextureWithTexCoords(rect,texture,SheetUV(cell));
             else GUI.DrawTexture(rect,texture);
             if(grid && (view!=0||D.view!=View.Isometric)) Lines(rect,view==2?D.size:view==1?Layout.Columns:12,view==2?D.size:view==1?8:9);
+            if(view==0)Spotlight(PaintSource,rect);
             MapInput(rect);
             float foot=box.yMax+5;
             if(view==0)
@@ -151,7 +154,8 @@ namespace Tilekin.Editor
             {
                 Row();
                 if(Btn("Replace PNG")) Run(()=>PickSingle(true));
-                if(Btn("Fill tile")) { Array.Fill(b.pixels,sourceColor); SourceChanged(); }
+                if(Btn("Fill tile")) { Array.Fill(b.pixels,sourceColor); SourceChanged(); LessonAction(FillSource); }
+                if(lesson==FillSource)Spotlight(FillSource,GUILayoutUtility.GetLastRect());
                 if(Btn("Clear")) { Array.Fill(b.pixels,-1); SourceChanged(); }
                 End();
                 if(b.size!=D.size)
@@ -164,13 +168,22 @@ namespace Tilekin.Editor
                 sourceGrid=GUILayout.Toggle(sourceGrid,"Grid","Button",Width(48));
                 sourceWrap=GUILayout.Toggle(sourceWrap,"Wrap","Button",Width(55));End();
                 Row();
-                foreach(int c in p.colors)
+                // A solid fill has just one sampled ink. Offer contrasting inks for the detail step.
+                var inks=DrawingTour?Pigment.Ramp(0x599547):p.colors;
+                Rect strip=default;
+                foreach(int c in inks)
                 {
                     Rect region=GUILayoutUtility.GetRect(40,17);
                     EditorGUI.DrawRect(region,ColorOf(c));
-                    if(GUI.Button(region,"",GUIStyle.none)) { sourceColor=c; sourceTool=0; }
+                    if(strip.width==0)strip=region;else strip.xMax=region.xMax;
+                    if(GUI.Button(region,"",GUIStyle.none))
+                    {
+                        if(c!=sourceColor)LessonAction(ChooseInk);
+                        sourceColor=c;sourceTool=0;
+                    }
                 }
                 End();
+                Spotlight(ChooseInk,strip);
                 float size=Mathf.Min(288,Mathf.Max(168,position.height-397));
                 Row();GUILayout.FlexibleSpace(); var r=GUILayoutUtility.GetRect(size,size,Width(size),Height(size));GUILayout.FlexibleSpace();End();
                 if(!sourceTexture||sourceCache!=sourceRevision)
@@ -179,6 +192,7 @@ namespace Tilekin.Editor
                 }
                 Checker(r); GUI.DrawTexture(r,sourceTexture);
                 if(sourceGrid) Lines(r,b.size,b.size);
+                Spotlight(DrawSourcePixels,r);
                 if(GUI.enabled) { SourceInput(r,b); ReceiveDrop(r,true); }
                 if (b.pixels.All(c=>c<0)) Note("Start with Fill tile, then draw details in a second color.");
                 else if (b.pixels.Count(c=>c<0)>b.pixels.Length/2) Note("Most pixels are transparent. Fill empty areas for continuous ground.");
@@ -216,6 +230,7 @@ namespace Tilekin.Editor
                 sourceDrag=true;sourceLast=new Vector2Int(x,y);
             }
             if(!sourceDrag) return;
+            if(lesson==DrawSourcePixels&&sourceTool==0&&b.pixels[x+y*b.size]!=sourceColor)LessonAction(DrawSourcePixels);
             if(sourceTool==2) { PixelTools.Fill(b,x,y,sourceColor,sourceWrap,false);sourceDrag=false; }
             else
             {
@@ -269,7 +284,10 @@ namespace Tilekin.Editor
             if(FromTile)
             {
                 var a=D.single;
+                var oldStyle=a.style;
                 a.style=(BorderStyle)GUILayout.SelectionGrid((int)a.style,Edges,3,Height(45));
+                if(a.style!=oldStyle)LessonAction(ChooseRim);
+                if(lesson==ChooseRim)Spotlight(ChooseRim,GUILayoutUtility.GetLastRect());
                 Note(EdgeHints[(int)a.style]);
                 a.thickness=Slide("Edge width",a.thickness,0,D.size/2);
                 a.inset=Slide("Cut inward",a.inset,0,D.size/2-1);

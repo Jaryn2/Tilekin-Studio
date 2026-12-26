@@ -206,11 +206,23 @@ namespace Tilekin.Editor
         }
         void AnimationTiming()
         {
+            bool synced=D.syncStart;
             D.syncStart = Explain("Random starts", D.syncStart, !Toggle("Random starts", !D.syncStart));
+            if(TimelineTour&&D.animate)
+            {
+                Spotlight(RandomPhase,GUILayoutUtility.GetLastRect());
+                if(synced&&!D.syncStart)LessonAction(RandomPhase);
+            }
+            int previousSpread=D.speedVariation;
             float labelWidth = EditorGUIUtility.labelWidth;
             EditorGUIUtility.labelWidth = 130;
             try { D.speedVariation = Explain("Speed variation ±%", D.speedVariation, Slide("Speed variation ±%", D.speedVariation, 0, MotionCells.MaxVariation)); }
             finally { EditorGUIUtility.labelWidth = labelWidth; }
+            if(TimelineTour&&D.animate)
+            {
+                Spotlight(SpeedSpread,GUILayoutUtility.GetLastRect());
+                if(previousSpread!=D.speedVariation&&D.speedVariation>0)LessonAction(SpeedSpread);
+            }
             float delta = D.fps * D.speedVariation / 100f;
             Note(delta > 0 ? $"Each tile keeps a speed between {D.fps-delta:0.##} and {D.fps+delta:0.##} FPS." :
                 "Try 5–10% for gentle variation. Set 0 for a shared speed.");

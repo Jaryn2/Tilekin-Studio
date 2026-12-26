@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.0.0-beta.3
+
+- Choose a tutorial from Home, Studio tools, Find or Tools → Tilekin → Tutorials.
+- Added guided drawing, animation and Rule Tile practice sets with 18 highlighted actions, progress indicators and replay.
+- Restore the pre-tutorial draft from the picker in this window, or reopen checkpoints in Projects → History.
+- Added an arrow to preview the next Rule Tile output piece and updated the illustrated handbook.
+
 ## 8.0.0-beta.2
 
 - Follow the highlighted control in each tutorial step. Use Show me to find it again, Back to repeat a step or Skip to move on.

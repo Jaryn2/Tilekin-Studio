@@ -5,23 +5,6 @@ namespace Tilekin.Editor
 {
     public sealed partial class StudioWindow
     {
-        static readonly string[] LessonNames = {
-            "Choose a starting set", "Paint the map", "Recolor a layer", "Protect one tile", "Preview your palette"
-        };
-        static readonly string[] LessonHints = {
-            "Click a terrain thumbnail to replace this set. Skip keeps yours.",
-            "Click empty space to paint. Right-click a tile to erase it.",
-            "Pick a different swatch to change the layer color.",
-            "Click Lock frames to keep this tile as the terrain changes.",
-            "Click Tile Palette to see the layout without creating files."
-        };
-        static readonly string[] LessonResults = {
-            "Terrain selected. Next, try painting its edges.",
-            "Map updated. Tilekin connects the edges for you.",
-            "Color applied. The other shades have changed to match.",
-            "Tile protected. Use Unlock to edit its frames again.",
-            "Palette preview ready. Finish leaves Export open."
-        };
         int lesson=-1;
         bool lessonDone,lessonVisible,lessonCheckpoint;
         // Settle inner scroll, outer scroll and the final clipped bounds on successive repaints.
@@ -34,29 +17,44 @@ namespace Tilekin.Editor
         bool CompactLesson=>LessonWidth<680;
         float LessonHeight=>lesson<0?0:CompactLesson?102:66;
 
-        void BeginLesson()
-        {
-            DismissWelcome();
-            lessonCheckpoint=hasDraft;
-            if(hasDraft)Checkpoint("Before tutorial");
-            BackToDesign();ResumeAdvanced();
-            VisitLesson(0);
-        }
-
         void VisitLesson(int index)
         {
-            lesson=index;lessonDone=false;
-            if(index==0)shelfPage=0;
-            if(index==3&&(Frozen(cell)||cell>=56&&!D.HasBackground))
+            lessonIndex=index;lesson=CurrentLesson.steps[index].id;
+            lessonDone=(lessonProgress&(1<<index))!=0;
+            if(lesson==0)shelfPage=0;
+            if(lesson==DrawSourcePixels&&FromTile&&System.Array.TrueForAll(InputPart.art.pixels,c=>c==sourceColor))
+                sourceColor=Pigment.Ramp(sourceColor)[5];
+            if(lesson==3&&(Frozen(cell)||cell>=56&&!D.HasBackground))
                 for(int i=0;i<56;i++)if(!Frozen(i)){cell=i;break;}
-            if(index==4)exportView=0;
+            if(lesson==4)exportView=0;
             RevealLesson();
         }
 
         void RevealLesson()
         {
             mainScroll=Vector2.zero;
-            if(lesson<=2)
+            if(DrawingTour)
+            {
+                BackToDesign();EnterGuide(lesson>=ChooseRim?1:0);
+                guidedMain=Vector2.zero;guidedControls=lesson!=PaintSource;sourceTool=0;
+            }
+            else if(course==AnimationLesson||course==RulesLesson)
+            {
+                int target=course==AnimationLesson?AnimationDesk:RuleDesk;
+                if(desk!=target)ShowDesk(target);
+                focusCanvas=false;deskControls=lesson!=PaintRules||D.rules.omit;panelScroll=Vector2.zero;
+                if(course==AnimationLesson)
+                {
+                    if(lesson==WatchLoop&&!lessonDone)paused=true;
+                    motionPatch=true;
+                }
+                else
+                {
+                    studioRules.open=true;
+                    if(lesson==PaintRules){mapZoom=1;mapPan=Vector2.zero;paintTool=0;mapCompare=false;}
+                }
+            }
+            else if(lesson<=2)
             {
                 BackToDesign();GoTab(0);view=0;advancedControls=lesson==2;
                 previewScroll=Vector2.zero;
@@ -81,6 +79,8 @@ namespace Tilekin.Editor
         void LessonAction(int step)
         {
             if(lesson!=step||lessonDone)return;
+            lessonProgress|=1<<lessonIndex;
+            if(lessonProgress==(1<<CurrentLesson.steps.Length)-1)EditorPrefs.SetBool(CompletedKey(course),true);
             lessonDone=true;revealPasses=0;Repaint();
         }
 
@@ -92,18 +92,23 @@ namespace Tilekin.Editor
             if(size!=lessonSize){revealPasses=RevealPassCount;lessonSize=size;}
             var accent=lessonDone?Aqua:Honey;
             EditorGUI.DrawRect(new Rect(0,0,w,h),Panel);
-            float segment=(w-8)/LessonNames.Length;
-            for(int i=0;i<LessonNames.Length;i++)
-                EditorGUI.DrawRect(new Rect(i*(segment+2),h-4,segment,3),i==lesson?accent:Rule);
+            var steps=CurrentLesson.steps;
+            var step=steps[lessonIndex];
+            float segment=(w-2*(steps.Length-1))/steps.Length;
+            for(int i=0;i<steps.Length;i++)
+                EditorGUI.DrawRect(new Rect(i*(segment+2),h-4,segment,3),i==lessonIndex?accent:(lessonProgress&(1<<i))!=0?Aqua:Rule);
             float end=compact?w-42:w-276;
-            Label(new Rect(12,5,42,24),(lesson+1)+" / 5",12,accent,true);
-            Label(new Rect(56,5,end-56,24),lessonDone?"Step complete":LessonNames[lesson],14,Chalk,true);
-            string text=lessonDone?LessonResults[lesson]:LessonHints[lesson];
+            Label(new Rect(12,5,42,24),(lessonIndex+1)+" / "+steps.Length,12,accent,true);
+            Label(new Rect(56,5,end-56,24),lessonDone?"Step complete":step.name,14,Chalk,true);
+            string text=lessonDone?step.result:step.hint;
             if(!lessonDone)
             {
                 if(lesson==0&&lessonCheckpoint&&w>=845)text+=" A checkpoint is saved.";
                 if(!lessonVisible&&!lessonReveal)text="Click Show me to return to the highlighted control.";
                 if(lesson==2&&desk<0&&tab==0&&!workshop&&(P.locked||!P.visible))text="Choose a visible, unlocked layer in Layers or skip this step.";
+                if(TimelineTour&&!D.animate&&lesson!=EnableMotion)text="Check Animate first to make the frames available.";
+                if(RuleTour&&D.rules.omit&&lesson!=EnableRules&&lessonVisible)text="Click Rule Tiles off to enable the rule controls.";
+                if(RuleTour&&!D.rules.omit&&NeedsPattern)text="Click Add rule from test first to create a custom rule.";
                 if(lesson==3&&desk==Gallery&&Frozen(cell))text="Use Inspect tile to select an unlocked tile, or skip this step.";
             }
             var style=Font(12,Faint);style.wordWrap=true;
@@ -111,14 +116,18 @@ namespace Tilekin.Editor
             float y=compact?63:16;
             float unit=compact?Mathf.Min(105,(w-32)/3):70;
             float x=compact?w-24-3*unit:w-266;
-            if(lesson>0&&KeyButton(new Rect(x,y,unit,30),"Back",false,"Repeat the previous step without undoing changes"))
-            {VisitLesson(lesson-1);GUIUtility.ExitGUI();}
+            if(KeyButton(new Rect(x,y,unit,30),lessonIndex==0?"Tutorials":"Back",false,
+                lessonIndex==0?"Choose another tutorial":"Previous step, keeping your edits",null,11))
+            {if(lessonIndex==0)BeginLesson();else VisitLesson(lessonIndex-1);GUIUtility.ExitGUI();}
             if(!lessonDone&&KeyButton(new Rect(x+unit+6,y,unit,30),"Show me",!lessonVisible,"Find the control for this step",null,11))
             {RevealLesson();GUIUtility.ExitGUI();}
-            string action=lessonDone?(lesson==4?"Finish":"Next"):"Skip";
+            if(lessonDone&&lessonIndex!=0&&KeyButton(new Rect(x+unit+6,y,unit,30),"Tutorials",false,"Choose a tutorial",null,11))
+            {BeginLesson();GUIUtility.ExitGUI();}
+            bool final=lessonIndex==steps.Length-1;
+            string action=lessonDone?(final?"Finish":"Next"):"Skip";
             if(KeyButton(new Rect(x+2*unit+12,y,unit,30),action,lessonDone,lessonDone?"Continue the tutorial":"Continue without doing this step"))
             {
-                if(lesson==4)lesson=-1;else VisitLesson(lesson+1);
+                if(final)lesson=-1;else VisitLesson(lessonIndex+1);
                 Repaint();GUIUtility.ExitGUI();
             }
             if(KeyButton(new Rect(w-37,compact?3:16,29,30),"×",false,"End tutorial and keep editing"))
@@ -162,7 +171,9 @@ namespace Tilekin.Editor
                         if(r.y<clip.y+5||r.yMax>clip.yMax-5)delta=r.center.y-clip.center.y;
                         if(lesson<2)previewScroll.y=Mathf.Max(0,previewScroll.y+delta);
                         if(lesson==2)rightScroll.y=Mathf.Max(0,rightScroll.y+delta);
-                        if(lesson==3)panelScroll.y=Mathf.Max(0,panelScroll.y+delta);
+                        if(lesson==3||TimelineTour||RuleTour)panelScroll.y=Mathf.Max(0,panelScroll.y+delta);
+                        if(DrawingTour&&lesson!=PaintSource)guideScroll.y=Mathf.Max(0,guideScroll.y+delta);
+                        if(lesson==PaintSource)guidedMain.y=Mathf.Max(0,guidedMain.y+delta);
 
                     }
                     r=VisibleLessonPart(r,clip);
