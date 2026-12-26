@@ -190,7 +190,7 @@ namespace Tilekin.Editor
             return target ?? dir+"/"+Path.GetFileName(dir)+" Palette.prefab";
         }
 
-        void AddToPalette(bool fromClassic,string target)
+        void AddToPalette(bool fromClassic,string target,bool guided=false)
         {
             Run(()=>
             {
@@ -201,6 +201,11 @@ namespace Tilekin.Editor
                     result=ExportPalette(fromClassic,target);
                 }
                 finally { EditorUtility.ClearProgressBar(); }
+                if(guided&&AssetDatabase.LoadAssetAtPath<GameObject>(result))
+                {
+                    practicePalette=result;
+                    LessonAction(CreatePalette);
+                }
                 EditorApplication.delayCall+=()=>OpenPalette(result);
             });
         }

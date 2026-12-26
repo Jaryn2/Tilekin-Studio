@@ -33,7 +33,8 @@ namespace Tilekin.Editor
         void RevealLesson()
         {
             mainScroll=Vector2.zero;
-            if(DrawingTour)
+            if(CurrentLesson.keys!=null)RevealFeature();
+            else if(DrawingTour)
             {
                 BackToDesign();EnterGuide(lesson>=ChooseRim?1:0);
                 guidedMain=Vector2.zero;guidedControls=lesson!=PaintSource;sourceTool=0;
@@ -103,6 +104,8 @@ namespace Tilekin.Editor
             string text=lessonDone?step.result:step.hint;
             if(!lessonDone)
             {
+                if(lessonVisible&&RequiredControl() is string needed)text="Choose “"+needed+"” first to unlock this step.";
+                if(lesson==CreatePalette&&unsavedCanvas)text="Unapplied pixels are excluded. Apply them in Pixels or create the palette without them.";
                 if(lesson==0&&lessonCheckpoint&&w>=845)text+=" A checkpoint is saved.";
                 if(!lessonVisible&&!lessonReveal)text="Click Show me to return to the highlighted control.";
                 if(lesson==2&&desk<0&&tab==0&&!workshop&&(P.locked||!P.visible))text="Choose a visible, unlocked layer in Layers or skip this step.";
@@ -169,9 +172,9 @@ namespace Tilekin.Editor
                     {
                         float delta=0;
                         if(r.y<clip.y+5||r.yMax>clip.yMax-5)delta=r.center.y-clip.center.y;
-                        if(lesson<2)previewScroll.y=Mathf.Max(0,previewScroll.y+delta);
-                        if(lesson==2)rightScroll.y=Mathf.Max(0,rightScroll.y+delta);
-                        if(lesson==3||TimelineTour||RuleTour)panelScroll.y=Mathf.Max(0,panelScroll.y+delta);
+                        if(lesson<2||PreviewTour)previewScroll.y=Mathf.Max(0,previewScroll.y+delta);
+                        if(lesson==2||WorkshopTour||InspectorTour)rightScroll.y=Mathf.Max(0,rightScroll.y+delta);
+                        if(lesson==3||TimelineTour||RuleTour||OptionsTour)panelScroll.y=Mathf.Max(0,panelScroll.y+delta);
                         if(DrawingTour&&lesson!=PaintSource)guideScroll.y=Mathf.Max(0,guideScroll.y+delta);
                         if(lesson==PaintSource)guidedMain.y=Mathf.Max(0,guidedMain.y+delta);
 

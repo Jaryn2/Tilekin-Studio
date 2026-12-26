@@ -48,9 +48,13 @@ namespace Tilekin.Editor
                     if(KeyButton(choice,options[i],i==exportView))
                     {
                         exportView=i;
-                        if(i==1)LessonAction(4);
+                        if(i==0)LessonAction(SheetPreview);
+                        if(i==2)LessonAction(SamplePreview);
+                        if(i==1){LessonAction(4);LessonAction(PreviewPalette);}
                     }
-                    if(i==1)Spotlight(4,choice);
+                    if(i==0)Spotlight(SheetPreview,choice);
+                    if(i==2)Spotlight(SamplePreview,choice);
+                    if(i==1){Spotlight(4,choice);Spotlight(PreviewPalette,choice);}
                 }
             var box=new Rect(r.x,r.y+40,r.width,r.height-99);
             EditorGUI.DrawRect(box,Back);
@@ -195,7 +199,8 @@ namespace Tilekin.Editor
             if(D.rules.layout==RuleLayout.CustomOnly&&!D.rules.omit&&D.rules.custom.Count==0)Note("All Rule Tile cells will use the fallback. Add a custom rule or switch layouts.");
             using(new EditorGUI.DisabledScope(error!=""))
             {
-                if(Btn("Measure PNG size"))Run(()=>{encoded=StudioPng(D,Layout);estimateRevision=revision;});
+                if(Btn("Measure PNG size"))Run(()=>{encoded=StudioPng(D,Layout);estimateRevision=revision;LessonAction(MeasureSize);});
+                Spotlight(MeasureSize,GUILayoutUtility.GetLastRect());
                 var action=GUILayoutUtility.GetRect(1,34,GUILayout.ExpandWidth(true));
                 if(KeyButton(action,"Build Unity set",false,"Create a new folder. Existing exports stay intact.",Jade))Run(()=>{RememberOutput();PublishSet();});
                 Row();if(Btn("Append to palette"))Run(()=>{

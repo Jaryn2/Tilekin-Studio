@@ -131,8 +131,15 @@ namespace Tilekin.Editor
         {
             float span=(r.width+4)/4;
             for(int j=0;j<4;j++)
-                if(KeyButton(new Rect(r.x+span*j,r.y,span-4,30),ProjectTabs[j],projectMode==j,"",null,11))
-                {projectMode=j;RefreshProjects();}
+            {
+                var button=new Rect(r.x+span*j,r.y,span-4,30);
+                if(j==1)Spotlight(ViewHistory,button);
+                if(j==2)Spotlight(ViewTemplates,button);
+                if(!KeyButton(button,ProjectTabs[j],projectMode==j,"",null,11))continue;
+                projectMode=j;RefreshProjects();
+                if(j==1)LessonAction(ViewHistory);
+                if(j==2)LessonAction(ViewTemplates);
+            }
             var filter=EditorGUI.TextField(new Rect(r.x,r.y+40,r.width-110,23),projectFilter,EditorStyles.toolbarSearchField);
             if(filter!=projectFilter){projectFilter=filter;RefreshProjects();}
             if(KeyButton(new Rect(r.xMax-102,r.y+38,102,26),"Favorites",onlyStars)&&projectMode!=3){onlyStars=!onlyStars;RefreshProjects();}
@@ -167,8 +174,10 @@ namespace Tilekin.Editor
             if(hasDraft)
             {
                 checkpointName=EditorGUILayout.TextField("Save point",checkpointName);
-                Row();if(Btn("Save checkpoint"))Run(()=>Checkpoint(checkpointName));
-                if(Btn("Save preset"))Run(()=>Checkpoint(checkpointName,true));End();
+                Row();if(Btn("Save checkpoint"))Run(()=>{Checkpoint(checkpointName);LessonAction(SavePoint);});
+                Spotlight(SavePoint,GUILayoutUtility.GetLastRect());
+                if(Btn("Save preset"))Run(()=>{Checkpoint(checkpointName,true);LessonAction(SaveTemplate);});
+                Spotlight(SaveTemplate,GUILayoutUtility.GetLastRect());End();
             }
             Title(ProjectTabs[projectMode]);
             Note(new[]{"Project assets, newest edits first.","Restore an earlier Advanced draft. The current draft is backed up first.","Open a reusable design as a working copy.","Recent editing checkpoints in this session. Use Unity Undo for individual strokes."}[projectMode]);

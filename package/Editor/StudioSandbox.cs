@@ -124,10 +124,11 @@ namespace Tilekin.Editor
             GUI.BeginGroup(r);
             float step=Mathf.Min(r.width/m.w,r.height/m.h)*mapZoom;
             Vector2 origin=new Vector2((r.width-step*m.w)*.5f,(r.height-step*m.h)*.5f)+mapPan;
-            if(rules&&lesson==PaintRules)
+            bool guideMap=!rules&&(lesson==DrawLine&&paintTool==1||lesson==DrawBox&&paintTool==2);
+            if(rules&&lesson==PaintRules||guideMap)
             {
                 var board=new Rect(origin,new Vector2(step*m.w,step*m.h));
-                Spotlight(PaintRules,VisibleLessonPart(board,new Rect(0,0,r.width,r.height)));
+                Spotlight(lesson,VisibleLessonPart(board,new Rect(0,0,r.width,r.height)));
             }
             Vector2 point=(e.mousePosition-origin)/step;
             int u=Mathf.FloorToInt(point.x),v=Mathf.FloorToInt(point.y);
@@ -144,7 +145,7 @@ namespace Tilekin.Editor
             if(mapFrom>=0&&e.rawType==EventType.MouseUp)
             {
                 if(inside&&(paintTool==1||paintTool==2))StudioEditing.Paint(m.bits,m.w,m.h,mapFrom,at,paintTool,mapInk);
-                if(rules&&mapUndo.Count>0&&!m.bits.SequenceEqual(mapUndo.Peek().bits))LessonAction(PaintRules);
+                if((rules||guideMap)&&mapUndo.Count>0&&!m.bits.SequenceEqual(mapUndo.Peek().bits))LessonAction(rules?PaintRules:lesson);
                 mapFrom=-1;Repaint();
             }
             if(inside&&rules&&(e.type==EventType.Used||e.rawType==EventType.MouseUp))studioRules.test=StudioEditing.Neighbors(m.bits,m.w,m.h,u,v);
@@ -189,7 +190,16 @@ namespace Tilekin.Editor
             }
             GUI.EndGroup();
             float cw=(area.width+4)/5;
-            for(int i=0;i<4;i++)if(KeyButton(new Rect(area.x+cw*i,area.yMax-30,cw-4,30),PaintModes[i],paintTool==i,"",null,11))paintTool=i;
+            for(int i=0;i<4;i++)
+            {
+                var mode=new Rect(area.x+cw*i,area.yMax-30,cw-4,30);
+                if(!rules&&i==1)Spotlight(ChooseLine,mode);
+                if(!rules&&i==2)Spotlight(ChooseBox,mode);
+                if(!KeyButton(mode,PaintModes[i],paintTool==i,"",null,11))continue;
+                paintTool=i;
+                if(!rules&&i==1)LessonAction(ChooseLine);
+                if(!rules&&i==2)LessonAction(ChooseBox);
+            }
             if(KeyButton(new Rect(area.x+4*cw,area.yMax-30,cw-4,30),"Fit")){mapPan=Vector2.zero;mapZoom=1;}
         }
         void MapOptions()

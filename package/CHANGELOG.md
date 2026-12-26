@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.0.0-beta.4
+
+- Added 20 interactive tutorials with 77 new actions. Browse 24 lessons under Start here, Terrain, Effects and Unity.
+- Explore all 12 Workshop pages, layers, pattern styling, map drawing, platform playtesting, save points and export previews.
+- Follow Make platformer tiles with Unity Tile Palette to create a separate palette from the current draft. Only the final Create new palette button writes the export.
+- Added progress counts, responsive tutorial cards, prerequisite highlights and illustrated walkthroughs.
+
 ## 8.0.0-beta.3
 
 - Choose a tutorial from Home, Studio tools, Find or Tools → Tilekin → Tutorials.

@@ -141,7 +141,7 @@ namespace Tilekin.Editor
                     bool folded=folding?!showStartingSets:foldShelf;
                     float content=Mathf.Max(folded?268:420,h);
                     float width=left-(h<content?17:0);
-                    if(lesson==0||lesson==1)LessonViewport(preview);
+                    if(lesson==0||lesson==1||PreviewTour)LessonViewport(preview);
                     previewScroll=GUI.BeginScrollView(preview,previewScroll,new Rect(0,0,width,content));
                     AdvancedPreview(width,content,h<420,folded);
                     GUI.EndScrollView();
@@ -309,7 +309,12 @@ namespace Tilekin.Editor
             if(!folded)
             {
                 for(int i=0;i<4;i++)
-                    if(KeyButton(new Rect(x+col*i,y,col-4,26),Layouts[i],CurrentLayout==i,Hints[i])) ChangeLayout(i);
+                {
+                    var layoutButton=new Rect(x+col*i,y,col-4,26);
+                    if(i==2)Spotlight(PlatformLayout,layoutButton);
+                    if(KeyButton(layoutButton,Layouts[i],CurrentLayout==i,Hints[i]))
+                    {ChangeLayout(i);if(i==2)LessonAction(PlatformLayout);}
+                }
                 float rows=shortView?32:Mathf.Min(50,39+(height-565)/14);
                 StartingSets(x,w,y+34,rows);
                 y+=66+2*rows;
@@ -370,8 +375,28 @@ namespace Tilekin.Editor
             float png=w*.25f, build=w*.34f;
             int font=w<385?11:12;
             if(KeyButton(new Rect(x,height-48,png-3,36),"Save PNG",false,"Save the full sprite sheet",Clay,font)) Run(SavePng);
-            if(KeyButton(new Rect(x+png+2,height-48,build-4,36),"Export…",false,"Preview and build Unity assets",Card,font))NavigateDesk(Publish);
-            if(KeyButton(new Rect(x+png+build+3,height-48,w-png-build-3,36),"Add to Tile Palette",false,"Create or extend a Unity palette",Jade,font)) PaletteMenu(false);
+            var exportButton=new Rect(x+png+2,height-48,build-4,36);
+            Spotlight(PreviewExport,exportButton);
+            if(KeyButton(exportButton,"Export…",false,"Preview and build Unity assets",Card,font))
+            {LessonAction(PreviewExport);NavigateDesk(Publish);}
+            var paletteButton=new Rect(x+png+build+3,height-48,w-png-build-3,36);
+            Spotlight(AddPalette,paletteButton);
+            Spotlight(CreatePalette,paletteButton);
+            if(lesson==CreatePalette)
+            {
+                if(KeyButton(paletteButton,lessonDone?"Open palette":"Create new palette",false,"Create a separate Unity palette",Jade,font))
+                {
+                    if(lessonDone)OpenPalette(practicePalette);
+                    else AddToPalette(false,null,true);
+                }
+            }
+            else if(lesson==AddPalette&&lessonDone)
+                Label(paletteButton,"New palette selected",font,Aqua,true,TextAnchor.MiddleCenter);
+            else if(KeyButton(paletteButton,"Add to Tile Palette",false,"Create or extend a Unity palette",Jade,font))
+            {
+                if(lesson==AddPalette)LessonAction(AddPalette);
+                else PaletteMenu(false);
+            }
         }
 
         void PixelPane(float width,float height)
@@ -421,7 +446,7 @@ namespace Tilekin.Editor
             }
             var area=new Rect(x,top,w,box.yMax-top-8);
             EditorGUI.DrawRect(area,InspectorSurface);
-            if(lesson==2)LessonViewport(area);
+            if(lesson==2||WorkshopTour||InspectorTour)LessonViewport(area);
             GUILayout.BeginArea(area);
             rightScroll=EditorGUILayout.BeginScrollView(rightScroll,Height(area.height));
             EditorGUILayout.BeginVertical(GUILayout.MaxWidth(w-19));

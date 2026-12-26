@@ -44,7 +44,9 @@ namespace Tilekin.Editor
                     if(e.type==EventType.KeyUp)held.Remove(e.keyCode);
                     else if(held.Add(e.keyCode))
                     {
-                        if(e.keyCode==KeyCode.Space)jump=true;
+                        if(e.keyCode==KeyCode.Space){jump=true;LessonAction(JumpPlayer);}
+                        if(e.keyCode==KeyCode.A||e.keyCode==KeyCode.D||e.keyCode==KeyCode.LeftArrow||e.keyCode==KeyCode.RightArrow)
+                            LessonAction(RunPlayer);
                         if(e.keyCode==KeyCode.R)Spawn();
                     }
                     e.Use();return true;
@@ -126,6 +128,7 @@ namespace Tilekin.Editor
         {
             StageCaption(a,side?"Platform run":"Top-down walk",side?"WASD or arrows   ·   Space jumps   ·   R resets":"WASD or arrows   ·   R resets");
             var box=new Rect(a.x,a.y+51,a.width,a.height-90);
+            Spotlight(RunPlayer,box);Spotlight(JumpPlayer,box);
             var e=Event.current;
             if(e.type==EventType.MouseDown&&box.Contains(e.mousePosition))GUI.FocusControl(null);
             if(e.type==EventType.ScrollWheel&&box.Contains(e.mousePosition)){zoomPlay=Mathf.Clamp(zoomPlay*Mathf.Pow(1.1f,-e.delta.y),.6f,4);e.Use();}
@@ -173,8 +176,12 @@ namespace Tilekin.Editor
         {
             float y=a.yMax-32;
             if(KeyButton(new Rect(a.x,y,90,30),playStop?"Resume":"Pause"))playStop=!playStop;
-            if(KeyButton(new Rect(a.x+94,y,80,30),"Reset"))Spawn();
-            if(KeyButton(new Rect(a.xMax-110,y,110,30),"Edit map",false,"Return to your layout",Jade))NavigateDesk(Sandbox);
+            var reset=new Rect(a.x+94,y,80,30);
+            var edit=new Rect(a.xMax-110,y,110,30);
+            Spotlight(ResetPlayer,reset);Spotlight(EditLevel,edit);
+            if(KeyButton(reset,"Reset")){Spawn();LessonAction(ResetPlayer);}
+            if(KeyButton(edit,"Edit map",false,"Return to your layout",Jade))
+            {LessonAction(EditLevel);NavigateDesk(Sandbox);}
         }
         void PlayOptions()
         {

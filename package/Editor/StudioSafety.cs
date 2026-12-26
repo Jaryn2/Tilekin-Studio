@@ -53,7 +53,7 @@ namespace Tilekin.Editor
             string validation="Valid design";
             try{CopyOf(D).Accept();}catch(Exception){validation="Check design settings";}
             return string.Join("\n",new[]{
-                "Tilekin Studio 8.0.0-beta.3   /   "+Application.unityVersion+"   /   "+Application.platform,
+                "Tilekin Studio 8.0.0-beta.4   /   "+Application.unityVersion+"   /   "+Application.platform,
                 "Tilemap Extras   "+Package("com.unity.2d.tilemap.extras")+"   ·   tested "+(VersionManager.TestedExtras(Application.unityVersion)??"unknown"),
                 "Sprite   "+Package("com.unity.2d.sprite")+"   ·   Tilemap   "+Package("com.unity.2d.tilemap"),
                 "Renderer   "+(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline?.GetType().Name??"Built-in"),

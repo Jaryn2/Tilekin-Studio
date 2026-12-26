@@ -136,7 +136,7 @@ namespace Tilekin.Editor
         bool Section(string title,bool initial=true)
         {
             var id=workPage+"/"+title;
-            if(reveal)
+            if(reveal||WorkshopTour&&lessonReveal&&workPage==CurrentLesson.page)
             {
                 if(initial)folds.Remove(id);else folds.Add(id);
             }
@@ -369,10 +369,13 @@ namespace Tilekin.Editor
             float left=Mathf.Min(210,w*.47f),unit=left*.44f;
             if(KeyButton(new Rect(x,top,unit-3,31),"Editor",!workshop,"Layers, colors and setup"))
             {ClearSearch();if(workshop)BackTo(priorTab);GUIUtility.ExitGUI();}
-            if(KeyButton(new Rect(x+unit,top,left-unit,31),"Workshop",workshop,"Open the Workshop"))
+            var workshopButton=new Rect(x+unit,top,left-unit,31);
+            Spotlight(OpenWorkshop,workshopButton);
+            if(KeyButton(workshopButton,"Workshop",workshop,"Open the Workshop"))
             {
                 ClearSearch();
                 if(!workshop)Jump(workPage);
+                LessonAction(OpenWorkshop);
                 GUIUtility.ExitGUI();
             }
             float layout=workshop?70:0;

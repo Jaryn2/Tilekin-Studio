@@ -112,6 +112,7 @@ namespace Tilekin.Editor
             if(!pinned&&!EqualityComparer<T>.Default.Equals(previous,value))SelectExample(key,index);
             var r=GUILayoutUtility.GetLastRect();
             TrackSetting(key,r);
+            if(index==0)GuideSetting(key,r,!EqualityComparer<T>.Default.Equals(previous,value));
             if(reveal&&targetSetting==key&&revealAt==r.y)SelectExample(key,index);
             var icon=new Rect(3,r.y+(r.height-21)*.5f,21,21);
             var e=Event.current;
@@ -125,7 +126,7 @@ namespace Tilekin.Editor
             }
             if(e.type!=EventType.Repaint||r.yMax<rightScroll.y||r.y>rightScroll.y+helpViewport.height)return value;
             var row=Rect.MinMaxRect(2,r.y,r.xMax,r.yMax);
-            if(!reveal&&highlightUntil<EditorApplication.timeSinceStartup&&hasExample&&!pinned&&GUIUtility.hotControl==0&&row.Contains(e.mousePosition)&&InsideInspector(e.mousePosition))
+            if((!WorkshopTour||lessonDone)&&!reveal&&highlightUntil<EditorApplication.timeSinceStartup&&hasExample&&!pinned&&GUIUtility.hotControl==0&&row.Contains(e.mousePosition)&&InsideInspector(e.mousePosition))
                 SelectExample(key,index);
             string id=workPage+"/"+key+(key=="Fill"?index.ToString():"");
             if(!examples.TryGetValue(id,out var thumb)||!thumb)

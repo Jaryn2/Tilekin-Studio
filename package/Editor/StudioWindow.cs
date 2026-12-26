@@ -57,7 +57,9 @@ namespace Tilekin.Editor
             if (toolSize==null) toolSize=new GUIStyle(GUI.skin.button) { fontSize=12, stretchWidth=true, fixedHeight=0, padding=new RectOffset(6,6,5,5) };
             var r=GUILayoutUtility.GetRect(new GUIContent(text),toolSize,options);
             ExampleAction(text,r);TrackSetting(text,r);
-            if(!KeyButton(r,text,false,"",null,12)) return false;
+            bool clicked=KeyButton(r,text,false,"",null,12);
+            if(watching||InspectorTour)GuideSetting(text,r,clicked);
+            if(!clicked)return false;
             GUI.changed=true; return true;
         }
         void Title(string title)
@@ -77,7 +79,9 @@ namespace Tilekin.Editor
         {
             var rect=EditorGUILayout.GetControlRect(false,22);
             int v=FieldMenu(label,value,ref rect);
-            return EditorGUI.IntSlider(rect,label,Mathf.Clamp(v,min,max),min,max);
+            int next=EditorGUI.IntSlider(rect,label,Mathf.Clamp(v,min,max),min,max);
+            if(InspectorTour)GuideSetting(label,rect,next!=value);
+            return next;
         }
         int Choose(string label,int value,string[] names)
         {

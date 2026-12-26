@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,7 +15,16 @@ namespace Tilekin.Editor
         sealed class Tutorial
         {
             public readonly string title,summary,project;
-            public readonly int icon;
+            public readonly int icon,group,page=-1,art;
+            public readonly string[] keys;
+            public Tutorial(int group,int page,int first,int art,int icon,string title,string summary,
+                params (string key,string name,string hint,string result)[] actions)
+                :this(title,summary,UsesDraft(first)?"Current draft":"Practice set",icon,
+                    actions.Select((a,i)=>(first+i,a.name,a.hint,a.result)).ToArray())
+            {
+                this.group=group;this.page=page;this.art=art;
+                keys=actions.Select(a=>a.key).ToArray();
+            }
             public readonly (int id,string name,string hint,string result)[] steps;
             public Tutorial(string title,string summary,string project,int icon,
                 params (int id,string name,string hint,string result)[] steps)
@@ -23,7 +33,7 @@ namespace Tilekin.Editor
             }
         }
 
-        static readonly Tutorial[] Lessons={
+        static readonly Tutorial[] Lessons=new[]{
             new Tutorial("Your first tileset","Choose terrain, paint a map and preview a Unity palette.","Current draft",Sprout,
                 (0,"Choose a starting set","Click a terrain thumbnail to replace this set. Skip keeps yours.","Terrain selected. Next, try painting its edges."),
                 (1,"Paint the map","Click empty space to paint. Right-click a tile to erase it.","Map updated. Tilekin connects the edges for you."),
@@ -51,7 +61,7 @@ namespace Tilekin.Editor
                 (ChangePiece,"Choose the result","Click the arrow for another piece, or pick one from the list.","Matching cells now use your chosen artwork."),
                 (TestPattern,"Test your rule","Click Test this rule to load its required neighbors.","The center preview shows the first matching rule."),
                 (PaintRules,"Paint with rules","Paint on the test map or right-click a tile to erase it.","The test map stays separate. Use palette slot 3 for rules."))
-        };
+        }.Concat(FeatureLessons()).ToArray();
 
         int course,lessonIndex,lessonProgress;
         bool choosingLesson;
@@ -88,7 +98,8 @@ namespace Tilekin.Editor
             EditorGUI.DrawRect(area,TilesetExport.ColorOf(0x14212e));
             float side=Mathf.Floor(Mathf.Min((area.width-40)/4,area.height-18));
             float x=area.center.x,y=area.center.y;
-            if(id==Basics)
+            if(Lessons[id].keys!=null)GUI.DrawTexture(area,TourCard(Lessons[id].art),ScaleMode.ScaleAndCrop);
+            else if(id==Basics)
             {
                 GUI.DrawTexture(area,TourCard(3),ScaleMode.ScaleAndCrop);
             }
@@ -157,29 +168,43 @@ namespace Tilekin.Editor
                 return;
             }
             bool restore=File.Exists(returnCheckpoint);
-            float top=55,footer=restore?54:0;
+            float groupWidth=(width+5)/LessonGroups.Length;
+            int count=0,finished=0;
+            for(int i=0;i<LessonGroups.Length;i++)
+            {
+                if(KeyButton(new Rect(left+i*groupWidth,54,groupWidth-5,30),LessonGroups[i],lessonGroup==i,"",null,narrow?11:13))
+                {lessonGroup=i;lessonScroll=Vector2.zero;Repaint();}
+            }
+            for(int i=0;i<Lessons.Length;i++)if(Lessons[i].group==lessonGroup)
+            {count++;if(EditorPrefs.GetBool(CompletedKey(i)))finished++;}
+            Label(new Rect(left+144,16,width-231,30),finished+" / "+count+(width<325?"":" complete"),12,Faint);
+            float top=94,footer=restore?54:0;
             float artHeight=narrow||h-footer<495?0:Mathf.Clamp((h-top-footer)/2-142,72,148);
-            float stride=narrow?120:142+artHeight;
-            float total=stride*(narrow?4:2);
+            float stride=narrow?132:142+artHeight;
+            int columns=narrow?1:width>=920?3:2;
+            float total=stride*((count+columns-1)/columns);
             float restoreY=Mathf.Min(h-48,top+total+4);
             float usable=width-(total>h-top-footer?17:0);
-            float cardWidth=narrow?usable:(usable-10)/2;
+            float cardWidth=(usable-10*(columns-1))/columns;
             lessonScroll=GUI.BeginScrollView(new Rect(left,top,width,h-top-footer),lessonScroll,new Rect(0,0,usable,total));
-            int choice=-1;
+            int choice=-1,slot=0;
             for(int i=0;i<Lessons.Length;i++)
             {
                 var info=Lessons[i];
-                var r=new Rect(narrow?0:(i%2)*(cardWidth+10),(narrow?i:i/2)*stride,cardWidth,stride-10);
+                if(info.group!=lessonGroup)continue;
+                var r=new Rect((slot%columns)*(cardWidth+10),(slot/columns)*stride,cardWidth,stride-10);
+                slot++;
+                bool onScreen=r.yMax>=lessonScroll.y&&r.y<=lessonScroll.y+h-top-footer;
                 bool hover=r.Contains(Event.current.mousePosition);
                 if(Activate(r))choice=i;
                 PaintBox(r,hover?Selected:Panel,hover?Aqua:Rule);
                 EditorGUIUtility.AddCursorRect(r,MouseCursor.Link);
-                if(artHeight>0)LessonArt(i,new Rect(r.x+1,r.y+1,r.width-2,artHeight-1));
+                if(onScreen&&artHeight>0)LessonArt(i,new Rect(r.x+1,r.y+1,r.width-2,artHeight-1));
                 r.yMin+=artHeight;
                 GUI.DrawTexture(new Rect(r.x+12,r.y+12,24,24),Glyph(info.icon));
-                Label(new Rect(r.x+44,r.y+8,r.width-50,30),info.title,16,Chalk,true);
+                Label(new Rect(r.x+44,r.y+8,r.width-50,30),info.title,cardWidth<320?14:16,Chalk,true);
                 var note=Font(12,Faint);note.wordWrap=true;
-                GUI.Label(new Rect(r.x+13,r.y+36,r.width-24,narrow?38:49),info.summary,note);
+                GUI.Label(new Rect(r.x+13,r.y+36,r.width-24,narrow?50:49),info.summary,note);
                 float y=r.yMax-33;
                 bool done=EditorPrefs.GetBool(CompletedKey(i));
                 string label=done?"Replay  ›":"Start  ›";
@@ -194,14 +219,18 @@ namespace Tilekin.Editor
             }
             if(choice>=0)
             {
-                if(hasDraft&&choice!=Basics){pendingPractice=choice;Repaint();}
+                if(hasDraft&&PracticeSet(choice)){pendingPractice=choice;Repaint();}
                 else Run(()=>StartLesson(choice));
                 GUIUtility.ExitGUI();
             }
         }
 
+        static bool PracticeSet(int id)=>id!=Basics&&!UsesDraft(Lessons[id].steps[0].id);
         void StartLesson(int id)
         {
+            if(PracticeSet(id)&&!ConfirmCanvas())return;
+            practicePalette=null;
+            lessonGroup=Lessons[id].group;
             lessonCheckpoint=hasDraft;
             if(hasDraft)
             {
@@ -210,7 +239,7 @@ namespace Tilekin.Editor
             }
             choosingLesson=false;DismissWelcome();BackToDesign();ResumeAdvanced();
             course=id;lessonProgress=0;
-            if(id!=Basics)
+            if(PracticeSet(id))
             {
                 var next=id==DrawingLesson?SingleTile.Create(PixelTools.Blank(D.size),D.size,0,BorderStyle.Soft):Library.Preset(0);
                 next.title=Lessons[id].title;
@@ -219,6 +248,7 @@ namespace Tilekin.Editor
                 draft.design=next;draft.map=new Patch();draft.map.Reset(0);
                 draft.physicsMaterial=null;draft.stepSound=null;draft.particles=null;draft.prop=null;
                 ResetPanels();cell=46;view=0;paused=true;QueueSave();
+                PreparePractice(CurrentLesson.steps[0].id);
                 if(id==DrawingLesson){sourceTool=0;sourceBrush=1;sourceColor=0x599547;sourceGrid=true;sourceRevision++;}
                 if(id==AnimationLesson){cell=56;motionPatch=true;playRate=1;}
                 if(id==RulesLesson){studioRules.test=124;studioRules.row=0;paintTool=0;mapCompare=false;}

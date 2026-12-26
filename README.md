@@ -4,17 +4,17 @@ Draw or import one tile to create a connected tileset with automatic sides, oute
 
 ![Home with Classic and Advanced workspace previews](Home.png)
 
-[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.3/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.4/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
 
 **Public beta** · [Start the Studio 8 walkthrough](package/Documentation~/Studio8.md) · [Get help and report bugs](https://github.com/Jaryn2/Tilekin-Guide)
 
-Open **Tools → Tilekin → Tutorials** or choose **Tutorials** on Home. Pick **Your first tileset**, **Draw your own tile**, **Animate water** or **Build a Rule Tile**. Follow the highlight or press **Show me** to find the control again.
+Open **Tools → Tilekin → Tutorials** or choose **Tutorials** on Home. Choose from 24 interactive lessons. Try **Terrain → Explore the Workshop** or **Terrain → Make platformer tiles**, then use **Unity → Unity Tile Palette** to export your current Advanced design. Follow the highlight or press **Show me** to find the control again.
 
 Use **Advanced → Tools → Examples** to explore ten worlds or **Map → Play this map** to try a layout. Press **Cmd+K** or **Ctrl+K** in Advanced to find commands. Back up your project first. The default Git URL follows the test build. Append `#stable` for the last stable build or `#v7.0.0` to pin the previous release.
 
 ![Playing a sloped platform map in the editor](Playtest.png)
 
-[Release plan](RELEASE-PLAN.md) · [Beta downloads](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v8.0.0-beta.3) · [Previous release](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v7.0.0)
+[Release plan](RELEASE-PLAN.md) · [Beta downloads](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v8.0.0-beta.4) · [Previous release](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v7.0.0)
 
 ## Choose a workspace
 
@@ -144,11 +144,11 @@ For future updates, save your draft and choose **Update from Git**. This fetches
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |
-| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.3/com.tilekin.pixel-tileset-maker-8.0.0-beta.3-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.3/Tilekin-8.0.0-beta.3-6000.7.unitypackage) | 10.0.2 | 8.0.0-beta.3 |
-| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.3/com.tilekin.pixel-tileset-maker-8.0.0-beta.3-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.3/Tilekin-8.0.0-beta.3-6000.3.unitypackage) | 6.0.3 | 8.0.0-beta.3 |
+| **6000.7** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.4/com.tilekin.pixel-tileset-maker-8.0.0-beta.4-6000.7.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.4/Tilekin-8.0.0-beta.4-6000.7.unitypackage) | 10.0.2 | 8.0.0-beta.4 |
+| **6000.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.4/com.tilekin.pixel-tileset-maker-8.0.0-beta.4-6000.3.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.4/Tilekin-8.0.0-beta.4-6000.3.unitypackage) | 6.0.3 | 8.0.0-beta.4 |
 | **2022.3** | [Package Manager (.tgz)](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/com.tilekin.pixel-tileset-maker-4.0.0.tgz) | [Custom Package](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v4.0.0/Tilekin-4.0.0.unitypackage) | 3.1.3 | 4.0.0 |
 
-[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.3/Tilekin-Studio-8.0-Beta-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
+[Unity 6 installers, style examples and guides](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.0.0-beta.4/Tilekin-Studio-8.0-Beta-Unity6.zip) · [All releases](https://github.com/Jaryn2/Tilekin-Studio/releases)
 
 ## Create a set from one tile
 

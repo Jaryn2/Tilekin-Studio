@@ -8,6 +8,20 @@ Open **Tools → Tilekin → Tutorials**. You can also choose **Choose a tutoria
 
 **Practice sets** open in your Advanced and Guided workspace. If you have an existing draft, confirm **Start practice** to checkpoint it first. Open Tutorials again and choose **Restore pre-tutorial draft** to return to the original set in this window. The current practice set gets a checkpoint too. After closing Unity, use **Projects → History → Before tutorial**. Save any design you want to keep as a Unity asset. Classic stays separate.
 
+**Start here** covers your first tileset, drawing, water animation, Rule Tiles, layer editing and procedural patterns. Each tab tracks six lessons. The three-column view adapts to two columns or a single scrolling list as you resize the window.
+
+**Terrain** covers Workshop materials, platformers, large details, color adjustments, weighted fills and coastlines. Try **Explore the Workshop** first. Mix stone into grass, change the pixel block size, add an outline and check the seams. The small icons next to settings show examples.
+
+**Make platformer tiles** starts with a practice set. Click Platform, then Generate islands. Drag Thickness near the middle to leave space for roots. Adjust Roots and Rise %, then turn on One-way. Finish keeps your edited tiles in Advanced.
+
+**Effects** covers cliff lighting and snow, weather, animation timing, linked edge artwork, collisions and comparing variations in the Library. Weather and large details need World Effects in Play Mode. The Library lesson saves a local snapshot when you click Save snapshot.
+
+**Unity** covers Tile Palette export, optional output files, map drawing, platform playtesting, local save points and sprite sheet previews. Cards marked Current draft use your Advanced design. To bring a Classic design into these lessons, use Continue in Advanced first.
+
+**Unity Tile Palette** uses your current Advanced draft. After the platformer lesson, go straight to this lesson to export your ledges. Click Export… and preview Tile Palette, then choose Add to Tile Palette and Next. The final **Create new palette** button writes a fresh folder under **Assets/Tilekin Exports** and opens the palette in Unity. Skip leaves the project without a new palette. To append to an existing palette, use Add to Tile Palette outside the lesson.
+
+In Unity, select a matching Tilemap as the painting target. Select the first brush in the top row of the palette and paint in the Scene view. Try a strip of three tiles and erase the middle one to check the ends. The third slot holds the Rule Tile when enabled. If you only need the texture, use **Preview a sprite sheet** and click Save PNG after measuring it.
+
 **Draw your own tile** starts with a blank square at your current pixel size. Fill it, choose a contrasting ink and draw a few small marks. Pick a new edge style, then paint or erase on the map to see the generated corners.
 
 **Animate water** starts with four frames. Enable Animate and find a moving tile. Set the export FPS, hold a frame for extra ticks, turn on Random starts and try 5–10% speed variation. Press Play to compare neighboring tiles. Use Add to Tile Palette when you are ready to paint in Unity.

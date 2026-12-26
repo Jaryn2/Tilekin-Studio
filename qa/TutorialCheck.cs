@@ -30,7 +30,7 @@ public static class TutorialCheck
                 Expect(-1);
                 Picker();phase++;break;
             case 1:
-                Click(course==2?300:780,course==1?130:443);phase++;break;
+                Click(course==1?550:course==2?861:240,course==3?443:130);phase++;break;
             case 2:
                 if((int)Read("pendingPractice")!=course)throw new Exception("Wrong practice set");
                 Click(652,405);phase++;break;
@@ -53,7 +53,7 @@ public static class TutorialCheck
             case 5:
                 Expect(-1);Picker();phase++;break;
             case 6:
-                Click(544,654);phase++;break;
+                Click(544,677);phase++;break;
             case 7:
                 if((bool)Read("choosingLesson"))throw new Exception("Restore button was missed");
                 if(Snapshot()!=original)throw new Exception("Pre-tutorial draft did not restore");
