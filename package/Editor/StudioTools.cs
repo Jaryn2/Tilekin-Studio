@@ -11,8 +11,8 @@ namespace Tilekin.Editor
     public sealed partial class StudioWindow
     {
         const int Gallery=0, AnimationDesk=1, Sandbox=2, RuleDesk=3, Publish=4, Projects=5, Preferences=6;
-        static readonly string[] Desks={"Tiles","Timeline","Map","Rules","Export","Projects","Settings","Playtest","Examples","Find","Compare","Workshop","Help","New project","Variations","Quality check","Style library","Project safety"};
-        static readonly int[] DeskIcons={GridGlyph,6,0,4,10,11,LayoutGlyph,21,22,Lens,24,25,Book,Sprout,24,Lens,3,FolderGlyph};
+        static readonly string[] Desks={"Tiles","Timeline","Map","Rules","Export","Projects","Settings","Playtest","Examples","Find","Compare","Workshop","Help","New project","Variations","Quality check","Style library","Project safety","Integrations"};
+        static readonly int[] DeskIcons={GridGlyph,6,0,4,10,11,LayoutGlyph,21,22,Lens,24,25,Book,Sprout,24,Lens,3,FolderGlyph,31};
         int desk=-1,revision;
         bool pausedBeforeTools;
         internal static string ToolHint(string text)
@@ -87,8 +87,9 @@ namespace Tilekin.Editor
             if(desk==Gallery&&next!=Gallery)paused=pausedBeforeTools;
             listen=-1;desk=next;deskScroll=panelScroll=Vector2.zero;deskControls=false;watching=false;
             focusCanvas=false;hoverMessage="";painting=dragging=false;
-            deskControls=next==StartDesk||next==Preferences||next==SafetyDesk||next==QualityDesk||next==Publish;
+            deskControls=next==IntegrationDesk||next==StartDesk||next==Preferences||next==SafetyDesk||next==QualityDesk||next==Publish;
             if(next==StartDesk){startStep=0;RefreshStarter();}
+            if(next==IntegrationDesk)PrepareIntegration();
             if(next==VariationDesk)LoadBranches();
             if(next==QualityDesk){qualityReturn=false;externalSheet=assistantStep>=0&&destination==3;qualityGap=externalSheet?spacing:EditorPrefs.GetInt(Pref("gap"),0);Run(ScanDesign);}
             if(next==LooksDesk)LoadLooks();
@@ -163,7 +164,7 @@ namespace Tilekin.Editor
             if(KeyButton(new Rect(w-99,10,88,32),focusCanvas?"Restore":"Maximize",focusCanvas,"Hide the controls. Esc restores them.")){focusCanvas=!focusCanvas;deskControls=false;}
             float top=52;
             if(narrow&&!focusCanvas){deskControls=PaneSwitch(10,top,w-20,deskControls,desk==Projects?"Library":desk==StartDesk?"Example":desk==QualityDesk?"Tiles":"Preview",
-                desk==StartDesk?"Set up":desk==Projects?"Open & save":desk==Publish?"Export":desk==QualityDesk?"Findings":desk==Preferences?"Settings":desk==SafetyDesk?"Recovery":"Customize");top+=36;}
+                desk==IntegrationDesk?"Controls":desk==StartDesk?"Set up":desk==Projects?"Open & save":desk==Publish?"Export":desk==QualityDesk?"Findings":desk==Preferences?"Settings":desk==SafetyDesk?"Recovery":"Customize");top+=36;}
             bool one=narrow||focusCanvas;
             float left=one?w-20:Mathf.Clamp((w-30)*divider,360,w-400);
             if(!one)ResizeBar(new Rect(left+10,top,10,h-top-10),ref divider,w-30);
@@ -199,6 +200,7 @@ namespace Tilekin.Editor
                     case QualityDesk:QualityStage(area);break;
                     case LooksDesk:LooksStage(area);break;
                     case SafetyDesk:SafetyStage(area);break;
+                    case IntegrationDesk:IntegrationStage(area);break;
                 }
                 GUI.EndGroup();
             }
@@ -237,6 +239,7 @@ namespace Tilekin.Editor
                         case QualityDesk:QualityOptions();break;
                         case LooksDesk:LooksOptions();break;
                         case SafetyDesk:SafetyOptions();break;
+                        case IntegrationDesk:IntegrationOptions();break;
                     }
                 }
                 finally{EditorGUIUtility.labelWidth=old;}

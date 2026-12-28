@@ -160,7 +160,7 @@ namespace Tilekin.Editor
         void RefreshUndo() { QueueSave(); classic.Changed(); FreeCards(); sourceRevision++; Invalidate(); paintDirty = true; selected = false; dragging = false; }
         void OnDisable()
         {
-            StopCapture();SaveLessonResume();ClearNotebook();FreeCompare();ClosePixels();ReleaseDrawing();ClearThumbs();DisposeTexture(ref referenceMap);
+            ReleaseIntegration();StopCapture();SaveLessonResume();ClearNotebook();FreeCompare();ClosePixels();ReleaseDrawing();ClearThumbs();DisposeTexture(ref referenceMap);
             SceneView.duringSceneGui-=SceneCard; SceneView.RepaintAll();
             Undo.undoRedoPerformed -= RefreshUndo;
             SaveWorkspace(); classic.Release(); FreeCards();

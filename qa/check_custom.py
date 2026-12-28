@@ -20,6 +20,7 @@ def test(executable):
         deps = json.load(package.extractfile("package/package.json"))["dependencies"]
     work = Path(tempfile.mkdtemp(prefix="TilekinCustom-"))
     print("Testing", version, "in", work, flush=True)
+    (work / "AllowTilekinQA").touch()
     for name in ["Assets", "ProjectSettings", "Packages"]:
         (work / name).mkdir()
     (work / "Packages/manifest.json").write_text(json.dumps({"dependencies": deps}))

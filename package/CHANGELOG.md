@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.1.0-preview.1
+
+- Added an editor C# builder, terrain analysis and batch palette generation.
+- Added an optional local REST session and ten MCP tools. Connected clients work on snapshots. Unity approval creates a new palette.
+- Added Assist, Connect and Activity with side-by-side comparisons, session permissions and offline suggestions.
+- Included setup instructions, a C# example, a Python example and the REST reference in Help.
+
 ## 8.0.0-rc.1
 
 - Start a project above the workspace cards. Keep setup and export navigation visible on short docks. Restore the preferred zoom when the tab grows.

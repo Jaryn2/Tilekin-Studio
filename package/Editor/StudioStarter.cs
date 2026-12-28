@@ -25,9 +25,7 @@ namespace Tilekin.Editor
             starter.size=Library.Sizes[startSize];starter.animate=startMotion;
             if(gameKind==2)starter.collision=Collision.Grid;
             starter.rules.omit=!startRules;starter.Accept();
-            startMap=new Patch();startMap.Reset(gameKind==1?1:0);
-            if(gameKind==2)
-                for(int i=0;i<108;i++)startMap.paint[i]=i/12>=7||i/12==4&&i%12>=2&&i%12<=5||i/12==2&&i%12>7;
+            startMap=TerrainBuilder.Example((TerrainKind)gameKind);
             ClearThumbs();FreeCards();Repaint();
         }
         static Texture2D MapCard(Blueprint b,Patch area,int f=0)

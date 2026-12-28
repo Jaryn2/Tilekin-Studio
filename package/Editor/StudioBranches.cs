@@ -14,6 +14,12 @@ namespace Tilekin.Editor
         int branchSlot,restoreField;
         string branchName="First pass";
         static readonly string[] LockFields={"colors","seed","choice","density","roughness","width","angle","scale","radius","noise","grass","cluster","strength","wear","tint","flip","opacity","brightness","temperature","hue","saturation","contrast"};
+        internal static void PreserveLayerLocks(Part original,Part next)
+        {
+            for(int j=0;j<Values.Length;j++)
+                if((original.protectedSettings&(1<<j))!=0||j==0&&original.lockColor)
+                    Values[j].SetValue(next,Values[j].GetValue(original));
+        }
         static readonly System.Reflection.FieldInfo[] Values=LockFields.Select(n=>typeof(Part).GetField(n)).ToArray();
         void LoadBranches()
         {

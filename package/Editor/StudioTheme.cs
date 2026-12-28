@@ -32,6 +32,10 @@ namespace Tilekin.Editor
             }
             switch(id)
             {
+                case 31:
+                    Block(0,1,5,5); Block(7,6,5,5);
+                    Box(3,7,2,2,ice); Box(5,7,2,2,sea);
+                    Box(5,3,2,2,gold);Box(7,3,2,2,sand);break;
                 case 0: Block(1,2,10,9);Box(4,4,3,1,leaf);Dot(3,8,sand);Dot(5,6,shade);break;
                 case 1: Block(1,7,4,4);Block(5,4,3,7);Block(8,1,3,10);break;
                 case 2: Box(5,5,1,6,leaf);Box(3,8,2,1,leaf);Box(6,7,3,1,light);
