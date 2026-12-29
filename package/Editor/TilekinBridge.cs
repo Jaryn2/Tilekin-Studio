@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Tilekin.Editor
 {
-    // One request in flight. The worker only handles HTTP bytes. No Unity API calls off-thread.
+    // Bound transport concurrency. Only Tick touches terrain or Unity APIs.
     internal sealed class TilekinBridge : IDisposable
     {
         internal readonly string Url,Token;
@@ -21,11 +21,14 @@ namespace Tilekin.Editor
         readonly object gate=new object();
         readonly double expires;
         volatile bool closed,failed;
-        Pending queued;
+        const int MaxClients=12;
+        readonly Queue<Pending> queue=new Queue<Pending>();
+        int clients;
         sealed class Pending
         {
             internal string method,path,body,reply;
             internal int code;
+            internal bool started,cancelled;
         }
         [Serializable] sealed class Problem { public string error; }
 
@@ -60,7 +63,7 @@ namespace Tilekin.Editor
             EditorApplication.playModeStateChanged-=Play;
             AssemblyReloadEvents.beforeAssemblyReload-=Dispose;
             EditorApplication.quitting-=Dispose;
-            lock(gate){queued=null;Monitor.PulseAll(gate);}
+            lock(gate){queue.Clear();Monitor.PulseAll(gate);}
             listener.Close();session.Disconnect();changed?.Invoke();
         }
         void Serve()
@@ -70,9 +73,25 @@ namespace Tilekin.Editor
                 HttpListenerContext context;
                 try{context=listener.GetContext();}
                 catch{if(!closed)failed=true;return;}
-                try{Handle(context);}
-                catch(Exception){try{Reply(context,400,"{\"error\":\"Invalid request.\"}");}catch{}}
-                finally{try{context.Response.Close();}catch{}}
+                if(Interlocked.Increment(ref clients)>MaxClients)
+                {
+                    Interlocked.Decrement(ref clients);
+                    try{Reply(context,503,"{\"error\":\"All request slots are in use. Retry shortly.\"}");}catch{}
+                    finally{try{context.Response.Close();}catch{}}
+                    continue;
+                }
+                ThreadPool.QueueUserWorkItem(Respond,context);
+            }
+        }
+        void Respond(object state)
+        {
+            var context=(HttpListenerContext)state;
+            try{Handle(context);}
+            catch(Exception){try{Reply(context,400,"{\"error\":\"Send a complete UTF-8 JSON object.\"}");}catch{}}
+            finally
+            {
+                try{context.Response.Close();}catch{}
+                Interlocked.Decrement(ref clients);
             }
         }
         static void Reply(HttpListenerContext ctx,int status,string body)
@@ -97,14 +116,15 @@ namespace Tilekin.Editor
             var pending=new Pending{method=r.HttpMethod,path=r.RawUrl,body="{}"};
             if(r.HasEntityBody)
             {
-                if(r.ContentLength64<0||!string.Equals(r.ContentType?.Split(';')[0],"application/json",StringComparison.OrdinalIgnoreCase))
+                if(r.ContentLength64<0||!string.Equals(r.ContentType?.Split(';')[0].Trim(),"application/json",StringComparison.OrdinalIgnoreCase))
                 {Reply(ctx,415,"{\"error\":\"Send application/json.\"}");return;}
                 var buffer=new byte[(int)r.ContentLength64];
                 using var cancel=new CancellationTokenSource(5000);
+                var clock=System.Diagnostics.Stopwatch.StartNew();
                 for(int offset=0;offset<buffer.Length;)
                 {
                     var read=r.InputStream.ReadAsync(buffer,offset,buffer.Length-offset,cancel.Token);
-                    if(!read.Wait(5000)||read.Result==0)throw new IOException();
+                    if(!read.Wait(Math.Max(0,5000-(int)clock.ElapsedMilliseconds))||read.Result==0)throw new IOException();
                     offset+=read.Result;
                 }
                 pending.body=new UTF8Encoding(false,true).GetString(buffer).Trim();
@@ -113,8 +133,19 @@ namespace Tilekin.Editor
             lock(gate)
             {
                 if(closed)return;
-                queued=pending;
-                if(!Monitor.Wait(gate,15000)&&queued==pending)queued=null;
+                if(queue.Count<MaxClients)
+                {
+                    queue.Enqueue(pending);
+                    var clock=System.Diagnostics.Stopwatch.StartNew();
+                    while(!closed&&pending.code==0)
+                    {
+                        // Never return a retry response after a mutation has started.
+                        if(pending.started){Monitor.Wait(gate);continue;}
+                        int left=15000-(int)clock.ElapsedMilliseconds;
+                        if(left<=0){pending.cancelled=true;break;}
+                        Monitor.Wait(gate,left);
+                    }
+                }
             }
             if(!closed)Reply(ctx,pending.code==0?503:pending.code,pending.reply??"{\"error\":\"Unity is busy. Retry in Edit Mode.\"}");
         }
@@ -122,20 +153,26 @@ namespace Tilekin.Editor
         {
             if(failed||EditorApplication.timeSinceStartup>=expires){Dispose();return;}
             Pending p;
-            lock(gate){p=queued;queued=null;}
-            if(p==null)return;
+            lock(gate)
+            {
+                while(queue.Count>0&&queue.Peek().cancelled)queue.Dequeue();
+                if(queue.Count==0)return;
+                p=queue.Dequeue();p.started=true;
+            }
+            int status;
             try
             {
                 p.reply=session.Execute(p.method,p.path,p.body);
-                p.code=p.path.EndsWith("/export",StringComparison.Ordinal)?202:200;
+                status=p.path.EndsWith("/export",StringComparison.Ordinal)?202:200;
             }
             catch(Exception e)
             {
-                p.code=e is KeyNotFoundException?404:e is UnauthorizedAccessException?403:
+                status=e is KeyNotFoundException?404:e is UnauthorizedAccessException?403:
                     e is InvalidOperationException?409:e is ArgumentException?400:500;
-                p.reply=JsonUtility.ToJson(new Problem{error=p.code==500?"Operation failed. Review your settings in Unity.":e.Message});
+                p.reply=JsonUtility.ToJson(new Problem{error=status==500?"Operation failed. Review your settings in Unity.":e.Message});
             }
-            lock(gate)Monitor.PulseAll(gate);
+            lock(gate){p.code=status;Monitor.PulseAll(gate);}
+            if(p.method=="GET"&&p.code==200)return;
             if(!p.path.StartsWith("/requests/",StringComparison.Ordinal)||p.code!=200)
                 session.Log(p.method+"   "+(p.code==404?"Unknown route":p.path.StartsWith("/tilesets/")?"tilesets":"session")+"   ·   "+p.code);
             changed?.Invoke();

@@ -45,9 +45,9 @@ public static class AssistCheck
                 case 2:Check(!(bool)Read("deskControls")&&Draft.design.view==Tilekin.View.TopDown,"preview without applying");Click(293,165);break;
                 case 3:Check((int)Read("compareView")==2,"split");Click(273,62);break;
                 case 4:Click(55,258);break;
-                case 5:Check(Read("review")!=null,"artwork checks");Click(170,150);break;
-                case 6:Check((int)Read("integrationPage")==1,"Connect");Click(251,150);break;
-                case 7:Check((int)Read("integrationPage")==2,"Activity");Click(48,149);break;
+                case 5:Check(Read("review")!=null,"artwork checks");Click(216,150);break;
+                case 6:Check((int)Read("integrationPage")==1,"Connect");Click(296,150);break;
+                case 7:Check((int)Read("integrationPage")==2,"Activity");Click(134,149);break;
                 case 8:Click(150,228);break;
                 case 9:
                     Check((int)Read("desk")==-1&&Draft.design.view==Tilekin.View.Platformer,"apply");

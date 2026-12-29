@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 toml = base64.b64decode(sys.stdin.readline()).decode()
-config = json.load(sys.stdin)["mcpServers"]["tilekin"]
+config = json.loads(sys.stdin.readline())["mcpServers"]["tilekin"]
 if sys.version_info >= (3, 11):
     import tomllib
     assert tomllib.loads(toml)["mcp_servers"]["tilekin"] == config
@@ -32,6 +32,7 @@ def request(verb, path, expected, data=None, headers=None):
 
 
 def signal(action, done):
+    Path(stage+"."+done).unlink(missing_ok=True)
     Path(stage+"."+action).touch()
     until = time.monotonic()+30
     while not Path(stage+"."+done).exists():
@@ -93,10 +94,16 @@ with subprocess.Popen([sys.executable,*config["args"]],stdin=subprocess.PIPE,std
         assert len(rpc("tools/list")["tools"])==10
         assert "Grass" in call("catalog")["materials"]
         assert not call("projects")["projects"]
+        client.stdin.write(json.dumps({"jsonrpc":"2.0","id":14,"method":"tools/call",
+            "params":{"name":"tilekin_generate","arguments":{"variation":0.12}}})+"\n")
+        client.stdin.flush()
+        rejected = json.loads(client.stdout.readline())["error"]
+        assert rejected["code"] == -32602 and "variation" in rejected["message"] and "12%" in rejected["message"]
         original = call("generate",kind="Platformer",size=24,material="Grass",name="Client terrain",
-                        rules="eight",frames=4,variation=15,starts="random",decoration="Mushroom")
+                        prompt="glowing mushrooms, animated water",rules="eight",frames=4,variation=15,starts="random",decoration="Mushroom")
         id = original["id"]
         assert original["kind"]=="Platformer" and original["variation"]==15
+        assert original["frames"]==4 and next(l for l in original["layers"] if l["name"]=="Base")["visible"]
         edited = call("edit",id=id,prompt="darker and cooler",layer="Surface",color="#724CB3")
         assert edited["id"]!=id and original==call("inspect",id=id)
         assert next(l for l in edited["layers"] if l["name"]=="Surface")["color"]=="#724CB3"
@@ -130,6 +137,9 @@ with subprocess.Popen([sys.executable,*config["args"]],stdin=subprocess.PIPE,std
                 assert (folder/(folder.name+" Palette.prefab")).exists()
             else:
                 assert set(Path("Assets").iterdir())==before
+        if os.environ.get("TILEKIN_STRESS"):
+            import runpy
+            runpy.run_path(str(Path(__file__).with_name("stress_bridge.py")))["exercise"](config,request,signal,id,stage)
         print("REST guards and all ten MCP tools passed")
     finally:
         client.stdin.close()

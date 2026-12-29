@@ -10,7 +10,7 @@ namespace Tilekin.Editor
     internal sealed class TerrainRequest
     {
         public const int Unset=-1000;
-        public string name="",kind="",material="",color="",layer="",style="",season="",prompt="",rules="",starts="",decoration="",match="",mode="";
+        public string wall="",name="",kind="",material="",color="",layer="",style="",season="",prompt="",rules="",starts="",decoration="",match="",mode="";
         public int size=0,biome=0,brightness=Unset,saturation=Unset,contrast=Unset,frames=0,fps=0,variation=Unset,
             seed=Unset,count=3,frame=0,opacity=Unset;
 
@@ -23,7 +23,7 @@ namespace Tilekin.Editor
         {
             var request=new TerrainRequest();
             string allowed;
-            const string changes="name material color layer style season prompt rules starts decoration match size brightness saturation contrast frames fps variation seed opacity";
+            const string changes="wall name material color layer style season prompt rules starts decoration match size brightness saturation contrast frames fps variation seed opacity";
             switch(action)
             {
                 case "generate":allowed=changes+" kind biome";break;
@@ -33,7 +33,9 @@ namespace Tilekin.Editor
                 default:allowed="";break;
             }
             var names=new HashSet<string>(allowed.Split(' '));
-            if(string.IsNullOrWhiteSpace(json)||json.Trim()=="{}")return request;
+            if(string.IsNullOrWhiteSpace(json))return request;
+            json=json.Trim();
+            if(json.Length>=2&&json[0]=='{'&&json[json.Length-1]=='}'&&string.IsNullOrWhiteSpace(json.Substring(1,json.Length-2)))return request;
             if(json[0]!='{')throw new ArgumentException("Use a JSON object.");
             int position=1;
             while(true)
@@ -78,6 +80,10 @@ namespace Tilekin.Editor
             if(size!=0)set.Size(size);
             if(seed!=Unset)d.seed=Range(seed,0,999999);
             if(!string.IsNullOrEmpty(material))set.Material(material);
+            if(!string.IsNullOrEmpty(wall))set.Layer(PartType.Wall,p=>{
+                if(p.classic)throw new ArgumentException("Choose a Studio terrain to change the wall material.");
+                p.choice=TerrainBuilder.Lookup(Library.Walls,wall);p.visible=true;
+            });
             if(!string.IsNullOrEmpty(style))set.Style(style);
             if(!string.IsNullOrEmpty(decoration))
             {
@@ -140,18 +146,20 @@ namespace Tilekin.Editor
         void Interpret(string words,Blueprint d,bool fresh)
         {
             bool recognized=false;
+            bool explicitFrames=frames!=0,explicitStart=!string.IsNullOrEmpty(starts);
             bool Has(string term)
             {
                 bool found=Regex.IsMatch(words,@"\b"+Regex.Escape(term)+@"s?\b",RegexOptions.IgnoreCase);
                 recognized|=found;return found;
             }
             var pixels=Regex.Match(words,@"\b(\d{1,3})\s*(?:px|pixel|[x×]\d+)");
-            if(pixels.Success&&size==0){size=int.Parse(pixels.Groups[1].Value);recognized=true;}
+            if(pixels.Success&&size==0){size=int.Parse(pixels.Groups[1].Value);if(size==0)throw new ArgumentException("Choose a size from 8 to 64 pixels.");recognized=true;}
             if(fresh&&(Has("platformer")||Has("isometric")||Has("road")||Has("path")||Has("adventure")))recognized=true;
             if(string.IsNullOrEmpty(season))season=Enum.GetNames(typeof(Season)).FirstOrDefault(Has);
             if(string.IsNullOrEmpty(style))style=ArtDirection.Names.FirstOrDefault(Has);
+            if(string.IsNullOrEmpty(wall))wall=Library.Walls.FirstOrDefault(Has);
             if(string.IsNullOrEmpty(decoration))decoration=Library.Motifs.FirstOrDefault(Has);
-            if(fresh&&string.IsNullOrEmpty(material))material=Library.Families.FirstOrDefault(m=>!(m=="Water"&&words.Contains("animated water"))&&Has(m));
+            if(string.IsNullOrEmpty(material))material=Library.Families.FirstOrDefault(m=>!(m=="Water"&&words.Contains("animated water"))&&Has(m));
             var colors=new Dictionary<string,string>{{"purple","#8864c8"},{"blue","#468aca"},{"mossy","#639452"},{"pink","#e381ab"},
                 {"red","#cd5048"},{"green","#61a84c"},{"gold","#eeba51"},{"orange","#ea8744"},{"teal","#3dacab"}};
             if(string.IsNullOrEmpty(color))foreach(var pair in colors)if(Has(pair.Key)){color=pair.Value;break;}
@@ -171,9 +179,9 @@ namespace Tilekin.Editor
             if(Has("vivid")&&saturation==Unset)saturation=30;
             if(Has("slower")&&fps==0)fps=Math.Max(1,d.fps-2);
             if(Has("faster")&&fps==0)fps=Math.Min(60,d.fps+2);
-            if((Has("animate")||Has("animated"))&&frames==0)
+            if(Has("animate")||Has("animated"))
             {
-                frames=Math.Max(d.frames,4);
+                if(frames==0)frames=Math.Max(d.frames,4);
                 if(words.Contains("water")&&d.Find(PartType.Base) is Part back&&!back.locked)
                 {
                     back.visible=true;d.effect=0;
@@ -181,11 +189,11 @@ namespace Tilekin.Editor
                     if(!back.lockColor&&(back.protectedSettings&1)==0)back.colors=Pigment.Ramp(Library.Mid[13]);
                 }
             }
-            if(Has("static"))frames=1;
-            if(Has("random starts"))starts="random";
-            if(Has("synchronized"))starts="sync";
+            if(Has("static")&&!explicitFrames)frames=1;
+            if(Has("random starts")&&!explicitStart)starts="random";
+            if(Has("synchronized")&&!explicitStart)starts="sync";
             if(Has("rule tile")&&string.IsNullOrEmpty(rules))rules=words.Contains("no rule")||words.Contains("disable")?"off":"on";
-            if(!recognized)throw new ArgumentException("Try “darker”, “purple grass”, “winter”, “animated water” or “slower”. Use an MCP client for open-ended requests.");
+            if(!recognized&&string.IsNullOrEmpty(decoration)&&string.IsNullOrEmpty(material)&&string.IsNullOrEmpty(color)&&string.IsNullOrEmpty(style)&&string.IsNullOrEmpty(wall)&&!explicitFrames)throw new ArgumentException("Try “darker”, “purple grass”, “winter”, “animated water” or “slower”. Use an MCP client for open-ended requests.");
         }
     }
 

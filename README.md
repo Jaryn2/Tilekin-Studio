@@ -2,11 +2,13 @@
 
 Draw or import one tile to create a connected tileset with automatic sides, outer corners and inner corners.
 
-![Comparing summer and autumn terrain in Integrations](Integrations.png)
+![Comparing versions in AI Workspace](AI-Workspace.png)
 
-[Download the illustrated offline guide](https://github.com/Jaryn2/Tilekin-Studio/releases/download/v8.1.0-preview.1/Tilekin-User-Guide.html) or choose **Tools → Tilekin → User Guide** in Unity.
+**8.1 API release candidate** · Open **Tools → Tilekin → AI Workspace**. Start offline or choose Codex for optional prompt-based edits. Compare versions and export your favorite. [Setup, data sharing and troubleshooting](package/Documentation~/Integrations.md) · [Test coverage](API-RC.md)
 
-**Integrations preview** · [50 integration features](INTEGRATIONS.md) · [Start the Studio 8 walkthrough](package/Documentation~/Studio8.md) · [Get help and report bugs](https://github.com/Jaryn2/Tilekin-Guide)
+[Open the offline guide source](package/Documentation~/StartHere.html) or choose **Tools → Tilekin → User Guide** in Unity.
+
+**Integrations** · [50 integration features](INTEGRATIONS.md) · [Start the Studio 8 walkthrough](package/Documentation~/Studio8.md) · [Get help and report bugs](https://github.com/Jaryn2/Tilekin-Guide)
 
 Open **Tools → Tilekin → Integrations** for offline suggestions, optional MCP and local REST. [Read the developer guide](package/Documentation~/Integrations.md). This preview is separate from [8.0 RC1](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v8.0.0-rc.1).
 
@@ -140,21 +142,23 @@ After a short pause in editing, when switching workspaces and on window close, T
 
 ## Install from Git
 
-To keep testing this exact build, append `#v8.1.0-preview.1` to the URL. Leave the tag off to follow main, which stays on RC1.
+Use the integration branch for API testing. The default branch remains separate.
 
 Use one URL for **Unity 6.3 and 6.7**. Open **Window → Package Management → Package Manager → + → Install package from git URL** and paste this URL.
 
 ```text
-https://github.com/Jaryn2/Tilekin-Studio.git?path=/package#v8.1.0-preview.1
+https://github.com/Jaryn2/Tilekin-Studio.git?path=/package#integrations/8.1-preview
 ```
 
 If you're on an older Git build, submit the same URL again to fetch the update. If you installed a custom package in Assets, back up any local changes and remove the old Tilekin source before switching. Keep your exported designs and artwork.
 
 Open **Tools → Tilekin → Version Manager** or click **Version Manager** on the Studio start screen. Check the active Unity version, Tilekin build and resolved Tilemap Extras version. Unity handles dependency resolution. The manager compares the result with the tested versions for your Editor. Open **Package Manager** to review Tilemap Extras before changing its version.
 
-For an unpinned main installation, save your draft and choose **Update from Git**. To stay on this preview, keep its version tag. Pinned revisions, forks, local installs and tarballs keep their existing update method. **Refresh status** only reads the current installation.
+For an unpinned main installation, save your draft and choose **Update from Git**. To test this branch, keep its revision suffix. Pinned revisions, forks, local installs and tarballs keep their existing update method. **Refresh status** only reads the current installation.
 
-## Downloads
+## Previous preview downloads
+
+For the AI workspace use the Git URL above.
 
 | Unity Editor | Recommended download | Editable .unitypackage | 2D Tilemap Extras | Tilekin |
 | --- | --- | --- | --- | --- |

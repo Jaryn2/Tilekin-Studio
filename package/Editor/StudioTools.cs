@@ -61,6 +61,7 @@ namespace Tilekin.Editor
                 if(i==7||i==10||i==13)menu.AddSeparator("");
                 int id=i;menu.AddItem(new GUIContent(Desks[i]),desk==i,()=>ShowDesk(id));
             }
+            menu.AddItem(new GUIContent("AI workspace"),desk==IntegrationDesk&&integrationPage==AIPage,()=>{ShowDesk(IntegrationDesk);integrationPage=AIPage;});
             menu.AddSeparator("");
             menu.AddItem(new GUIContent("Export assistant"),false,StartAssistant);
             menu.AddItem(new GUIContent("Tutorials"),false,BeginLesson);
@@ -148,8 +149,19 @@ namespace Tilekin.Editor
             EditorGUI.DrawRect(new Rect(0,0,w,h),Back);
             if(KeyButton(new Rect(10,10,82,32),home?"‹ Home":"‹ Editor",false,"Return to your draft"))DeskHome();
             float menuWidth=narrow||home?w-202:Math.Min(215,w-680);
-            if(NavButton(new Rect(98,10,menuWidth,32),Desks[desk]+(home?"":"   ▾"),DeskIcons[desk],true)&&!home)ToolsMenu();
-            if(!narrow&&!home)
+            bool creatingAI=desk==IntegrationDesk&&integrationPage==AIPage;
+            if(NavButton(new Rect(98,10,menuWidth,32),(creatingAI?"AI workspace":Desks[desk])+(home?"":"   ▾"),DeskIcons[desk],true)&&!home)ToolsMenu();
+            if(!narrow&&creatingAI)
+            {
+                float x=115+menuWidth;
+                Label(new Rect(x,10,w-x-420,32),hub.selected==null?"Your draft stays unchanged.":"Previewing version "+(hub.items.IndexOf(hub.selected)+1),12,Faint);
+                if(hub.selected!=null&&running==null)
+                {
+                    if(KeyButton(new Rect(w-398,10,140,32),"Save version…"))HandleIntegration(SaveWorkingCopy);
+                    if(KeyButton(new Rect(w-252,10,146,32),"Export palette…"))WorkspaceExport();
+                }
+            }
+            else if(!narrow&&!home)
             {
                 float x=105+menuWidth;
                 int[] quick={Gallery,AnimationDesk,Sandbox,CompareDesk,Publish,Projects,HelpDesk};
@@ -213,7 +225,8 @@ namespace Tilekin.Editor
                 if(lesson==3||OptionsTour||TimelineTour||RuleTour&&(lesson!=PaintRules||D.rules.omit))LessonViewport(controls);
                 GUILayout.BeginArea(controls);
                 bool wizard=desk==StartDesk,assistant=desk==Publish&&assistantStep>=0&&assistantStep<6;
-                panelScroll=wizard||assistant
+                bool promptFooter=PromptFooter;
+                panelScroll=wizard||assistant||promptFooter
                     ?EditorGUILayout.BeginScrollView(panelScroll,GUILayout.Height(controls.height-(wizard&&startStep==2?80:44)))
                     :EditorGUILayout.BeginScrollView(panelScroll);
                 EditorGUILayout.BeginVertical(GUILayout.MaxWidth(panel.width-38));
@@ -244,6 +257,7 @@ namespace Tilekin.Editor
                 }
                 finally{EditorGUIUtility.labelWidth=old;}
                 EditorGUILayout.EndVertical();EditorGUILayout.EndScrollView();
+                if(promptFooter){GUILayout.Space(5);PromptAction();}
                 if(wizard)StarterFooter();
                 if(assistant)AssistantFooter();
                 GUILayout.EndArea();

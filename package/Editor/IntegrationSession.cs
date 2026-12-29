@@ -12,6 +12,7 @@ namespace Tilekin.Editor
         {
             internal string id=Guid.NewGuid().ToString("N"),origin;
             internal TerrainBuilder set;
+            internal string prompt="",reply="",parent="";
             internal bool shared;
             internal string Label=>set.Design.title+"  ·  "+id.Substring(0,5);
         }
@@ -21,7 +22,7 @@ namespace Tilekin.Editor
         }
         [Serializable] sealed class Layer
         {
-            public string name,color;
+            public string name,color,option;
             public bool visible,locked;
             public int opacity,brightness;
         }
@@ -37,6 +38,7 @@ namespace Tilekin.Editor
                 frames=d.Frames;fps=d.fps;variation=d.speedVariation;seed=d.seed;
                 starts=d.syncStart?"sync":"random";rules=d.rules.omit?"off":d.rules.layout.ToString();
                 layers=d.parts.Select(p=>new Layer{name=p.type.ToString(),visible=p.visible,locked=p.locked,
+                    option=p.classic?"Classic":Library.Options(p.type).ElementAtOrDefault(p.choice)??"",
                     brightness=p.brightness,opacity=p.opacity,color="#"+p.colors[3].ToString("X6")}).ToArray();
             }
         }
@@ -45,7 +47,7 @@ namespace Tilekin.Editor
         [Serializable] sealed class Catalog
         {
             public string[] kinds=Enum.GetNames(typeof(TerrainKind)),biomes=Library.Biomes,materials=Library.Families,
-                styles=ArtDirection.Names,decorations=Library.Motifs,seasons=Enum.GetNames(typeof(Season)),layers=Enum.GetNames(typeof(PartType));
+                styles=ArtDirection.Names,walls=Library.Walls,decorations=Library.Motifs,seasons=Enum.GetNames(typeof(Season)),layers=Enum.GetNames(typeof(PartType));
             public int[] sizes=Library.Sizes;
             public bool suggestions,exports;
         }
@@ -118,14 +120,17 @@ namespace Tilekin.Editor
             set=request.Apply(set,source==null);
             if(source!=null&&JsonUtility.ToJson(set.Design)==JsonUtility.ToJson(source.set.Design))
                 throw new ArgumentException("No change. Try another setting or unlock the layer.");
-            return Add(set,remote?"Client proposal":"Local suggestion",remote);
+            var item=Add(set,remote?"Client proposal":"Local suggestion",remote);
+            item.prompt=request.prompt;item.parent=source?.id??"";
+            return item;
         }
         internal Item[] Variants(Item source,string mode,int count,bool remote)
         {
             bool biome=mode=="biome",seasons=mode=="seasons";
             if(!biome&&!seasons&&mode!="seed"&&!string.IsNullOrEmpty(mode))throw new ArgumentException("Use seed, seasons or biome.");
             int total=biome?3:seasons?4:count;
-            if(total<1||total>4||items.Count+total>16)throw new ArgumentException("Choose 1–4 variants and leave space in the 16-copy session.");
+            if(count<1||count>4)throw new ArgumentException("Choose 1–4 variants.");
+            if(items.Count+total>16)throw new InvalidOperationException("Remove working copies to make room for "+total+" more.");
             var batch=new List<TerrainBuilder>();
             for(int i=0;i<total;i++)
             {
@@ -148,14 +153,20 @@ namespace Tilekin.Editor
                 }
                 batch.Add(set.Validate());
             }
-            return batch.Select(b=>Add(b,biome?"Biome":seasons?"Seasons":"Variation",remote)).ToArray();
+            return batch.Select(b=>{
+                var item=Add(b,biome?"Biome":seasons?"Seasons":"Variation",remote);
+                item.parent=source.id;return item;
+            }).ToArray();
         }
+        internal static string Describe(Item item)=>JsonUtility.ToJson(new Info(item));
+        internal static string Options()=>JsonUtility.ToJson(new Catalog());
         static string List(IEnumerable<Item> entries)=>JsonUtility.ToJson(new ProjectList{projects=entries.Select(i=>new Info(i)).ToArray()});
         internal string Execute(string method,string path,string json)
         {
             string[] parts=path.Split('/');
             if(method=="GET")
             {
+                TerrainRequest.Parse(json,"read");
                 if(path=="/catalog")return JsonUtility.ToJson(new Catalog{suggestions=allowSuggestions,exports=allowExports});
                 if(path=="/projects")return List(items.Where(i=>i.shared));
                 if(parts.Length==3&&parts[1]=="requests")

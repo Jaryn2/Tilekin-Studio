@@ -63,6 +63,19 @@ public static class IntegrationCheck
         bool blocked=false;
         try{builder.Material("Snow");}catch(InvalidOperationException){blocked=true;}
         Assert(blocked,"lock respected");
+        if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("TILEKIN_STRESS")))
+        {
+            var sets=Enumerable.Range(0,24).Select(i=>TerrainBuilder.Create((TerrainKind)(i%4),i)
+                .Named("Batch "+i).Size(new[]{8,16,24,32,48,64}[i%6]).Animation(2,5,true,10)).ToArray();
+            var paths=TerrainBuilder.ExportBatch(sets);
+            Assert(paths.Distinct().Count()==24&&paths.All(path=>File.Exists(path+"/"+Path.GetFileName(path)+" Palette.prefab")),"24 palettes across four kinds and six sizes");
+            long before=GC.GetTotalMemory(true);
+            int textures=Resources.FindObjectsOfTypeAll<Texture2D>().Length;
+            for(int i=0;i<120;i++)if(sets[i%sets.Length].PreviewPng(i%2).Length<30)throw new Exception("Preview failed");
+            long delta=GC.GetTotalMemory(true)-before;
+            int growth=Resources.FindObjectsOfTypeAll<Texture2D>().Length-textures;
+            Assert(growth==0&&delta<32*1024*1024,"120 previews. Managed byte delta "+delta+" live texture delta "+growth);
+        }
         var port=int.Parse(Environment.GetEnvironmentVariable("TILEKIN_TEST_PORT"));
         Set(ui,"apiPort",port);
         Call(ui,"ConnectLocal");
@@ -72,8 +85,8 @@ public static class IntegrationCheck
         client=Process.Start(new ProcessStartInfo(python,"-I \""+check+"\" "+stage){
             UseShellExecute=false,RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true});
         client.StandardInput.WriteLine(Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes((string)Call(ui,"CodexConfig"))));
-        client.StandardInput.WriteLine(config);client.StandardInput.Close();
-        deadline=EditorApplication.timeSinceStartup+120;
+        client.StandardInput.WriteLine(config.Replace("\n","").Replace("\r",""));client.StandardInput.Flush();
+        deadline=EditorApplication.timeSinceStartup+300;
         EditorApplication.update+=Tick;
     }
     static void Tick()
@@ -85,6 +98,13 @@ public static class IntegrationCheck
                 File.Delete(stage+".permit");
                 Set(session,"allowSuggestions",true);Set(session,"allowExports",true);
                 File.WriteAllText(stage+".ready","ok");
+            }
+            if(File.Exists(stage+".restart"))
+            {
+                File.Delete(stage+".restart");
+                Call(ui,"ReleaseIntegration");Call(ui,"ConnectLocal");
+                client.StandardInput.WriteLine(((string)Call(ui,"ClientConfig")).Replace("\n","").Replace("\r",""));
+                client.StandardInput.Flush();File.WriteAllText(stage+".restarted","ok");
             }
             foreach(var action in new[]{"decline","approve"})
             {

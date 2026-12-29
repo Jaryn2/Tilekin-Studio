@@ -19,7 +19,7 @@ namespace Tilekin.Editor
         int integrationPage,apiPort=48237,changeMode,variantType,seenRevision=-1,compareView=1;
         string cue="Darker, cooler, animated water",integrationNotice="",integrationError="";
         bool Connected=>connection?.Active==true;
-        static readonly string[] IntegrationPages={"Assist","Connect","Activity"};
+        static readonly string[] IntegrationPages={"Assist","Connect","Activity","Create"};
         [MenuItem("Tools/Tilekin/Integrations",false,5)]
         public static void OpenIntegrations()
         {
@@ -37,20 +37,22 @@ namespace Tilekin.Editor
         }
         void ReleaseIntegration()
         {
-            connection?.Dispose();connection=null;
+            ClearVersions();StopCodex("");connection?.Dispose();connection=null;
             DisposeTexture(ref beforeArt);DisposeTexture(ref afterArt);
             rendered=null;seenRevision=-1;
         }
         void RefreshArt()
         {
-            if(seenRevision!=revision||!beforeArt)
+            if(seenRevision!=revision||!beforeArt||shownReference!=aiPinned)
             {
                 DisposeTexture(ref beforeArt);
-                beforeArt=TerrainBuilder.FromDesign(draft).MapTexture();
+                shownReference=aiPinned;var baseline=aiPinned?.set??TerrainBuilder.FromDesign(draft);
+                beforeArt=baseline.MapTexture(inspectFrame%baseline.Design.Frames);
                 seenRevision=revision;
             }
             if(rendered==hub.selected&&(rendered==null||afterArt))return;
-            DisposeTexture(ref afterArt);rendered=hub.selected;review=null;
+            if(inspectFrame!=0){DisposeTexture(ref beforeArt);beforeArt=(aiPinned?.set??TerrainBuilder.FromDesign(draft)).MapTexture();}
+            DisposeTexture(ref afterArt);rendered=hub.selected;review=null;inspectFrame=0;
             if(rendered!=null)afterArt=rendered.set.MapTexture();
         }
         void RemoteChanged()
@@ -88,7 +90,7 @@ namespace Tilekin.Editor
         {
             integrationError=integrationNotice="";
             try{action();integrationNotice=success;}
-            catch(Exception e) when(!(e is ExitGUIException)){integrationError=e.Message;}
+            catch(Exception e) when(!(e is ExitGUIException)){integrationError=e.Message;panelScroll=Vector2.zero;}
             Repaint();
         }
         void ChooseCopy(IntegrationSession.Item next)
@@ -122,14 +124,36 @@ namespace Tilekin.Editor
         {
             RefreshArt();
             var item=hub.selected;
-            var d=item?.set.Design??D;
+            var reference=aiPinned?.set.Design??D;
+            var d=item!=null&&compareView==0?reference:item?.set.Design??D;
             string status=item==null?(hasDraft?"Current draft":"Example"):item.shared?"Shared copy":"Private copy";
+            if(item!=null&&compareView==0)status=aiPinned==null?"Current draft":"Version "+(hub.items.IndexOf(aiPinned)+1);
+            if(item!=null&&compareView==2)status=(aiPinned==null?"Draft":"V"+(hub.items.IndexOf(aiPinned)+1))+"  /  V"+(hub.items.IndexOf(item)+1);
             StageCaption(a,d.title,status+"   ·   "+d.size+" px   ·   "+d.Frames+" frames   ·   "+(d.rules.omit?"Fixed tiles":"Rules on"));
             float w=(a.width-8)/3;
             using(new EditorGUI.DisabledScope(item==null))
                 for(int i=0;i<3;i++)
                     if(KeyButton(new Rect(a.x+i*(w+4),a.y+49,w,29),new[]{"Before","After","Split"}[i],(item==null?0:compareView)==i))compareView=i;
-            var art=new Rect(a.x,a.y+87,a.width,Math.Max(12,a.height-134));
+            bool timeline=item!=null&&compareView!=0&&d.Frames>1&&a.height>=214;
+            var art=new Rect(a.x,a.y+87,a.width,Math.Max(12,a.height-(timeline?168:134)));
+            if(timeline)
+            {
+                float y=a.yMax-72;
+                Label(new Rect(a.x,y,103,26),"Frame "+(inspectFrame+1)+" / "+d.Frames,12,Faint);
+                int wanted=EditorGUI.IntSlider(new Rect(a.x+106,y+3,a.width-106,22),inspectFrame+1,1,d.Frames)-1;
+                if(inspectFrame!=wanted)
+                {
+                    HandleIntegration(()=>{
+                        var texture=item.set.MapTexture(wanted);
+                        if(reference.Frames>1)
+                        {
+                            DisposeTexture(ref beforeArt);
+                            beforeArt=(aiPinned?.set??TerrainBuilder.FromDesign(draft)).MapTexture(wanted%reference.Frames);
+                        }
+                        DisposeTexture(ref afterArt);afterArt=texture;inspectFrame=wanted;
+                    });
+                }
+            }
             EditorGUI.DrawRect(art,Back);
             if(item!=null&&compareView==2)
             {
@@ -140,7 +164,7 @@ namespace Tilekin.Editor
                 EditorGUI.DrawRect(new Rect(art.center.x-1,art.y,2,art.height),Honey);
             }
             else GUI.DrawTexture(art,item==null||compareView==0?beforeArt:afterArt,ScaleMode.ScaleToFit);
-            var selected=item==null||compareView==0?D:d;
+            var selected=item==null||compareView==0?reference:d;
             var colors=selected.Find(PartType.Surface)?.colors;
             if(colors!=null)
                 for(int j=0;j<6;j++)
@@ -157,24 +181,26 @@ namespace Tilekin.Editor
             var header=GUILayoutUtility.GetRect(1,40,GUILayout.ExpandWidth(true));
             EditorGUI.DrawRect(new Rect(header.x,header.y,header.width,36),Panel);
             GUI.DrawTexture(new Rect(header.x+6,header.y+4,26,26),Glyph(31));
-            Label(new Rect(header.x+40,header.y,150,34),"Integrations",16,Chalk,true);
-            Label(new Rect(header.xMax-148,header.y,140,34),Connected?"Local API   ·   "+connection.Minutes+" min":"Offline",12,Connected?Aqua:Faint,true,TextAnchor.MiddleRight);
+            Label(new Rect(header.x+40,header.y,145,34),integrationPage==AIPage?"Terrain designer":"Integrations",16,Chalk,true);
+            Label(new Rect(header.xMax-148,header.y,140,34),Connected?"API   ·   "+connection.Minutes+" min":integrationPage==AIPage?(aiMode==0?"Local":"Codex CLI"):"Offline",12,Connected?Aqua:Faint,true,TextAnchor.MiddleRight);
             var row=GUILayoutUtility.GetRect(1,34,GUILayout.ExpandWidth(true));
-            float span=(row.width+4)/3;
-            for(int i=0;i<3;i++)
+            float span=(row.width+4)/4;
+            for(int column=0;column<4;column++)
             {
-                string label=i==2&&hub.Pending!=null?"Activity (1)":IntegrationPages[i];
-                if(KeyButton(new Rect(row.x+i*span,row.y,span-4,30),label,integrationPage==i))
+                int i=(column+3)%4;
+                string label=i==2&&hub.Pending!=null?"Review":IntegrationPages[i];
+                if(KeyButton(new Rect(row.x+column*span,row.y,span-4,30),label,integrationPage==i))
                 {integrationPage=i;integrationError=integrationNotice="";GUI.FocusControl(null);panelScroll=Vector2.zero;GUIUtility.ExitGUI();}
             }
             if(integrationError!="")EditorGUILayout.HelpBox(integrationError,MessageType.Warning);
             if(integrationNotice!="")Note(integrationNotice);
             if(hub.Pending!=null&&integrationPage!=2&&Btn("Review export request",Height(29))){integrationPage=2;panelScroll=Vector2.zero;GUIUtility.ExitGUI();}
-            var newest=hub.items.LastOrDefault();
-            if(Connected&&newest!=null&&newest.shared&&newest!=hub.selected&&newest.origin=="Client proposal"&&
+            var newest=hub.items.LastOrDefault(i=>i.shared);
+            if(running==null&&Connected&&newest!=null&&newest.shared&&newest!=hub.selected&&newest.origin=="Client proposal"&&
                 Btn("View latest client proposal",Height(28)))
-            {ChooseCopy(newest);GUIUtility.ExitGUI();}
-            if(integrationPage==0)AssistOptions();
+            {if(integrationPage==AIPage)AIChoose(newest);else ChooseCopy(newest);GUIUtility.ExitGUI();}
+            if(integrationPage==AIPage)AIOptions();
+            else if(integrationPage==0)AssistOptions();
             else if(integrationPage==1)ConnectionOptions();
             else ActivityOptions();
         }
@@ -193,7 +219,7 @@ namespace Tilekin.Editor
                 if(Btn("Save copy…"))HandleIntegration(SaveWorkingCopy);
                 if(Btn("Remove"))
                 {
-                    hub.Remove(item);RefreshArt();changeMode=0;GUIUtility.ExitGUI();
+                    RemoveVersion(item);GUIUtility.ExitGUI();
                 }
                 End();
                 if(review!=null)
@@ -352,7 +378,7 @@ namespace Tilekin.Editor
                 Title("Export request");
                 Note(item.Label+"   ·   "+item.set.Design.size+" px   ·   "+item.set.Design.Frames+" frames");
                 Note("Creates a new folder in Assets with a native palette, tiles, design and sample prefab.");
-                if(hub.selected!=item||inspectedRequest!=ticket.id)
+                if(hub.selected!=item||inspectedRequest!=ticket.id||compareView!=1)
                 {
                     if(Primary("Inspect requested copy")){hub.selected=item;inspectedRequest=ticket.id;compareView=1;RefreshArt();if(TabWidth<820)deskControls=false;GUIUtility.ExitGUI();}
                 }

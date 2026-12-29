@@ -1,6 +1,25 @@
-# Integrations · Studio 8.1 preview
+# Integrations · Studio 8.1 RC1
 
 Open **Tools → Tilekin → Integrations** in Unity. In Advanced choose Tools → Integrations or use More in a compact tab. Leave the connection off to use the local editor and C# API. Test previews in a copy of your project.
+
+## AI Workspace
+
+Choose **Tools → Tilekin → AI Workspace**. The **Create** tab opens in Local cues mode in a fresh session. On a narrow dock, switch between Controls and Preview. Scroll for examples, History and the export options. Preview a copy keeps the current draft intact.
+
+1. Select **New tileset**, choose **Moonlit moss** and click **Preview a copy**. Local cues recognize short phrases for materials, colors, wall types, seasons, rule tiles and animation. They run without a network or model.
+2. Choose **Selected version**, enter “winter, cooler” and preview again. Click **Split** to compare with the previous version. Use **History** to select another reference or reuse a prompt. Drag the frame slider to inspect motion.
+3. Use **Compare variants** for three seed variations. Choose a thumbnail to preview it. **Check artwork** reports seam differences and playback suggestions.
+4. **Apply to Advanced** checkpoints the draft and supports Undo. Save a version to keep an editable asset. **Export palette** creates a new folder after confirmation. Closing Studio or reloading scripts clears unsaved versions. The 16 slots include local, Codex and external client copies.
+
+### Use Codex directly
+
+Select **Codex** and use a signed-in Codex CLI. If prompted, choose the trusted codex binary or codex.exe, not a shell script. Setup remembers the chosen path in local Editor preferences. Check your sign-in with `codex login status` outside Unity. Tilekin does not request an API key.
+
+Try “Create a 24 px platformer named Fern Hollow, purple moss on root walls, golden mushrooms and animated water. Use eight-neighbor rules, four frames at 6 fps, random starts and 12% speed variation.” Then choose Selected version and ask “Keep everything else. Set the surface to #50BAA0 and the speed to 8 fps.”
+
+**Send to Codex** requires confirmation. The optional CLI receives the prompt, supported settings and a summary of your selected terrain including its title and layer colors. It uses your CLI account, settings, provider and usage limits. Do not include confidential information. This path needs no MCP session. Tilekin starts an ephemeral read-only CLI process in a temporary folder with shell, apps and plugins disabled. It accepts up to six structured terrain edits and never executes the returned text. Model replies can vary. Review the generated preview before keeping it.
+
+Cancel to discard a pending response. Requests time out after two minutes. Check sign-in, CLI version and connectivity before retrying. An interrupted request may still count toward provider usage. Use Local cues to keep working offline. Choose **Connect** for another MCP client.
 
 ## First change
 
@@ -79,7 +98,7 @@ For MCP, supply id as a tool argument wherever the route uses {id}. For REST, re
 
 ## Request fields
 
-Generate accepts kind Adventure, Roads, Platformer or Isometric and a zero-based biome index. Generate and edit both accept name, prompt, size, material, style, season, decoration, seed, match, layer, color, opacity, brightness, saturation, contrast, rules, frames, fps, starts and variation. Read /catalog for names. Use a shared ID for match. Layer names select the first matching layer. Classic transfers retain Classic choices. Layer locks and protected values can prevent edits.
+Generate accepts kind Adventure, Roads, Platformer or Isometric and a zero-based biome index. Generate and edit both accept name, prompt, size, material, wall, style, season, decoration, seed, match, layer, color, opacity, brightness, saturation, contrast, rules, frames, fps, starts and variation. Read /catalog for names. Use a shared ID for match. Layer names select the first matching layer. Classic transfers retain Classic choices. Layer locks and protected values can prevent edits.
 
 Use a supported pixel size, color such as #785AB2, opacity 0–100 and grade values −100 to 100. Seed is 0–999999. Rules accepts on, off, four or eight. Frames range from 1 to 16. Use 1 for static output. Set fps to 1–60, starts to random or sync and variation to a percentage from 0 to 20. Use structured fields for precise results.
 
@@ -106,6 +125,12 @@ proposal = send("POST", "/tilesets/generate",
                 {"kind":"Platformer", "size":16, "season":"Autumn", "rules":"eight"})
 print(send("POST", "/tilesets/" + proposal["id"] + "/validate", {}))
 ```
+
+## Concurrent clients
+
+The listener handles up to 12 in-flight HTTP requests. The editor processes terrain operations one at a time. Clients sharing a token also share visible versions, permissions and a single pending export. For overloaded requests, wait before retrying. If a connection drops after a write, inspect the list and Activity before repeating it. Restarting a session rotates its token and clears sharing. Reconnect explicitly with the new configuration.
+
+Use `wall` for Studio wall materials from the catalog, such as Roots, Vines or Stone. The `material` field selects the surface. Style overlays can hide the underlying materials. Omit style for natural-looking terrain. Use integer percentages for variation, e.g. 12 for 12%.
 
 ## Troubleshooting
 

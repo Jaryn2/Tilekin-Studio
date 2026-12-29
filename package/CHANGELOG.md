@@ -1,5 +1,12 @@
 # Changelog
 
+## 8.1.0-rc.1
+
+- Added AI Workspace with local cues, opt-in Codex prompts, version thumbnails, follow-up edits, split previews, frame selection and reviewed palette export.
+- Added a wall material field, preserved animation cues with explicit frame counts and improved MCP field errors.
+- Isolated concurrent HTTP clients, bounded pending requests and kept terrain operations on the Unity editor thread.
+- Added compact workspace checks, concurrent MCP tests, reconnect checks and mixed request testing.
+
 ## 8.1.0-preview.1
 
 - Added an editor C# builder, terrain analysis and batch palette generation.
