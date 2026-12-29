@@ -26,6 +26,8 @@ Use **Advanced → Tools → Examples** to explore ten worlds or **Map → Play 
 
 [100-step polish plan](POLISH-PLAN.md) · [Release plan](RELEASE-PLAN.md) · [RC downloads](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v8.0.0-rc.1) · [Previous release](https://github.com/Jaryn2/Tilekin-Studio/releases/tag/v7.0.0)
 
+[Classic generator benchmarks and pixel checks](PERFORMANCE.md)
+
 ## Choose a workspace
 
 Open **Advanced → Tools** to inspect generated tiles, edit a loop or test a map. On narrow tabs choose **More**. [Walk through the nine Studio tools and workflows](package/Documentation~/StudioTools.md)

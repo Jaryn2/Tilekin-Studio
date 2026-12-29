@@ -40,9 +40,31 @@ namespace Tilekin
         }
 
         static readonly int[] Vents = { 2, 1, 11, 3, 5, 6, 14, 9, 2, 12, 8, 13 };
-        static int[] Texture(int id, int[] p, int seed, int time)
+        // Vent positions never change. Only their color and animation depend on the frame.
+        static readonly byte[] ventGaps = BuildVentGaps();
+        static byte[] BuildVentGaps()
         {
-            int[] a = new int[256];
+            var gaps = new byte[256];
+            for (int y = 0; y < 16; y++)
+                for (int x = 0; x < 16; x++)
+                {
+                    int nearest = 999, second = 999;
+                    for (int j = 0; j < 6; j++)
+                    {
+                        int dx = Math.Abs(x - Vents[j * 2]), dy = Math.Abs(y - Vents[j * 2 + 1]);
+                        dx = Math.Min(dx, 16 - dx); dy = Math.Min(dy, 16 - dy);
+                        int dist = dx * dx + dy * dy;
+                        if (dist < nearest) { second = nearest; nearest = dist; }
+                        else if (dist < second) second = dist;
+                    }
+                    gaps[y * 16 + x] = (byte)(second - nearest);
+                }
+            return gaps;
+        }
+
+        static int[] Texture(int id, int[] p, int seed, int time, int[] buffer = null)
+        {
+            var a = buffer ?? new int[256];
             for (int y = 0; y < 16; ++y)
                 for (int x = 0; x < 16; ++x)
                 {
@@ -95,16 +117,7 @@ namespace Tilekin
                     else if (id == 20 || id == 22)
                     {
                         // Periodic veins with a four-step pulse.
-                        int nearest = 999, second = 999;
-                        for (int j = 0; j < 6; j++)
-                        {
-                            int dx = Math.Abs(x - Vents[j * 2]), dy = Math.Abs(y - Vents[j * 2 + 1]);
-                            dx = Math.Min(dx, 16 - dx); dy = Math.Min(dy, 16 - dy);
-                            int dist = dx * dx + dy * dy;
-                            if (dist < nearest) { second = nearest; nearest = dist; }
-                            else if (dist < second) second = dist;
-                        }
-                        int d = second - nearest;
+                        int d = ventGaps[y * 16 + x];
                         int k = (x / 4 + y / 4 + time) % 4;
                         v = d <= 5 ? (k == 1 ? 5 : 4) : d <= 13 ? 3 : d <= 21 ? 2 : 1;
                         if (v == 1 && n % 5 == 0) v = 2;
@@ -221,23 +234,51 @@ namespace Tilekin
             return Math.Max(dx, dy) + (Math.Min(dx, dy) + 1) / 2;
         }
 
-        public int[] Tile(int k, int frame)
+        // Classic always uses the same 16 x 16 geometry for each connection mask.
+        // Store only the 46 trimmed shapes. Seed, palette and border edits stay live.
+        readonly struct EdgeSample
+        {
+            public readonly sbyte Depth;
+            public readonly bool South, North;
+
+            public EdgeSample(int mask, int x, int y)
+            {
+                Depth = (sbyte)Distance(mask, x, y, out South, out North);
+            }
+        }
+
+        static readonly EdgeSample[] edges = BuildEdges();
+        static EdgeSample[] BuildEdges()
+        {
+            var result = new EdgeSample[Filled * 256];
+            for (int k = 0; k < Filled; k++)
+                for (int i = 0; i < 256; i++)
+                    result[k * 256 + i] = new EdgeSample(Mask(k), i % 16, i / 16);
+            return result;
+        }
+
+        public int[] Tile(int k, int frame) => RenderTile(k, frame, null, null);
+
+        int[] RenderTile(int k, int frame, int[] surface, int[] background)
         {
             int mask = Mask(k), seed = Hash(k, 36, r.seed);
-            var below = BackgroundTile(k, frame);
             if (k >= Background)
             {
-                if (below != null) return below;
-                var empty = new int[256]; for (int j = 0; j < 256; j++) empty[j] = -1;
+                if (r.backdrop) return Texture(r.ground, back, Hash(k, 91, r.seed), frame, surface);
+                var empty = surface ?? new int[256];
+                Array.Fill(empty, -1);
                 return empty;
             }
-            var a = Texture(r.surface, land, seed, frame);
+            var a = Texture(r.surface, land, seed, frame, surface);
             if (mask == 255 || !r.trim) { Stamp(a, seed, frame, mask); return a; }
+            var below = r.backdrop ? Texture(r.ground, back, Hash(k, 91, r.seed), frame, background) : null;
             for (int y = 0; y < 16; y++)
                 for (int x = 0; x < 16; x++)
                 {
                     int i = y * 16 + x;
-                    int d = Distance(mask, x, y, out bool south, out bool north);
+                    var sample = edges[k * 256 + i];
+                    int d = sample.Depth;
+                    bool south = sample.South, north = sample.North;
                     int rand = Hash(x, y, r.seed);
                     int grain = Hash((x + 1) % 16 / 2, (y + 1) % 16 / 2, r.seed);
                     int jitter = grain % 100 < r.roughness ? 1 : 0;
@@ -295,9 +336,13 @@ namespace Tilekin
         public int[] Sheet(int frame)
         {
             var a = new int[128 * 128];
-            for (int i = 0; i < 64; ++i)
+            // Each tile is copied before the next draw. Keep scratch storage local
+            // so separate renders never share pixels or overwrite a caller's tile.
+            var surface = new int[256];
+            var background = r.backdrop && r.trim ? new int[256] : null;
+            for (int i = 0; i < Cells; ++i)
             {
-                var tile = Tile(i, frame);
+                var tile = RenderTile(i, frame, surface, background);
                 for (int y = 0; y < 16; y++) Array.Copy(tile, 16 * y, a, (i / 8 * 16 + y) * 128 + i % 8 * 16, 16);
             }
             return a;
